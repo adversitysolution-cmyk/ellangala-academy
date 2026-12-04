@@ -214,6 +214,7 @@ export default function AdminProfileModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close"
             style={{
               background: 'none',
               border: 'none',

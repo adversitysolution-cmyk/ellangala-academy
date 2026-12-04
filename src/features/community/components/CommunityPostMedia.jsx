@@ -287,6 +287,7 @@ export default function CommunityPostMedia({ postType, mediaUrls = [], aspectRat
             }}
             className="community-audio-mini-btn"
             title="Volume"
+            aria-label={isMuted ? 'Unmute' : 'Mute'}
           >
             {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
           </button>
@@ -294,6 +295,7 @@ export default function CommunityPostMedia({ postType, mediaUrls = [], aspectRat
             type="button"
             className="community-audio-mini-btn"
             title="Audio Options"
+            aria-label="Audio Options"
           >
             <MoreVertical size={16} />
           </button>

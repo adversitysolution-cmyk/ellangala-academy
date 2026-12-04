@@ -48,7 +48,7 @@ export default function Error404() {
                   <div className="error-page__search">
                     <form onSubmit={(e) => e.preventDefault()} className="error-page__search-form">
                       <input type="search" placeholder={error404Content.searchPlaceholder} />
-                      <button type="submit">
+                      <button type="submit" aria-label="Search">
                         <i className="icon-search"></i>
                       </button>
                     </form>
@@ -57,6 +57,14 @@ export default function Error404() {
                     <Link to={error404Content.backHomeLink} className="thm-btn">
                       {error404Content.backHomeText}
                     </Link>
+                  </div>
+                  <div style={{ marginTop: '24px', fontSize: '15px' }}>
+                    <span style={{ color: '#888' }}>Or try: </span>
+                    <Link to="/positive-workshops">Programs</Link>
+                    {' · '}
+                    <Link to="/blog">Blog</Link>
+                    {' · '}
+                    <Link to="/contact">Contact</Link>
                   </div>
                 </div>
               </div>

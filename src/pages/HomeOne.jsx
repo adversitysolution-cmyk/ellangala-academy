@@ -199,9 +199,9 @@ export default function HomeOne() {
                         </Link>
                       </div>
                       <div className="services-one__single-img-icon">
-                        <Link to={svc.link}>
+                        <Link to={svc.link} aria-label={svc.title}>
                           <div className="services-one__single-img-icon-inner">
-                            <span className={svc.icon}></span>
+                            <span className={svc.icon} aria-hidden="true"></span>
                           </div>
                         </Link>
                       </div>
