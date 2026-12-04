@@ -296,16 +296,16 @@ export async function resolvePageMetadata(pathname = '/') {
       const store = await getStore();
       const event = (store?.events || []).find(e => e.slug === eventSlug || e.id === eventSlug);
       if (event) {
-        const eventImg = event.image || siteConfig.defaultOgImage;
+        const eventImg = event.seo?.image || event.image || siteConfig.defaultOgImage;
         return {
           title: isRegister
             ? `Register: ${event.title} | Events | Ellangala’s Academy`
-            : `${event.title} | Events | Ellangala’s Academy`,
-          description: truncateMetaDescription(event.shortDescription || event.description) || siteConfig.defaultDescription,
+            : (event.seo?.title || `${event.title} | Events | Ellangala’s Academy`),
+          description: event.seo?.description || truncateMetaDescription(event.shortDescription || event.description) || siteConfig.defaultDescription,
           canonical: `${baseDomain}/events/${event.slug || event.id}${isRegister ? '/register' : ''}`,
           image: eventImg.startsWith('http') ? eventImg : `${baseDomain}${eventImg.startsWith('/') ? eventImg : '/' + eventImg}`,
           type: 'event',
-          noindex: isRegister,
+          noindex: isRegister || Boolean(event.seo?.noindex),
           schemas: [
             generateEventSchema(event),
             generateBreadcrumbSchema([

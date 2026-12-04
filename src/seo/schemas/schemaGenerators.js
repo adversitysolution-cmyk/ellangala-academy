@@ -254,6 +254,9 @@ export function generateEventSchema(event) {
     "@id": `${siteConfig.url}/events/${event.id}/#event`,
     "name": event.title,
     "description": event.shortDescription || event.description,
+    "image": (event.image || siteConfig.defaultOgImage).startsWith('http')
+      ? (event.image || siteConfig.defaultOgImage)
+      : `${siteConfig.url}${(event.image || siteConfig.defaultOgImage).startsWith('/') ? (event.image || siteConfig.defaultOgImage) : '/' + (event.image || siteConfig.defaultOgImage)}`,
     "startDate": `${event.date}T${event.startTime || '10:00'}:00+05:30`,
     "endDate": `${event.date}T${event.endTime || '13:00'}:00+05:30`,
     "eventStatus": event.status === 'cancelled'
