@@ -245,6 +245,42 @@ export default function PositiveMentoring() {
         </section>
         {/* End Positive Mentoring Section */}
 
+        {/* Start Crisis & Disclaimer Note */}
+        <section style={{ padding: '0 0 60px' }}>
+          <div className="container">
+            <div
+              style={{
+                backgroundColor: '#FFF8F0',
+                border: '1px solid #F0E0C5',
+                borderLeft: '4px solid #CA8A38',
+                borderRadius: '10px',
+                padding: '24px 28px',
+                maxWidth: '900px',
+                margin: '0 auto',
+              }}
+            >
+              <h2 style={{ fontSize: '17px', fontWeight: '700', color: '#0F231B', marginBottom: '10px' }}>
+                Important Note on Mentoring & Mental Health Support
+              </h2>
+              <p style={{ fontSize: '14px', color: '#4B5563', lineHeight: '1.7', marginBottom: '10px' }}>
+                Positive Mentoring is an educational and psychological wellbeing service. It is not a
+                substitute for diagnosis, therapy, or treatment by a licensed mental health
+                professional, and is not intended for medical or psychiatric emergencies.
+              </p>
+              <p style={{ fontSize: '14px', color: '#4B5563', lineHeight: '1.7', margin: 0 }}>
+                If you or someone you know is in crisis or having thoughts of self-harm, please
+                reach out immediately to a licensed professional or one of these 24/7 helplines:{' '}
+                <strong>Tele-MANAS</strong> (Government of India National Tele Mental Health
+                Programme) — call <a href="tel:14416">14416</a> or{' '}
+                <a href="tel:18008914416">1-800-891-4416</a>, or the{' '}
+                <strong>KIRAN Mental Health Helpline</strong> — call{' '}
+                <a href="tel:18005990019">1800-599-0019</a> (toll-free, all India).
+              </p>
+            </div>
+          </div>
+        </section>
+        {/* End Crisis & Disclaimer Note */}
+
         <FooterOne />
       </div>
 
