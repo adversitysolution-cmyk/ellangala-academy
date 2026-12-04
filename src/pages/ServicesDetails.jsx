@@ -174,7 +174,7 @@ export default function ServicesDetails({ serviceKey: propKey }) {
                                 ></span>
                               </div>
                               <div className="title-box" style={{ marginLeft: content.features.length === 3 ? '4px' : '16px' }}>
-                                <h2
+                                <h3
                                   style={
                                     content.features.length === 3
                                       ? {
@@ -192,7 +192,7 @@ export default function ServicesDetails({ serviceKey: propKey }) {
                                       {lIdx < arr.length - 1 && <br />}
                                     </React.Fragment>
                                   ))}
-                                </h2>
+                                </h3>
                               </div>
                             </div>
                           </div>

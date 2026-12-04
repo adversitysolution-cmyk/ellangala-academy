@@ -27,7 +27,7 @@ export default function ProgramDetailPage({ data }) {
       <div className="page-wrapper">
         <HeaderOne />
         {/* 01. HERO / INTRODUCTION */}
-        <PageHeader title={data.title} pageName={data.title} />
+        <PageHeader title={data.title} pageName={data.title} headingTag="h2" />
 
         {/* Main Content & Sidebar Section */}
         <section className="services-details program-detail-section">

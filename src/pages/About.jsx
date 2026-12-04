@@ -296,7 +296,7 @@ export default function About() {
                           <span className={cnt.icon}></span>
                         </div>
                         <div className="text-box">
-                          <h2>
+                          <div className="counter-value">
                             <span className="odometer" data-count={cnt.count}>
                               00
                             </span>
@@ -306,7 +306,7 @@ export default function About() {
                                 <span className="icon-plus plus"></span>
                               </>
                             )}
-                          </h2>
+                          </div>
                         </div>
                       </div>
                       <div className="counter-one__single-bottom">

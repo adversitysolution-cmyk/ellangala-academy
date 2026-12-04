@@ -61,9 +61,9 @@ export default function ServiceSidebar({ currentProgram, category }) {
         {/* Services List Sidebar */}
         <div className="sidebar__single sidebar__services wow animated fadeInUp" data-wow-delay="0.1s">
           <div className="title-box">
-            <h2>{sidebarTitle}</h2>
+            <h3>{sidebarTitle}</h3>
           </div>
-          <div className="sidebar__services-box">
+          <nav className="sidebar__services-box" aria-label={sidebarTitle}>
             <ul className="sidebar__services-box-list clearfix">
               {sidebarItems.map((item, index) => {
                 const isActive = location.pathname === item.path;
@@ -77,7 +77,7 @@ export default function ServiceSidebar({ currentProgram, category }) {
                 );
               })}
             </ul>
-          </div>
+          </nav>
         </div>
 
         {/* Redesigned Sidebar CTA Banner (Matching Image 1) */}
@@ -122,7 +122,7 @@ export default function ServiceSidebar({ currentProgram, category }) {
           </div>
 
           {/* Heading */}
-          <h2
+          <h3
             style={{
               fontSize: '26px',
               fontWeight: '700',
@@ -134,7 +134,7 @@ export default function ServiceSidebar({ currentProgram, category }) {
           >
             Ready to begin <br />
             your journey?
-          </h2>
+          </h3>
 
           {/* ENROLL NOW Button */}
           <button
