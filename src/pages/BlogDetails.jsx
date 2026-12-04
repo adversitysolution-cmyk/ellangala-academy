@@ -145,7 +145,7 @@ export default function BlogDetails() {
         <SEO
           title={seoTitle}
           description={seoDesc}
-          canonical={`/insights/${post.slug || post.id}`}
+          canonical={`/blog/${post.slug || post.id}`}
           image={seoImg}
           type="article"
           noindex={isNoindex}
@@ -153,8 +153,8 @@ export default function BlogDetails() {
             generateArticleSchema(post),
             generateBreadcrumbSchema([
               { name: 'Home', path: '/' },
-              { name: 'Insights', path: '/insights' },
-              { name: post.title, path: `/insights/${post.slug || post.id}` }
+              { name: 'Blog', path: '/blog' },
+              { name: post.title, path: `/blog/${post.slug || post.id}` }
             ])
           ]}
         />

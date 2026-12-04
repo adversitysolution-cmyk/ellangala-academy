@@ -62,29 +62,35 @@ export async function getDynamicSitemapXml() {
   }
 
   const baseDomain = siteConfig.url || 'https://ellangala.com';
+  const nowIso = new Date().toISOString();
 
-  // 1. Core Primary Static Routes
+  // 1. Core Primary Static Routes — canonical URLs only. /shop, /insights,
+  // /resources/meditation and /about/approach are duplicate-content aliases
+  // that now 301 to their canonical (/resources, /blog, /meditation, /about)
+  // so they must not appear here too.
   const staticRoutes = [
-    { loc: `${baseDomain}/`, priority: '1.0', changefreq: 'daily' },
-    { loc: `${baseDomain}/founder`, priority: '0.95', changefreq: 'weekly' },
-    { loc: `${baseDomain}/research`, priority: '0.9', changefreq: 'monthly' },
-    { loc: `${baseDomain}/about`, priority: '0.85', changefreq: 'monthly' },
-    { loc: `${baseDomain}/positive-workshops`, priority: '0.9', changefreq: 'weekly' },
-    { loc: `${baseDomain}/positive-mentoring`, priority: '0.9', changefreq: 'weekly' },
-    { loc: `${baseDomain}/mindgym`, priority: '0.9', changefreq: 'weekly' },
-    { loc: `${baseDomain}/mindgym/app`, priority: '0.85', changefreq: 'monthly' },
-    { loc: `${baseDomain}/resources`, priority: '0.9', changefreq: 'weekly' },
-    { loc: `${baseDomain}/shop`, priority: '0.9', changefreq: 'weekly' },
-    { loc: `${baseDomain}/videos`, priority: '0.8', changefreq: 'weekly' },
-    { loc: `${baseDomain}/resources/meditation`, priority: '0.8', changefreq: 'weekly' },
-    { loc: `${baseDomain}/free-resources`, priority: '0.8', changefreq: 'weekly' },
-    { loc: `${baseDomain}/events`, priority: '0.9', changefreq: 'daily' },
-    { loc: `${baseDomain}/feed`, priority: '0.9', changefreq: 'daily' },
-    { loc: `${baseDomain}/blog`, priority: '0.85', changefreq: 'weekly' },
-    { loc: `${baseDomain}/insights`, priority: '0.85', changefreq: 'weekly' },
-    { loc: `${baseDomain}/contact`, priority: '0.8', changefreq: 'monthly' },
-    { loc: `${baseDomain}/faq`, priority: '0.7', changefreq: 'monthly' },
-    { loc: `${baseDomain}/verify-certificate`, priority: '0.7', changefreq: 'monthly' }
+    { loc: `${baseDomain}/`, priority: '1.0', changefreq: 'daily', lastmod: nowIso },
+    { loc: `${baseDomain}/founder`, priority: '0.95', changefreq: 'weekly', lastmod: nowIso },
+    { loc: `${baseDomain}/research`, priority: '0.9', changefreq: 'monthly', lastmod: nowIso },
+    { loc: `${baseDomain}/about`, priority: '0.85', changefreq: 'monthly', lastmod: nowIso },
+    { loc: `${baseDomain}/positive-workshops`, priority: '0.9', changefreq: 'weekly', lastmod: nowIso },
+    { loc: `${baseDomain}/positive-mentoring`, priority: '0.9', changefreq: 'weekly', lastmod: nowIso },
+    { loc: `${baseDomain}/mindgym`, priority: '0.9', changefreq: 'weekly', lastmod: nowIso },
+    { loc: `${baseDomain}/mindgym/app`, priority: '0.85', changefreq: 'monthly', lastmod: nowIso },
+    { loc: `${baseDomain}/resources`, priority: '0.9', changefreq: 'weekly', lastmod: nowIso },
+    { loc: `${baseDomain}/videos`, priority: '0.8', changefreq: 'weekly', lastmod: nowIso },
+    { loc: `${baseDomain}/meditation`, priority: '0.8', changefreq: 'weekly', lastmod: nowIso },
+    { loc: `${baseDomain}/free-resources`, priority: '0.8', changefreq: 'weekly', lastmod: nowIso },
+    { loc: `${baseDomain}/events`, priority: '0.9', changefreq: 'daily', lastmod: nowIso },
+    { loc: `${baseDomain}/feed`, priority: '0.9', changefreq: 'daily', lastmod: nowIso },
+    { loc: `${baseDomain}/blog`, priority: '0.85', changefreq: 'weekly', lastmod: nowIso },
+    { loc: `${baseDomain}/contact`, priority: '0.8', changefreq: 'monthly', lastmod: nowIso },
+    { loc: `${baseDomain}/faq`, priority: '0.7', changefreq: 'monthly', lastmod: nowIso },
+    { loc: `${baseDomain}/verify-certificate`, priority: '0.7', changefreq: 'monthly', lastmod: nowIso },
+    { loc: `${baseDomain}/privacy-policy`, priority: '0.3', changefreq: 'yearly', lastmod: nowIso },
+    { loc: `${baseDomain}/terms`, priority: '0.3', changefreq: 'yearly', lastmod: nowIso },
+    { loc: `${baseDomain}/refund-policy`, priority: '0.3', changefreq: 'yearly', lastmod: nowIso },
+    { loc: `${baseDomain}/shipping-policy`, priority: '0.3', changefreq: 'yearly', lastmod: nowIso }
   ];
 
   // 2. Program Details Routes — workshop-type programs live under /programs/,
@@ -93,7 +99,8 @@ export async function getDynamicSitemapXml() {
   const programRoutes = Object.values(programsData || {}).map(program => ({
     loc: `${baseDomain}/${program.type === 'mentoring' ? 'mentoring' : 'programs'}/${program.slug}`,
     changefreq: 'monthly',
-    priority: '0.85'
+    priority: '0.85',
+    lastmod: nowIso
   }));
 
   // 3. Shop & Book Products Routes (All 17 books and publications)
@@ -101,7 +108,8 @@ export async function getDynamicSitemapXml() {
   const productRoutes = products.map(prod => ({
     loc: `${baseDomain}/shop/${prod.id}`,
     changefreq: 'monthly',
-    priority: '0.8'
+    priority: '0.8',
+    lastmod: nowIso
   }));
 
   // 4. Dynamic Published Events from DB
@@ -116,16 +124,16 @@ export async function getDynamicSitemapXml() {
 
     const publishedEvents = events.filter(e => e.status === 'published' && e.seo?.noindex !== true);
     eventUrls = publishedEvents.map(e => ({
-      loc: `${baseDomain}/events/${e.id}`,
-      lastmod: e.updatedAt || e.publishedAt || e.createdAt || e.date,
+      loc: `${baseDomain}/events/${e.slug || e.id}`,
+      lastmod: e.updatedAt || e.publishedAt || e.createdAt || e.date || nowIso,
       changefreq: 'weekly',
       priority: '0.85'
     }));
 
     const publishedBlogs = blogs.filter(b => b.status === 'published' && b.seo?.noindex !== true);
     blogUrls = publishedBlogs.map(b => ({
-      loc: `${baseDomain}/insights/${b.slug}`,
-      lastmod: b.updatedAt || b.publishedAt || b.createdAt,
+      loc: `${baseDomain}/blog/${b.slug || b.id}`,
+      lastmod: b.updatedAt || b.publishedAt || b.createdAt || nowIso,
       changefreq: 'weekly',
       priority: '0.85'
     }));
@@ -139,7 +147,7 @@ export async function getDynamicSitemapXml() {
     const posts = commData?.posts || [];
     communityUrls = posts.map(p => ({
       loc: `${baseDomain}/feed/posts/${p.slug || p.id}`,
-      lastmod: p.updatedAt || p.publishedAt || p.createdAt,
+      lastmod: p.updatedAt || p.publishedAt || p.createdAt || nowIso,
       changefreq: 'weekly',
       priority: '0.85'
     }));
@@ -150,9 +158,10 @@ export async function getDynamicSitemapXml() {
   // 5. Fallback Static Blogs if DB has no blogs
   if (blogUrls.length === 0 && blogContent?.list?.posts) {
     blogUrls = blogContent.list.posts.map(post => ({
-      loc: `${baseDomain}/insights/${post.slug || post.id}`,
+      loc: `${baseDomain}/blog/${post.slug || post.id}`,
       changefreq: 'weekly',
-      priority: '0.85'
+      priority: '0.85',
+      lastmod: nowIso
     }));
   }
 

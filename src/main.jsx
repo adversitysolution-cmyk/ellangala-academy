@@ -22,6 +22,15 @@ if (typeof window !== 'undefined') {
   });
 }
 
+// Remove the server-rendered SEO tags (title/meta/canonical/JSON-LD) now that
+// Helmet is about to take over the head for client-side routing - otherwise
+// both copies stay in the DOM and every OG/Twitter/JSON-LD tag is duplicated.
+// Crawlers that don't execute JavaScript never run this and still see the
+// full server-rendered set.
+if (typeof document !== 'undefined') {
+  document.querySelectorAll('[data-ssr-seo="true"]').forEach((el) => el.remove());
+}
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <HelmetProvider>

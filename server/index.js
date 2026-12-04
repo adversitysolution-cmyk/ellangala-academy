@@ -77,14 +77,23 @@ const legacyRedirects = [
   // Old WordPress site structure (404s surfaced in Search Console after migration)
   { pattern: /^\/about\/approach(\/.*)?$/i, target: '/about' },
   { pattern: /^\/collabs(\/.*)?$/i, target: '/' },
-  { pattern: /^\/events\/-\/?$/i, target: '/events' }
+  { pattern: /^\/events\/-\/?$/i, target: '/events' },
+  // Duplicate-content aliases: each of these renders the same page as its
+  // canonical route, so make the alias a real 301 instead of a soft 200
+  // that just declares a different <link rel="canonical">.
+  { pattern: /^\/shop\/?$/i, target: '/resources' },
+  { pattern: /^\/insights\/?$/i, target: '/blog' },
+  { pattern: /^\/insights\/([a-zA-Z0-9_-]+)\/?$/i, target: (m) => `/blog/${m[1]}` },
+  { pattern: /^\/resources\/meditation\/?$/i, target: '/meditation' }
 ];
 
 app.use((req, res, next) => {
   const reqPath = req.path;
   for (const r of legacyRedirects) {
-    if (r.pattern.test(reqPath)) {
-      return res.redirect(301, r.target);
+    const match = reqPath.match(r.pattern);
+    if (match) {
+      const target = typeof r.target === 'function' ? r.target(match) : r.target;
+      return res.redirect(301, target);
     }
   }
   next();

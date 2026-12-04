@@ -45,7 +45,7 @@ export default function MeditationMusicPage() {
         <SEO
           title="Meditation Music & Relaxing Mind Soundscapes | Ellangala’s Academy"
           description="Immerse in soothing guided meditation melodies and mindful soundscapes curated by Dr. Naveen Ellangala to ease anxiety, foster deep focus, and restore inner peace."
-          canonical="/resources/meditation"
+          canonical="/meditation"
         />
         <HeaderOne />
         <PageHeader title="Meditation & Music" breadcrumb="Meditation & Music" />

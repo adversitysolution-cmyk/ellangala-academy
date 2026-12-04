@@ -373,15 +373,15 @@ export async function resolvePageMetadata(pathname = '/') {
       return {
         title: `${blog.title} | Ellangala’s Academy`,
         description: blog.excerpt || blog.details?.text1?.slice(0, 160) || siteConfig.defaultDescription,
-        canonical: `${baseDomain}/insights/${blog.slug || blog.id}`,
+        canonical: `${baseDomain}/blog/${blog.slug || blog.id}`,
         image: blogImg.startsWith('http') ? blogImg : `${baseDomain}${blogImg.startsWith('/') ? blogImg : '/' + blogImg}`,
         type: 'article',
         schemas: [
           generateArticleSchema(blog),
           generateBreadcrumbSchema([
             { name: 'Home', path: '/' },
-            { name: 'Insights', path: '/blog' },
-            { name: blog.title, path: `/insights/${blog.slug || blog.id}` }
+            { name: 'Blog', path: '/blog' },
+            { name: blog.title, path: `/blog/${blog.slug || blog.id}` }
           ])
         ]
       };
@@ -536,7 +536,7 @@ export async function resolvePageMetadata(pathname = '/') {
     return {
       title: 'Meditation & Mind Training Music | Ellangala’s Academy',
       description: 'Explore uplifting and calming meditation audio, contemplative frequencies, and soothing compositions.',
-      canonical: `${baseDomain}/meditation-music`,
+      canonical: `${baseDomain}/meditation`,
       image: siteConfig.defaultOgImage,
       type: 'website',
       schemas: [
@@ -619,30 +619,36 @@ export function buildHeadTagsHtml(meta) {
     ? 'noindex, nofollow'
     : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
+  // Every tag below carries data-ssr-seo so the client can remove this
+  // server-rendered copy once React/Helmet mounts and takes over the head
+  // for the current route - without it, Helmet's own tags end up duplicated
+  // alongside these for any crawler or browser that executes JavaScript.
+  const schemasHtmlTagged = schemasHtml.replace(/<script type="application\/ld\+json">/g, '<script type="application/ld+json" data-ssr-seo="true">');
+
   return `
-    <title>${escapeHtml(meta.title)}</title>
-    <meta name="description" content="${escapeHtml(meta.description)}" />
-    <link rel="canonical" href="${escapeHtml(meta.canonical)}" />
-    <meta name="robots" content="${robotsContent}" />
+    <title data-ssr-seo="true">${escapeHtml(meta.title)}</title>
+    <meta name="description" content="${escapeHtml(meta.description)}" data-ssr-seo="true" />
+    <link rel="canonical" href="${escapeHtml(meta.canonical)}" data-ssr-seo="true" />
+    <meta name="robots" content="${robotsContent}" data-ssr-seo="true" />
 
     <!-- Open Graph / Social Media -->
-    <meta property="og:site_name" content="${escapeHtml(siteConfig.name)}" />
-    <meta property="og:title" content="${escapeHtml(meta.title)}" />
-    <meta property="og:description" content="${escapeHtml(meta.description)}" />
-    <meta property="og:url" content="${escapeHtml(meta.canonical)}" />
-    <meta property="og:type" content="${escapeHtml(meta.type || 'website')}" />
-    <meta property="og:image" content="${escapeHtml(meta.image || siteConfig.defaultOgImage)}" />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="${escapeHtml(siteConfig.name)}" data-ssr-seo="true" />
+    <meta property="og:title" content="${escapeHtml(meta.title)}" data-ssr-seo="true" />
+    <meta property="og:description" content="${escapeHtml(meta.description)}" data-ssr-seo="true" />
+    <meta property="og:url" content="${escapeHtml(meta.canonical)}" data-ssr-seo="true" />
+    <meta property="og:type" content="${escapeHtml(meta.type || 'website')}" data-ssr-seo="true" />
+    <meta property="og:image" content="${escapeHtml(meta.image || siteConfig.defaultOgImage)}" data-ssr-seo="true" />
+    <meta property="og:locale" content="en_US" data-ssr-seo="true" />
 
     <!-- Twitter / X Cards -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="${escapeHtml(siteConfig.twitterHandle)}" />
-    <meta name="twitter:title" content="${escapeHtml(meta.title)}" />
-    <meta name="twitter:description" content="${escapeHtml(meta.description)}" />
-    <meta name="twitter:image" content="${escapeHtml(meta.image || siteConfig.defaultOgImage)}" />
+    <meta name="twitter:card" content="summary_large_image" data-ssr-seo="true" />
+    <meta name="twitter:site" content="${escapeHtml(siteConfig.twitterHandle)}" data-ssr-seo="true" />
+    <meta name="twitter:title" content="${escapeHtml(meta.title)}" data-ssr-seo="true" />
+    <meta name="twitter:description" content="${escapeHtml(meta.description)}" data-ssr-seo="true" />
+    <meta name="twitter:image" content="${escapeHtml(meta.image || siteConfig.defaultOgImage)}" data-ssr-seo="true" />
 
     <!-- Schema.org JSON-LD Structured Data -->
-    ${schemasHtml}
+    ${schemasHtmlTagged}
   `.trim();
 }
 
