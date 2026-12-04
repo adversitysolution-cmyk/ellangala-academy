@@ -4,6 +4,7 @@ import { programsData } from '../../src/contents/programsData.content.js';
 import { serviceDetailsContent } from '../../src/contents/serviceDetails.content.js';
 import { blogContent } from '../../src/contents/blog.content.js';
 import { mindGymAppFaqs } from '../../src/contents/mindGymAppFaq.content.js';
+import { buildSeoTitle, truncateMetaDescription } from '../../src/seo/seoTextHelpers.js';
 import { getStore } from '../db/store.js';
 import { getCommunityPostById } from '../db/communityStore.js';
 import {
@@ -19,32 +20,6 @@ import {
   generateDigitalResourceSchema
 } from '../../src/seo/schemas/schemaGenerators.js';
 import { getPageFaqData } from '../../src/contents/faq.content.js';
-
-// Trims a meta description to ~157 chars at a word boundary, for source
-// content (book blurbs, etc.) that's fine on-page but too long for a
-// search snippet.
-function truncateMetaDescription(text, maxLength = 157) {
-  if (!text || text.length <= maxLength) return text;
-  return text.slice(0, maxLength).replace(/\s+\S*$/, '') + '...';
-}
-
-// Builds a <= 60 char SEO title from a long, descriptive content title
-// (e.g. a blog H1 like "Topic: Elaboration phrase") without changing that
-// on-page heading. Prefers the part before a colon/dash, falling back to
-// a clean word-boundary truncation, before dropping the brand suffix.
-function buildSeoTitle(contentTitle, brandSuffix = ' | Ellangala’s Academy', maxLength = 60) {
-  const withBrand = `${contentTitle}${brandSuffix}`;
-  if (withBrand.length <= maxLength) return withBrand;
-
-  const colonSplit = contentTitle.split(/[:–-]\s/)[0];
-  const colonWithBrand = `${colonSplit}${brandSuffix}`;
-  if (colonSplit.length < contentTitle.length && colonWithBrand.length <= maxLength) {
-    return colonWithBrand;
-  }
-
-  if (contentTitle.length <= maxLength) return contentTitle;
-  return contentTitle.slice(0, maxLength - 3).replace(/\s+\S*$/, '') + '...';
-}
 
 export async function resolvePageMetadata(pathname = '/') {
   const cleanPath = pathname.split('?')[0].replace(/\/+$/, '') || '/';

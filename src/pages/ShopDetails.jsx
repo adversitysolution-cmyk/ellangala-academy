@@ -13,6 +13,7 @@ import { productService } from '../admin/services/productService';
 import { useCart } from '../context/CartContext';
 import SEO from '../seo/SEO';
 import { generateBookSchema, generateBreadcrumbSchema } from '../seo/schemas/schemaGenerators';
+import { buildSeoTitle, truncateMetaDescription } from '../seo/seoTextHelpers';
 
 const resolveProductImg = (item) => {
   if (!item) return '/assets/images/books/Bhagavadgeetha for Meaningful Life.png';
@@ -125,8 +126,8 @@ export default function ShopDetails() {
 
       <div className="page-wrapper">
         <SEO
-          title={`${product.title} | Ellangala’s Academy`}
-          description={product.description || `Read and order ${product.title} by Dr. Naveen Ellangala.`}
+          title={buildSeoTitle(product.title, ' | Dr. Naveen Ellangala')}
+          description={truncateMetaDescription(product.englishDescription || product.description) || `Read and order ${product.title} by Dr. Naveen Ellangala.`}
           canonical={`/shop/${product.id}`}
           image={product.image}
           type="product"

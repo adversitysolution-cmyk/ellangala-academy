@@ -216,9 +216,14 @@ export function generateBookSchema(book) {
 
   return {
     "@context": "https://schema.org",
-    "@type": "Book",
+    "@type": ["Book", "Product"],
     "@id": `${siteConfig.url}/shop/${bookSlug}/#book`,
     "name": book.title,
+    "sku": bookSlug,
+    "brand": {
+      "@type": "Organization",
+      "name": siteConfig.name
+    },
     "author": {
       "@type": "Person",
       "@id": `${siteConfig.url}/founder/#person`,
@@ -234,7 +239,7 @@ export function generateBookSchema(book) {
       "@type": "Offer",
       "priceCurrency": "INR",
       "price": book.numericPrice ? String(book.numericPrice) : (book.price?.replace(/[^0-9.]/g, '') || "0"),
-      "availability": "https://schema.org/InStock",
+      "availability": book.inStock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
       "url": `${siteConfig.url}/shop/${bookSlug}`
     }
   };

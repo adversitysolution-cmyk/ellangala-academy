@@ -12,20 +12,7 @@ import { useUterpyPlugins } from '../../hooks/useUterpyPlugins';
 import { useEnrollModal } from '../../context/EnrollModalContext';
 import SEO from '../../seo/SEO';
 import { generateBreadcrumbSchema } from '../../seo/schemas/schemaGenerators';
-
-// Mirrors buildSeoTitle() in server/lib/pageMetadataResolver.js so the
-// client-rendered title (after Helmet takes over from the server-rendered
-// tags) matches what crawlers see in the initial HTML.
-function buildClientSeoTitle(contentTitle, maxLength = 60) {
-  const withBrand = `${contentTitle} | Ellangala’s Academy`;
-  if (withBrand.length <= maxLength) return withBrand;
-  const colonSplit = contentTitle.split(/[:–-]\s/)[0];
-  const colonWithBrand = `${colonSplit} | Ellangala’s Academy`;
-  if (colonSplit.length < contentTitle.length && colonWithBrand.length <= maxLength) {
-    return colonWithBrand;
-  }
-  return contentTitle;
-}
+import { buildSeoTitle } from '../../seo/seoTextHelpers';
 
 export default function ProgramDetailPage({ data }) {
   useUterpyPlugins();
@@ -43,7 +30,7 @@ export default function ProgramDetailPage({ data }) {
 
       <div className="page-wrapper">
         <SEO
-          title={buildClientSeoTitle(data.title)}
+          title={buildSeoTitle(data.title)}
           description={data.shortPositioning || data.whatIs?.content}
           canonical={location.pathname}
           image={data.heroImage}
