@@ -207,10 +207,29 @@ export function useUterpyPlugins() {
             });
           });
         };
-        labelOwlControls();
+        // 4c. Hide Owl Carousel's loop-mode clones from assistive tech and crawlers.
+        // `loop: true` duplicates each slide's DOM (headings included) 2-4x so the
+        // carousel can scroll seamlessly; those duplicates are purely visual and
+        // would otherwise read as repeated headings/testimonials to screen readers
+        // and anything parsing the raw DOM. Mark them aria-hidden and remove their
+        // interactive elements from the tab order, matching Owl Carousel's own
+        // accessibility guidance.
+        const hideOwlClones = function () {
+          $('.owl-carousel .owl-item.cloned').each(function () {
+            const $clone = $(this);
+            $clone.attr('aria-hidden', 'true');
+            $clone.find('a, button, input, textarea, select').attr('tabindex', '-1');
+          });
+        };
+
+        const onOwlEvent = function () {
+          labelOwlControls();
+          hideOwlClones();
+        };
+        onOwlEvent();
         $(document)
           .off('initialized.owl.carousel changed.owl.carousel', '.owl-carousel')
-          .on('initialized.owl.carousel changed.owl.carousel', '.owl-carousel', labelOwlControls);
+          .on('initialized.owl.carousel changed.owl.carousel', '.owl-carousel', onOwlEvent);
       }
 
       // 5. WOW.js entrance animations
