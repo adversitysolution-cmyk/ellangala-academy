@@ -9,12 +9,14 @@ import SearchPopup from '../components/layout/SearchPopup';
 import ScrollToTop from '../components/layout/ScrollToTop';
 import { useUterpyPlugins } from '../hooks/useUterpyPlugins';
 import { error404Content } from '../contents/error404.content';
+import SEO from '../seo/SEO';
 
 export default function Error404() {
   useUterpyPlugins();
 
   return (
     <>
+      <SEO title="Page Not Found (404)" description="The page you are looking for could not be found." noindex={true} />
       <CustomCursor />
       <Preloader />
 

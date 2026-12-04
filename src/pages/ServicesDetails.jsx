@@ -13,6 +13,7 @@ import { serviceDetailsContent } from '../contents/serviceDetails.content';
 import { programsData } from '../contents/programsData.content';
 import ProgramDetailPage from '../components/common/ProgramDetailPage';
 import PositiveMindGymAppPage from './PositiveMindGymAppPage';
+import SEO from '../seo/SEO';
 
 export default function ServicesDetails({ serviceKey: propKey }) {
   useUterpyPlugins();
@@ -62,6 +63,12 @@ export default function ServicesDetails({ serviceKey: propKey }) {
       <Preloader />
 
       <div className="page-wrapper">
+        <SEO
+          title={content.title}
+          description={content.tagline || content.text1}
+          canonical={location.pathname}
+          image={content.image}
+        />
         <HeaderOne />
         <PageHeader title={content.headerTitle || content.title} />
 

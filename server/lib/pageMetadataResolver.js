@@ -3,6 +3,7 @@ import { shopContent } from '../../src/contents/shop.content.js';
 import { programsData } from '../../src/contents/programsData.content.js';
 import { serviceDetailsContent } from '../../src/contents/serviceDetails.content.js';
 import { blogContent } from '../../src/contents/blog.content.js';
+import { mindGymAppFaqs } from '../../src/contents/mindGymAppFaq.content.js';
 import { getStore } from '../db/store.js';
 import { getCommunityPostById } from '../db/communityStore.js';
 import {
@@ -183,7 +184,8 @@ export async function resolvePageMetadata(pathname = '/') {
           { name: 'Home', path: '/' },
           { name: 'MindGym', path: '/mindgym' },
           { name: 'App', path: '/mindgym/app' }
-        ])
+        ]),
+        generateFAQSchema(mindGymAppFaqs)
       ]
     };
   }
@@ -335,7 +337,10 @@ export async function resolvePageMetadata(pathname = '/') {
               { name: 'Home', path: '/' },
               { name: 'Events', path: '/events' },
               { name: event.title, path: `/events/${event.slug || event.id}` }
-            ])
+            ]),
+            Array.isArray(event.faqs) && event.faqs.length > 0
+              ? generateFAQSchema(event.faqs.map(f => ({ q: f.question, a: f.answer })))
+              : null
           ]
         };
       }
@@ -663,7 +668,11 @@ export async function resolvePageMetadata(pathname = '/') {
 
 export function buildHeadTagsHtml(meta) {
   const allSchemas = [...(meta.schemas || [])];
-  if (meta.canonical) {
+  // A page that already supplies its own FAQPage schema (e.g. an event with
+  // its own FAQs) keeps that one - adding the generic catalog FAQs here too
+  // would inject a second FAQPage schema that doesn't match what's visible.
+  const hasOwnFaqSchema = allSchemas.some(s => s && s['@type'] === 'FAQPage');
+  if (meta.canonical && !hasOwnFaqSchema) {
     try {
       const parsedPath = new URL(meta.canonical).pathname || '/';
       const pageFaq = getPageFaqData(parsedPath);

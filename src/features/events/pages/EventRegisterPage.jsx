@@ -13,6 +13,7 @@ import { enrollmentService } from '../../../admin/services/enrollmentService';
 import { paymentService } from '../../../admin/services/paymentService';
 import { useCommunityAuth } from '../../community/context/CommunityAuthContext';
 import { Calendar, Clock, MapPin, User, CheckCircle2, ArrowLeft, Users, Send, LogIn, Sparkles } from 'lucide-react';
+import SEO from '../../../seo/SEO';
 
 function formatDate(dateStr) {
   if (!dateStr) return '';
@@ -145,6 +146,7 @@ export default function EventRegisterPage() {
       <Preloader />
 
       <div className="page-wrapper">
+        <SEO title={`Register: ${event.title}`} canonical={`/events/${event.slug || event.id}/register`} noindex={true} />
         <HeaderOne />
         <PageHeader title={`Register: ${event.title}`} breadcrumb={`Events / ${event.title} / Register`} />
 
