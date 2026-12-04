@@ -307,7 +307,7 @@ export default function Cart() {
                         <i className="fas fa-shopping-cart" style={{ fontSize: '48px', color: '#ccc', marginBottom: '15px' }}></i>
                         <h4 style={{ color: '#333', marginBottom: '10px' }}>Your cart is currently empty</h4>
                         <p style={{ color: '#777', marginBottom: '20px' }}>Explore our publications and add inspiring books to your cart.</p>
-                        <Link to="/shop" className="thm-btn">
+                        <Link to="/resources" className="thm-btn">
                           <span>Return to Bookstore</span>
                         </Link>
                       </div>
@@ -351,7 +351,7 @@ export default function Cart() {
                   </div>
 
                   <div className="mt-4">
-                    <Link to="/shop" className="cart-cupon__btn">
+                    <Link to="/resources" className="cart-cupon__btn">
                       Continue Shopping
                     </Link>
                   </div>

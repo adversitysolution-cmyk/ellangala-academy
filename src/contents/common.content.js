@@ -66,10 +66,11 @@ export const commonContent = {
     newsletterText: "Get the latest news other tips",
     newsletterPlaceholder: "Email Address",
     newsletterCta: "Looking to kick-off your project in the \nnext 30-90 days? Let’s start planning!",
-    copyright: `Copyright © ${new Date().getFullYear()}`,
-    brandName: "Adversity Solutions",
-    brandUrl: "https://adversitysolutions.in",
-    copyrightSuffix: "All Rights Reserved"
+    copyright: `© ${new Date().getFullYear()} Ellangala’s Academy`,
+    copyrightSuffix: "All Rights Reserved",
+    siteCreditLabel: "Site by",
+    siteCreditName: "Adversity Solutions",
+    siteCreditUrl: "https://adversitysolutions.in"
   },
 
   mobileNav: {

@@ -118,7 +118,7 @@ export default function Checkout() {
                     </p>
                   )}
                   <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
-                    <Link to="/shop" className="thm-btn">
+                    <Link to="/resources" className="thm-btn">
                       <span>Continue Browsing Books</span>
                     </Link>
                     {placedOrder?.id && (

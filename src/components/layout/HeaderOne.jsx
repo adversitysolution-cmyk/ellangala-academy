@@ -364,7 +364,7 @@ export default function HeaderOne() {
                               <Link to="/faq">Faq</Link>
                             </li>
                             <li>
-                              <Link to="/shop">Shop</Link>
+                              <Link to="/resources">Shop</Link>
                             </li>
                             <li>
                               <Link to="/shop-details">Shop Details</Link>

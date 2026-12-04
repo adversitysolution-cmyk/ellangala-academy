@@ -280,11 +280,22 @@ export default function FooterOne({ hideSubscribe = false, hideCommunity = false
               <div className="col-xl-12">
                 <div className="site-footer__bottom-inner">
                   <p className="site-footer__bottom-text">
-                    {footer.copyright}{' '}
-                    <a href={footer.brandUrl} target="_blank" rel="noopener noreferrer">
-                      {footer.brandName}
-                    </a>{' '}
-                    {footer.copyrightSuffix}
+                    {footer.copyright}. {footer.copyrightSuffix}.{' '}
+                    <span style={{ opacity: 0.7, fontSize: '0.9em' }}>
+                      {footer.siteCreditLabel}{' '}
+                      <a href={footer.siteCreditUrl} target="_blank" rel="noopener noreferrer">
+                        {footer.siteCreditName}
+                      </a>
+                    </span>
+                  </p>
+                  <p className="site-footer__bottom-text" style={{ marginTop: '6px' }}>
+                    <Link to="/privacy-policy">Privacy Policy</Link>
+                    {' | '}
+                    <Link to="/terms">Terms of Use</Link>
+                    {' | '}
+                    <Link to="/refund-policy">Refund &amp; Cancellation</Link>
+                    {' | '}
+                    <Link to="/shipping-policy">Shipping Policy</Link>
                   </p>
                 </div>
               </div>

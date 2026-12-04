@@ -546,7 +546,7 @@ export default function FounderPage() {
                       </div>
                       <div style={{ flex: 1 }}>
                         <p style={{ fontSize: '15px', lineHeight: '1.75', color: '#3A4B63', margin: 0, fontWeight: '400' }}>
-                          He is the <strong><Link to="/shop" style={{ color: 'inherit', textDecoration: 'underline' }}>author of 17 books</Link></strong>, including <strong><Link to="/free-resources" style={{ color: 'inherit', textDecoration: 'underline' }}>Bhagavadgita for Meaningful Life</Link></strong>, <strong>MANAS SADHANA</strong>, and practical works exploring <strong>mental hygiene, Positive Psychology, self-awareness, happiness, mind training and purposeful living</strong>. He has also contributed as a columnist for <strong>“O Manase” in Yasha Karnataka weekly magazine</strong>, while his ideas and programs have been featured through <strong>television, radio and other public platforms</strong>. His contributions to mental wellbeing and education have also received recognition through various awards.
+                          He is the <strong><Link to="/resources" style={{ color: 'inherit', textDecoration: 'underline' }}>author of 17 books</Link></strong>, including <strong><Link to="/free-resources" style={{ color: 'inherit', textDecoration: 'underline' }}>Bhagavadgita for Meaningful Life</Link></strong>, <strong>MANAS SADHANA</strong>, and practical works exploring <strong>mental hygiene, Positive Psychology, self-awareness, happiness, mind training and purposeful living</strong>. He has also contributed as a columnist for <strong>“O Manase” in Yasha Karnataka weekly magazine</strong>, while his ideas and programs have been featured through <strong>television, radio and other public platforms</strong>. His contributions to mental wellbeing and education have also received recognition through various awards.
                         </p>
                       </div>
                     </div>
@@ -964,7 +964,7 @@ export default function FounderPage() {
 
                   {/* CTA Button */}
                   <div>
-                    <Link to="/shop" className="books-cta-btn">
+                    <Link to="/resources" className="books-cta-btn">
                       Explore Books
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <line x1="5" y1="12" x2="19" y2="12"></line>

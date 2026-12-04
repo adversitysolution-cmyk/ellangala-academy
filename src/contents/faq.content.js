@@ -276,7 +276,7 @@ export function getPageFaqData(pathname = '/') {
   if (clean.startsWith('/mindgym') || clean.startsWith('/positive-mindgym-app')) {
     return { ...pageFaqCatalog['/mindgym'], sidebar: faqContent.sidebar, bottom: faqContent.bottom };
   }
-  if (clean.startsWith('/shop') || clean.startsWith('/product-details') || clean.startsWith('/cart')) {
+  if (clean.startsWith('/shop') || clean.startsWith('/resources') || clean.startsWith('/product-details') || clean.startsWith('/cart')) {
     return { ...pageFaqCatalog['/shop'], sidebar: faqContent.sidebar, bottom: faqContent.bottom };
   }
   if (clean.startsWith('/contact')) {

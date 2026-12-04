@@ -167,7 +167,7 @@ export const homeContent = {
 
     ctaText: "Discover how learning \nbecomes practice",
     ctaBtnText: "Our Approach",
-    ctaBtnLink: "/about/approach",
+    ctaBtnLink: "/about",
   },
 
   // =========================================================

@@ -421,6 +421,46 @@ export async function resolvePageMetadata(pathname = '/') {
     };
   }
 
+  // 12b. Legal / Trust Pages
+  const legalPages = {
+    '/privacy-policy': {
+      title: 'Privacy Policy | Ellangala’s Academy',
+      description: 'How Ellangala’s Academy collects, uses, and protects the personal information of students, workshop participants, book buyers, and website visitors.',
+      name: 'Privacy Policy'
+    },
+    '/terms': {
+      title: 'Terms of Use | Ellangala’s Academy',
+      description: 'The terms and conditions for using ellangala.com, enrolling in workshops and mentoring, and purchasing books and resources from Ellangala’s Academy.',
+      name: 'Terms of Use'
+    },
+    '/refund-policy': {
+      title: 'Refund & Cancellation Policy | Ellangala’s Academy',
+      description: 'Refund and cancellation terms for workshop and mentoring enrolments, event registrations, and book orders at Ellangala’s Academy.',
+      name: 'Refund & Cancellation Policy'
+    },
+    '/shipping-policy': {
+      title: 'Shipping Policy | Ellangala’s Academy',
+      description: 'Shipping timelines, charges, and delivery areas for physical book orders placed on ellangala.com.',
+      name: 'Shipping Policy'
+    }
+  };
+  if (legalPages[cleanPath]) {
+    const page = legalPages[cleanPath];
+    return {
+      title: page.title,
+      description: page.description,
+      canonical: `${baseDomain}${cleanPath}`,
+      image: siteConfig.defaultOgImage,
+      type: 'website',
+      schemas: [
+        generateBreadcrumbSchema([
+          { name: 'Home', path: '/' },
+          { name: page.name, path: cleanPath }
+        ])
+      ]
+    };
+  }
+
   if (cleanPath === '/verify-certificate' || cleanPath.startsWith('/verify/c/')) {
     return {
       title: 'Verify Certificate Authenticity | Ellangala’s Academy',
