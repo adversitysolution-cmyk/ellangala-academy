@@ -3,9 +3,9 @@ export const siteConfig = {
   name: "Ellangala’s Academy",
   legalName: "Ellangala’s Academy for Positive Psychology & Mind Training",
   url: "https://ellangala.com",
-  defaultTitle: "Ellangala’s Academy | Positive Psychology, Mind Training & MindGym",
+  defaultTitle: "Positive Psychology & Mind Training | Ellangala’s Academy",
   titleTemplate: "%s | Ellangala’s Academy",
-  defaultDescription: "Explore Positive Psychology, mind training, Positive MindGym, mentoring, workshops, books, and practical resources by Dr. Naveen Ellangala for meaningful everyday living.",
+  defaultDescription: "Explore Positive Psychology, mind training, MindGym, mentoring, workshops, and books by Dr. Naveen Ellangala for meaningful everyday living.",
   defaultOgImage: "https://ellangala.com/assets/images/og-share-card.jpg",
   twitterHandle: "@ellangalaacademy",
   founder: {

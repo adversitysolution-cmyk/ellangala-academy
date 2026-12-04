@@ -19,6 +19,32 @@ import {
 } from '../../src/seo/schemas/schemaGenerators.js';
 import { getPageFaqData } from '../../src/contents/faq.content.js';
 
+// Trims a meta description to ~157 chars at a word boundary, for source
+// content (book blurbs, etc.) that's fine on-page but too long for a
+// search snippet.
+function truncateMetaDescription(text, maxLength = 157) {
+  if (!text || text.length <= maxLength) return text;
+  return text.slice(0, maxLength).replace(/\s+\S*$/, '') + '...';
+}
+
+// Builds a <= 60 char SEO title from a long, descriptive content title
+// (e.g. a blog H1 like "Topic: Elaboration phrase") without changing that
+// on-page heading. Prefers the part before a colon/dash, falling back to
+// a clean word-boundary truncation, before dropping the brand suffix.
+function buildSeoTitle(contentTitle, brandSuffix = ' | Ellangala’s Academy', maxLength = 60) {
+  const withBrand = `${contentTitle}${brandSuffix}`;
+  if (withBrand.length <= maxLength) return withBrand;
+
+  const colonSplit = contentTitle.split(/[:–-]\s/)[0];
+  const colonWithBrand = `${colonSplit}${brandSuffix}`;
+  if (colonSplit.length < contentTitle.length && colonWithBrand.length <= maxLength) {
+    return colonWithBrand;
+  }
+
+  if (contentTitle.length <= maxLength) return contentTitle;
+  return contentTitle.slice(0, maxLength - 3).replace(/\s+\S*$/, '') + '...';
+}
+
 export async function resolvePageMetadata(pathname = '/') {
   const cleanPath = pathname.split('?')[0].replace(/\/+$/, '') || '/';
   const baseDomain = siteConfig.url || 'https://ellangala.com';
@@ -38,7 +64,7 @@ export async function resolvePageMetadata(pathname = '/') {
   // 2. Founder Profile Page
   if (cleanPath === '/founder') {
     return {
-      title: 'Dr. Naveen Ellangala | Founder, Positive Psychologist & Author | Ellangala’s Academy',
+      title: 'Dr. Naveen Ellangala | Founder, Ellangala’s Academy',
       description: 'Explore the biography, 16+ years of experience, publications, research, and mind training vision of Dr. Naveen Ellangala, Founder of Ellangala’s Academy.',
       canonical: `${baseDomain}/founder`,
       image: `${baseDomain}/assets/images/team/naveen-ellangala.png`,
@@ -56,7 +82,7 @@ export async function resolvePageMetadata(pathname = '/') {
   // 3. About Page
   if (cleanPath === '/about') {
     return {
-      title: 'About Us | Positive Psychology & Mind Training | Ellangala’s Academy',
+      title: 'Positive Psychology & Mind Training | About Us',
       description: 'Learn about the mission, philosophy, and practical mind-training initiatives at Ellangala’s Academy founded by Dr. Naveen Ellangala.',
       canonical: `${baseDomain}/about`,
       image: siteConfig.defaultOgImage,
@@ -74,7 +100,7 @@ export async function resolvePageMetadata(pathname = '/') {
   // 3b. Doctoral Research Page
   if (cleanPath === '/research' || cleanPath === '/doctoral-research' || cleanPath === '/perma-purandaradasa-research') {
     return {
-      title: 'Doctoral Research on PERMA Model & Saint Purandaradasa | Dr. Naveen Ellangala | Ellangala’s Academy',
+      title: 'PERMA Model Research | Dr. Naveen Ellangala',
       description: 'Explore Dr. Naveen Ellangala’s doctoral research formulating a PERMA Model of Positive Psychology based on the literary works of Saint Purandaradasa.',
       canonical: `${baseDomain}/research`,
       image: `${baseDomain}/assets/images/team/naveen-ellangala.png`,
@@ -92,8 +118,8 @@ export async function resolvePageMetadata(pathname = '/') {
   // 4. Positive Workshops
   if (cleanPath === '/positive-workshops' || cleanPath === '/workshops') {
     return {
-      title: 'Positive Workshops in Bengaluru & Karnataka | Ellangala’s Academy',
-      description: 'Explore interactive Positive Psychology, spiritual psychology, parenting, teaching, and workplace workshops by Dr. Naveen Ellangala, conducted across Bengaluru and Karnataka for personal and institutional growth.',
+      title: 'Positive Workshops in Bengaluru & Karnataka',
+      description: 'Interactive positive psychology, spiritual psychology, parenting, teaching, and workplace workshops by Dr. Naveen Ellangala across Bengaluru and Karnataka.',
       canonical: `${baseDomain}/positive-workshops`,
       image: `${baseDomain}/assets/images/services/positive-psychology.png`,
       type: 'website',
@@ -114,8 +140,8 @@ export async function resolvePageMetadata(pathname = '/') {
     cleanPath === '/one-on-one-mentoring'
   ) {
     return {
-      title: 'Positive Mentoring in Bengaluru, Karnataka & Online | Ellangala’s Academy',
-      description: 'Tailored 1-on-1 Positive Mentoring pathways for students, parents, educators, and working professionals by Dr. Naveen Ellangala — in Bengaluru, Karnataka and via secure online sessions.',
+      title: 'Positive Mentoring in Bengaluru & Online',
+      description: 'Tailored 1-on-1 positive mentoring for students, parents, educators, and professionals by Dr. Naveen Ellangala, in Bengaluru, Karnataka and online.',
       canonical: `${baseDomain}/positive-mentoring`,
       image: `${baseDomain}/assets/images/services/therapy-v1-img1.png`,
       type: 'website',
@@ -131,7 +157,7 @@ export async function resolvePageMetadata(pathname = '/') {
   // 6. MindGym & MindGym App
   if (cleanPath === '/mindgym' || cleanPath === '/mind-gym-programs') {
     return {
-      title: 'Positive MindGym | Practical Mind Training & Mental Fitness | Ellangala’s Academy',
+      title: 'Positive MindGym | Mind Training & Mental Fitness',
       description: 'Daily mental fitness workouts, cognitive drills, emotional hygiene routines, and guided practice created by Dr. Naveen Ellangala.',
       canonical: `${baseDomain}/mindgym`,
       image: `${baseDomain}/assets/images/services/mind-gym.png`,
@@ -147,7 +173,7 @@ export async function resolvePageMetadata(pathname = '/') {
 
   if (cleanPath === '/mindgym/app') {
     return {
-      title: 'Positive MindGym App | Daily Guided Mind Training Audio & Practice',
+      title: 'Positive MindGym App | Guided Mind Training',
       description: 'Download the official Positive MindGym App for iOS and Android. Build daily mental strength, resilience, and inner tranquility.',
       canonical: `${baseDomain}/mindgym/app`,
       image: `${baseDomain}/assets/images/services/mind-gym.png`,
@@ -165,7 +191,7 @@ export async function resolvePageMetadata(pathname = '/') {
   // 7. Resources & Shop
   if (cleanPath === '/resources' || cleanPath === '/shop') {
     return {
-      title: 'Resources & 17 Published Books | Dr. Naveen Ellangala | Ellangala’s Academy',
+      title: '17 Published Books | Dr. Naveen Ellangala',
       description: 'Explore 17 published books, workbooks, and affirmation card sets on Positive Psychology, Bhagavad Gita for daily life, and purposeful living.',
       canonical: `${baseDomain}/resources`,
       image: `${baseDomain}/assets/images/books/Bhagavadgeetha for Meaningful Life.png`,
@@ -209,8 +235,8 @@ export async function resolvePageMetadata(pathname = '/') {
       const bookImg = product.image || product.img || siteConfig.defaultOgImage;
       const desc = product.englishDescription || product.description || `Read ${product.title} by Dr. Naveen Ellangala. Published work exploring Positive Psychology and purposeful living.`;
       return {
-        title: `${product.title} | Books by Dr. Naveen Ellangala | Ellangala’s Academy`,
-        description: desc,
+        title: buildSeoTitle(product.title, ' | Dr. Naveen Ellangala'),
+        description: truncateMetaDescription(desc),
         canonical: `${baseDomain}/shop/${product.id}`,
         image: bookImg.startsWith('http') ? bookImg : `${baseDomain}${bookImg.startsWith('/') ? bookImg : '/' + bookImg}`,
         type: 'book',
@@ -234,8 +260,8 @@ export async function resolvePageMetadata(pathname = '/') {
     if (program) {
       const heroImg = program.heroImage || siteConfig.defaultOgImage;
       return {
-        title: `${program.title} | Programs | Ellangala’s Academy`,
-        description: program.shortPositioning || program.whatIs?.content?.slice(0, 160) || siteConfig.defaultDescription,
+        title: buildSeoTitle(program.title),
+        description: truncateMetaDescription(program.shortPositioning || program.whatIs?.content) || siteConfig.defaultDescription,
         canonical: `${baseDomain}${cleanPath}`,
         image: heroImg.startsWith('http') ? heroImg : `${baseDomain}${heroImg.startsWith('/') ? heroImg : '/' + heroImg}`,
         type: 'website',
@@ -254,7 +280,7 @@ export async function resolvePageMetadata(pathname = '/') {
       const servicePath = service.path || cleanPath;
       return {
         title: `${service.title} | Ellangala’s Academy`,
-        description: service.tagline || service.text1?.slice(0, 160) || siteConfig.defaultDescription,
+        description: truncateMetaDescription(service.tagline || service.text1) || siteConfig.defaultDescription,
         canonical: `${baseDomain}${servicePath}`,
         image: serviceImg.startsWith('http') ? serviceImg : `${baseDomain}${serviceImg.startsWith('/') ? serviceImg : '/' + serviceImg}`,
         type: 'website',
@@ -298,7 +324,7 @@ export async function resolvePageMetadata(pathname = '/') {
           title: isRegister
             ? `Register: ${event.title} | Events | Ellangala’s Academy`
             : `${event.title} | Events | Ellangala’s Academy`,
-          description: event.shortDescription || event.description?.slice(0, 160) || siteConfig.defaultDescription,
+          description: truncateMetaDescription(event.shortDescription || event.description) || siteConfig.defaultDescription,
           canonical: `${baseDomain}/events/${event.slug || event.id}${isRegister ? '/register' : ''}`,
           image: eventImg.startsWith('http') ? eventImg : `${baseDomain}${eventImg.startsWith('/') ? eventImg : '/' + eventImg}`,
           type: 'event',
@@ -331,7 +357,7 @@ export async function resolvePageMetadata(pathname = '/') {
   // 11. Blog Listing & Blog Details (`/blog`, `/insights`, `/insights/:slug`, `/blog/:id`)
   if (cleanPath === '/blog' || cleanPath === '/insights') {
     return {
-      title: 'Blog & Insights | Positive Psychology & Wellbeing Articles | Ellangala’s Academy',
+      title: 'Blog & Insights | Positive Psychology Articles',
       description: 'Read insightful articles on mental fitness, parenting, emotional hygiene, mindfulness, and the intersection of Indian wisdom with modern psychology.',
       canonical: `${baseDomain}/blog`,
       image: siteConfig.defaultOgImage,
@@ -371,8 +397,8 @@ export async function resolvePageMetadata(pathname = '/') {
     if (blog) {
       const blogImg = blog.image || blog.img || siteConfig.defaultOgImage;
       return {
-        title: `${blog.title} | Ellangala’s Academy`,
-        description: blog.excerpt || blog.details?.text1?.slice(0, 160) || siteConfig.defaultDescription,
+        title: buildSeoTitle(blog.title),
+        description: truncateMetaDescription(blog.excerpt || blog.details?.text1) || siteConfig.defaultDescription,
         canonical: `${baseDomain}/blog/${blog.slug || blog.id}`,
         image: blogImg.startsWith('http') ? blogImg : `${baseDomain}${blogImg.startsWith('/') ? blogImg : '/' + blogImg}`,
         type: 'article',
@@ -524,7 +550,7 @@ export async function resolvePageMetadata(pathname = '/') {
 
   if (cleanPath === '/feed' || cleanPath === '/community') {
     return {
-      title: 'Ellangala Feed | Daily Mind Training, Positive Psychology & Wisdom by Dr. Naveen Ellangala',
+      title: 'Ellangala Feed | Daily Mind Training & Wisdom',
       description: 'Explore daily positive psychology insights, guided mental workouts, life reflections, and interactive mind training discussions with Dr. Naveen Ellangala.',
       canonical: `${baseDomain}/feed`,
       image: `${baseDomain}/assets/images/og-share-card.jpg`,
@@ -542,8 +568,8 @@ export async function resolvePageMetadata(pathname = '/') {
   if (cleanPath === '/free-resources' || cleanPath === '/resources/free-downloads') {
     const canonicalUrl = `${baseDomain}/free-resources`;
     return {
-      title: 'Bhagavad Gita for a Meaningful Life | Free Workbook | Ellangala’s Academy',
-      description: 'Download the free Bhagavad Gita for a Meaningful Life workbook by Dr. Naveen Ellangala, available in English and Kannada, blending spiritual wisdom with psychological insight.',
+      title: 'Free Bhagavad Gita Workbook | Ellangala’s Academy',
+      description: 'Download the free Bhagavad Gita for a Meaningful Life workbook by Dr. Naveen Ellangala, in English and Kannada, blending spiritual wisdom with psychology.',
       canonical: canonicalUrl,
       image: siteConfig.defaultOgImage,
       type: 'website',
@@ -591,7 +617,7 @@ export async function resolvePageMetadata(pathname = '/') {
   if (cleanPath === '/videos-on-talks' || cleanPath === '/resources/videos' || cleanPath === '/videos') {
     return {
       title: 'Videos & Keynote Talks | Dr. Naveen Ellangala',
-      description: 'Watch keynote talks, free video masterclasses, and mind training lectures by Dr. Naveen Ellangala on mental wellness, positive psychology, and emotional resilience.',
+      description: 'Watch keynote talks, free masterclasses, and mind training lectures by Dr. Naveen Ellangala on wellness, positive psychology, and resilience.',
       canonical: `${baseDomain}/videos`,
       image: siteConfig.defaultOgImage,
       type: 'website',
