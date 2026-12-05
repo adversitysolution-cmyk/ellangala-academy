@@ -1,9 +1,9 @@
-// Stage 1 of the pre-rendering rollout (task #20 of the SEO/AEO/GEO audit):
-// captures a static HTML snapshot of each shop product page so crawlers that
-// don't execute JS (or cap JS execution) see full page content, not just an
-// empty SPA shell. Scoped to shop pages only for this first stage — see the
-// plan sent to the user before this branch was started for the full rollout
-// (programs, blog, static pages, then events last).
+// Pre-rendering rollout (task #20 of the SEO/AEO/GEO audit): captures a
+// static HTML snapshot of every build-time-static public route so crawlers
+// that don't execute JS (or cap JS execution) see full page content, not
+// just an empty SPA shell. Stage 3 (events — the one DB-backed, admin
+// editable content type) is handled separately with an on-demand
+// regeneration hook on the admin save endpoints, not by this script.
 //
 // Snapshots are captured with window.__PRERENDER__ set, which makes
 // useUterpyPlugins skip jQuery plugin init (see that file for why) so the
@@ -14,6 +14,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { shopContent } from '../src/contents/shop.content.js';
+import { programsData } from '../src/contents/programsData.content.js';
+import { blogContent } from '../src/contents/blog.content.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -22,9 +24,21 @@ const distDir = path.join(rootDir, 'dist');
 const PORT = process.env.PRERENDER_PORT || 8099;
 const BASE_URL = `http://localhost:${PORT}`;
 
+const STATIC_ROUTES = [
+  '/', '/about', '/founder', '/research',
+  '/positive-workshops', '/positive-mentoring',
+  '/mindgym', '/mindgym/app',
+  '/shop', '/free-resources', '/videos', '/faq', '/contact',
+  '/privacy-policy', '/terms', '/refund-policy',
+];
+
 function getRoutes() {
-  const products = shopContent?.shop?.products || [];
-  return products.map((p) => `/shop/${p.id}`);
+  const shopRoutes = (shopContent?.shop?.products || []).map((p) => `/shop/${p.id}`);
+  const programRoutes = Object.values(programsData).map((p) =>
+    p.type === 'workshop' ? `/programs/${p.slug}` : `/mentoring/${p.slug}`
+  );
+  const blogRoutes = ['/blog', ...(blogContent?.list?.posts || []).map((p) => `/blog/${p.slug || p.id}`)];
+  return [...STATIC_ROUTES, ...shopRoutes, ...programRoutes, ...blogRoutes];
 }
 
 function waitForServer(url, timeoutMs = 20000) {
@@ -52,7 +66,7 @@ async function main() {
   }
 
   const routes = getRoutes();
-  console.log(`Prerendering ${routes.length} shop route(s)...`);
+  console.log(`Prerendering ${routes.length} route(s)...`);
 
   const server = spawn('node', ['server/index.js'], {
     cwd: rootDir,
