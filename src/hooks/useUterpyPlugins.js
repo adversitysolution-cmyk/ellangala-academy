@@ -5,6 +5,17 @@ export function useUterpyPlugins() {
   const location = useLocation();
 
   useEffect(() => {
+    // Skipped during the build-time prerender capture (scripts/prerender.mjs
+    // sets this flag before the app loads) so the captured snapshot is pure
+    // React/Helmet output. These plugins mutate the DOM directly (carousel
+    // cloning, WOW.js classes); capturing their output would make the static
+    // HTML diverge from what React's own hydration produces, causing a
+    // hydration mismatch on every real visit. The plugins still run normally
+    // for every real visitor immediately after hydration, same as today.
+    if (typeof window !== 'undefined' && window.__PRERENDER__) {
+      return;
+    }
+
     let attempts = 0;
     const maxAttempts = 30; // Check up to 3 seconds
     let intervalId = null;

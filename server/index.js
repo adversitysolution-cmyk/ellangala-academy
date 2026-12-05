@@ -239,6 +239,17 @@ app.get('*', async (req, res) => {
     return res.status(404).json({ error: 'Not found' });
   }
 
+  // Serve a build-time prerendered snapshot when one exists for this exact
+  // path (see scripts/prerender.mjs). Falls through to the SPA shell +
+  // head-injection below for every route not yet covered by prerendering.
+  const prerenderedRoot = path.join(distDir, 'prerendered');
+  const prerenderedPath = path.join(prerenderedRoot, req.path, 'index.html');
+  if (prerenderedPath.startsWith(prerenderedRoot + path.sep) && fs.existsSync(prerenderedPath)) {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+    return res.status(200).send(fs.readFileSync(prerenderedPath, 'utf-8'));
+  }
+
   try {
     const indexPath = fs.existsSync(path.join(distDir, 'index.html'))
       ? path.join(distDir, 'index.html')
