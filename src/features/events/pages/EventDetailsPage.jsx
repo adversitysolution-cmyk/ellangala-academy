@@ -31,7 +31,7 @@ import {
   Quote
 } from 'lucide-react';
 import SEO from '../../../seo/SEO';
-import { generateEventSchema, generateBreadcrumbSchema } from '../../../seo/schemas/schemaGenerators';
+import { generateEventSchema, generateBreadcrumbSchema, generateFAQSchema } from '../../../seo/schemas/schemaGenerators';
 
 function formatDate(dateStr) {
   if (!dateStr) return '';
@@ -141,7 +141,10 @@ export default function EventDetailsPage() {
               { name: 'Home', path: '/' },
               { name: 'Events', path: '/events' },
               { name: event.title, path: `/events/${event.id}` }
-            ])
+            ]),
+            ...(Array.isArray(event.faqs) && event.faqs.length > 0
+              ? [generateFAQSchema(event.faqs.map(f => ({ q: f.question, a: f.answer })))]
+              : [])
           ]}
         />
         <HeaderOne />
@@ -673,7 +676,7 @@ export default function EventDetailsPage() {
         </section>
         {/* End Event Detail Page */}
 
-        <FooterOne />
+        <FooterOne hideFaq={Array.isArray(event.faqs) && event.faqs.length > 0} />
       </div>
 
       <SearchPopup />

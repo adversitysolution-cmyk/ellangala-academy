@@ -2254,7 +2254,8 @@ Main Slider One
   transition-delay: 1000ms;
 }
 
-.main-slider-one__content .title h2 {
+.main-slider-one__content .title h2,
+.main-slider-one__content .title .slide-heading-visual {
   color: #ffffff;
   font-size: 95px;
   line-height: 1.1em;
@@ -3540,18 +3541,21 @@ Intro One
   padding-right: 15px;
 }
 
-.services-one__single-content-inner h2 {
+.services-one__single-content-inner h2,
+.services-one__single-content-inner h3 {
   font-size: 26px;
   line-height: 36px;
   font-weight: 700;
   margin-bottom: 18px;
 }
 
-.services-one__single-content-inner h2 a {
+.services-one__single-content-inner h2 a,
+.services-one__single-content-inner h3 a {
   color: var(--thm-black);
 }
 
-.services-one__single-content-inner h2 a:hover {
+.services-one__single-content-inner h2 a:hover,
+.services-one__single-content-inner h3 a:hover {
   color: var(--uterpy-base);
 }
 
@@ -3864,7 +3868,8 @@ Why Choose One
   margin-left: 12px;
 }
 
-.why-choose-one__content-text2-single .inner .title-box h2 {
+.why-choose-one__content-text2-single .inner .title-box h2,
+.why-choose-one__content-text2-single .inner .title-box h3 {
   font-size: 22px;
   line-height: 34px;
   font-weight: 700;
@@ -4078,7 +4083,8 @@ Case One
   padding-right: 10px;
 }
 
-.case-one__single-content-inner h2 {
+.case-one__single-content-inner h2,
+.case-one__single-content-inner h3 {
   font-size: 20px;
   line-height: 25px;
   font-weight: 700;
@@ -4090,13 +4096,15 @@ Case One
   overflow: hidden;
 }
 
-.case-one__single-content-inner h2 a {
+.case-one__single-content-inner h2 a,
+.case-one__single-content-inner h3 a {
   color: var(--uterpy-black);
   transition: all 200ms linear;
   transition-delay: 0.1s;
 }
 
-.case-one__single-content-inner h2 a:hover {
+.case-one__single-content-inner h2 a:hover,
+.case-one__single-content-inner h3 a:hover {
   color: var(--uterpy-base);
 }
 
@@ -4453,6 +4461,22 @@ Counter One
   font-weight: 700;
 }
 
+.counter-one__single-top .text-box .counter-value {
+  color: #ffffff;
+  font-size: 55px;
+  line-height: 0.8em;
+  font-weight: 700;
+  font-family: var(--uterpy-font);
+}
+
+.counter-one__single-top .text-box .counter-value .plus {
+  position: relative;
+  display: inline-block;
+  font-size: 12px;
+  right: 7px;
+  font-weight: 700;
+}
+
 .counter-one .odometer.odometer-auto-theme,
 .counter-one .odometer.odometer-theme-default {
   font-family: var(--uterpy-font);
@@ -4629,7 +4653,8 @@ Therapy One
   margin-left: 25px;
 }
 
-.therapy-one__left-list li .content-box h2 {
+.therapy-one__left-list li .content-box h2,
+.therapy-one__left-list li .content-box h3 {
   font-size: 24px;
   line-height: 34px;
   font-weight: 700;
@@ -4725,7 +4750,8 @@ Therapy One
   display: block;
 }
 
-.therapy-one__right-content .content-box h2 {
+.therapy-one__right-content .content-box h2,
+.therapy-one__right-content .content-box h3 {
   color: #ffffff;
   font-size: 34px;
   line-height: 44px;
@@ -8635,20 +8661,23 @@ Services Details
   margin-left: 16px;
 }
 
-.services-details__content-text5-single .title-box h2 {
+.services-details__content-text5-single .title-box h2,
+.services-details__content-text5-single .title-box h3 {
   font-size: 22px;
   line-height: 32px;
   font-weight: 700;
   text-transform: capitalize;
 }
 
-.services-details__content-text5-single .title-box h2 a {
+.services-details__content-text5-single .title-box h2 a,
+.services-details__content-text5-single .title-box h3 a {
   color: var(--uterpy-black);
   transition: all 200ms linear;
   transition-delay: 0.1s;
 }
 
-.services-details__content-text5-single .title-box h2 a:hover {
+.services-details__content-text5-single .title-box h2 a:hover,
+.services-details__content-text5-single .title-box h3 a:hover {
   color: var(--uterpy-base);
 }
 

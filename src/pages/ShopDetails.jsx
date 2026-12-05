@@ -13,6 +13,7 @@ import { productService } from '../admin/services/productService';
 import { useCart } from '../context/CartContext';
 import SEO from '../seo/SEO';
 import { generateBookSchema, generateBreadcrumbSchema } from '../seo/schemas/schemaGenerators';
+import { buildSeoTitle, truncateMetaDescription } from '../seo/seoTextHelpers';
 
 const resolveProductImg = (item) => {
   if (!item) return '/assets/images/books/Bhagavadgeetha for Meaningful Life.png';
@@ -110,7 +111,7 @@ export default function ShopDetails() {
           <div className="container" style={{ padding: '80px 20px', textAlign: 'center' }}>
             <h2>Product Not Found</h2>
             <p style={{ color: '#64748B', margin: '16px 0 24px' }}>The product you are looking for could not be found.</p>
-            <Link to="/shop" className="thm-btn">Back to Shop</Link>
+            <Link to="/resources" className="thm-btn">Back to Shop</Link>
           </div>
           <FooterOne />
         </div>
@@ -125,8 +126,8 @@ export default function ShopDetails() {
 
       <div className="page-wrapper">
         <SEO
-          title={`${product.title} | Ellangala’s Academy`}
-          description={product.description || `Read and order ${product.title} by Dr. Naveen Ellangala.`}
+          title={buildSeoTitle(product.title, ' | Dr. Naveen Ellangala')}
+          description={truncateMetaDescription(product.englishDescription || product.description) || `Read and order ${product.title} by Dr. Naveen Ellangala.`}
           canonical={`/shop/${product.id}`}
           image={product.image}
           type="product"
@@ -134,7 +135,7 @@ export default function ShopDetails() {
             generateBookSchema(product),
             generateBreadcrumbSchema([
               { name: 'Home', path: '/' },
-              { name: 'Books', path: '/shop' },
+              { name: 'Books', path: '/resources' },
               { name: product.title, path: `/shop/${product.id}` }
             ])
           ]}

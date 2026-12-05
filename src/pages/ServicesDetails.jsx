@@ -13,6 +13,7 @@ import { serviceDetailsContent } from '../contents/serviceDetails.content';
 import { programsData } from '../contents/programsData.content';
 import ProgramDetailPage from '../components/common/ProgramDetailPage';
 import PositiveMindGymAppPage from './PositiveMindGymAppPage';
+import SEO from '../seo/SEO';
 
 export default function ServicesDetails({ serviceKey: propKey }) {
   useUterpyPlugins();
@@ -62,6 +63,12 @@ export default function ServicesDetails({ serviceKey: propKey }) {
       <Preloader />
 
       <div className="page-wrapper">
+        <SEO
+          title={content.title}
+          description={content.tagline || content.text1}
+          canonical={location.pathname}
+          image={content.image}
+        />
         <HeaderOne />
         <PageHeader title={content.headerTitle || content.title} />
 
@@ -174,7 +181,7 @@ export default function ServicesDetails({ serviceKey: propKey }) {
                                 ></span>
                               </div>
                               <div className="title-box" style={{ marginLeft: content.features.length === 3 ? '4px' : '16px' }}>
-                                <h2
+                                <h3
                                   style={
                                     content.features.length === 3
                                       ? {
@@ -192,7 +199,7 @@ export default function ServicesDetails({ serviceKey: propKey }) {
                                       {lIdx < arr.length - 1 && <br />}
                                     </React.Fragment>
                                   ))}
-                                </h2>
+                                </h3>
                               </div>
                             </div>
                           </div>

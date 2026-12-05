@@ -14,6 +14,13 @@ import { generateOrganizationSchema } from '../seo/schemas/schemaGenerators';
 
 import { useEnrollModal } from '../context/EnrollModalContext';
 
+// Only the first hero slide's text should be a real <h2> (it mirrors the
+// hidden <h1> above). The other slides carry the same visual styling via
+// .slide-heading-visual so they don't add competing H2s to the page outline.
+function SlideHeading({ isFirst, children }) {
+  return isFirst ? <h2>{children}</h2> : <div className="slide-heading-visual">{children}</div>;
+}
+
 export default function HomeOne() {
   useUterpyPlugins();
   const { openEnrollModal } = useEnrollModal();
@@ -108,14 +115,14 @@ export default function HomeOne() {
                   <div className="container">
                     <div className="main-slider-one__content">
                       <div className="title">
-                        <h2>
+                        <SlideHeading isFirst={idx === 0}>
                           {slide.title.split('\n').map((tLine, tIdx, arr) => (
                             <React.Fragment key={tIdx}>
                               {tLine}
                               {tIdx < arr.length - 1 && <br />}
                             </React.Fragment>
                           ))}
-                        </h2>
+                        </SlideHeading>
                       </div>
 
                       <div className="text">
@@ -155,7 +162,7 @@ export default function HomeOne() {
                       <span className={item.icon}></span>
                     </div>
                     <div className="intro-one__single-content">
-                      <h2 style={{ color: 'var(--uterpy-black)' }}>{item.title}</h2>
+                      <h3 style={{ color: 'var(--uterpy-black)' }}>{item.title}</h3>
                       <p>{item.description}</p>
                     </div>
                   </div>
@@ -199,9 +206,9 @@ export default function HomeOne() {
                         </Link>
                       </div>
                       <div className="services-one__single-img-icon">
-                        <Link to={svc.link}>
+                        <Link to={svc.link} aria-label={svc.title}>
                           <div className="services-one__single-img-icon-inner">
-                            <span className={svc.icon}></span>
+                            <span className={svc.icon} aria-hidden="true"></span>
                           </div>
                         </Link>
                       </div>
@@ -218,9 +225,9 @@ export default function HomeOne() {
                       </div>
 
                       <div className="services-one__single-content-inner">
-                        <h2>
+                        <h3>
                           <Link to={svc.link}>{svc.title}</Link>
-                        </h2>
+                        </h3>
                         <p>{svc.description}</p>
                       </div>
                     </div>
@@ -310,14 +317,14 @@ export default function HomeOne() {
                                 <span className={item.icon}></span>
                               </div>
                               <div className="title-box">
-                                <h2>
+                                <h3>
                                   {item.title.split('\n').map((line, lIdx, arr) => (
                                     <React.Fragment key={lIdx}>
                                       {line}
                                       {lIdx < arr.length - 1 && <br />}
                                     </React.Fragment>
                                   ))}
-                                </h2>
+                                </h3>
                               </div>
                             </div>
                           </div>
@@ -436,9 +443,9 @@ export default function HomeOne() {
                           </Link>
                         </div>
                         <div className="case-one__single-content-inner">
-                          <h2>
+                          <h3>
                             <Link to={cs.link}>{cs.title}</Link>
-                          </h2>
+                          </h3>
                           <p>
                             {cs.description}
                           </p>
@@ -483,7 +490,7 @@ export default function HomeOne() {
                           <span className={cnt.icon}></span>
                         </div>
                         <div className="text-box">
-                          <h2>
+                          <div className="counter-value">
                             <span className="odometer" data-count={cnt.count}>
                               00
                             </span>
@@ -493,7 +500,7 @@ export default function HomeOne() {
                                 <span className="icon-plus plus"></span>
                               </>
                             )}
-                          </h2>
+                          </div>
                         </div>
                       </div>
                       <div className="counter-one__single-bottom">
@@ -579,7 +586,7 @@ export default function HomeOne() {
                             <span className={item.icon}></span>
                           </div>
                           <div className="content-box">
-                            <h2>{item.title}</h2>
+                            <h3>{item.title}</h3>
                             <p>{item.description}</p>
                           </div>
                         </li>
@@ -606,14 +613,14 @@ export default function HomeOne() {
                           <span className={homeContent.therapy.rightBox.icon}></span>
                         </div>
                         <div className="content-box">
-                          <h2>
+                          <h3>
                             {homeContent.therapy.rightBox.title.split('\n').map((line, lIdx, arr) => (
                               <React.Fragment key={lIdx}>
                                 {line}
                                 {lIdx < arr.length - 1 && <br />}
                               </React.Fragment>
                             ))}
-                          </h2>
+                          </h3>
                           <p>
                             {homeContent.therapy.rightBox.description}
                           </p>

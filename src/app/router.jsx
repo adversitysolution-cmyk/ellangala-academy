@@ -18,6 +18,10 @@ const ShopDetails = React.lazy(() => import('../pages/ShopDetails'));
 const Cart = React.lazy(() => import('../pages/Cart'));
 const Checkout = React.lazy(() => import('../pages/Checkout'));
 const FAQ = React.lazy(() => import('../pages/FAQ'));
+const PrivacyPolicyPage = React.lazy(() => import('../pages/PrivacyPolicyPage'));
+const TermsPage = React.lazy(() => import('../pages/TermsPage'));
+const RefundPolicyPage = React.lazy(() => import('../pages/RefundPolicyPage'));
+const ShippingPolicyPage = React.lazy(() => import('../pages/ShippingPolicyPage'));
 const Contact = React.lazy(() => import('../pages/Contact'));
 const Error404 = React.lazy(() => import('../pages/Error404'));
 const VideosOnTalksPage = React.lazy(() => import('../pages/VideosOnTalksPage'));
@@ -173,6 +177,12 @@ export default function AppRouter() {
 
               <Route path="/faq" element={<FAQ />} />
               <Route path="/contact" element={<Contact />} />
+
+              {/* Legal / Trust Pages */}
+              <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/refund-policy" element={<RefundPolicyPage />} />
+              <Route path="/shipping-policy" element={<ShippingPolicyPage />} />
 
               {/* Public Events Module Routes */}
               <Route path="/events" element={<EventsPage />} />

@@ -114,8 +114,8 @@ export default function Contact() {
                       flexShrink: 0
                     }}
                   >
-                    <a href={contactContent.top.cards[0].link || "https://maps.app.goo.gl/b8PFp8EMmNyrvR6k7"} target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>
-                      <span className="icon-location"></span>
+                    <a href={contactContent.top.cards[0].link || "https://maps.app.goo.gl/b8PFp8EMmNyrvR6k7"} target="_blank" rel="noreferrer" style={{ color: 'inherit' }} aria-label="View our location on Google Maps">
+                      <span className="icon-location" aria-hidden="true"></span>
                     </a>
                   </div>
                   <div className="content">

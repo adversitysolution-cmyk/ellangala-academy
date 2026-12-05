@@ -268,7 +268,7 @@ export default function About() {
                   </div>
                   <div>
                     <div style={{ fontWeight: '700', color: '#CA8A38', fontSize: '15px' }}>
-                      <Link to="/shop" style={{ color: '#CA8A38', textDecoration: 'none' }}>3. Positive Mind Toolkit →</Link>
+                      <Link to="/resources" style={{ color: '#CA8A38', textDecoration: 'none' }}>3. Positive Mind Toolkit →</Link>
                     </div>
                     <div style={{ fontSize: '13px', color: '#64748B', marginTop: '2px' }}>17 published books, affirmation decks, and cognitive reflection guides.</div>
                   </div>
@@ -296,7 +296,7 @@ export default function About() {
                           <span className={cnt.icon}></span>
                         </div>
                         <div className="text-box">
-                          <h2>
+                          <div className="counter-value">
                             <span className="odometer" data-count={cnt.count}>
                               00
                             </span>
@@ -306,7 +306,7 @@ export default function About() {
                                 <span className="icon-plus plus"></span>
                               </>
                             )}
-                          </h2>
+                          </div>
                         </div>
                       </div>
                       <div className="counter-one__single-bottom">

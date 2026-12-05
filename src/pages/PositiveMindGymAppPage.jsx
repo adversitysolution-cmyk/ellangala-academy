@@ -10,6 +10,8 @@ import { useUterpyPlugins } from '../hooks/useUterpyPlugins';
 import { homeContent } from '../contents/home.content';
 import TestimonialsSection from '../components/common/TestimonialsSection';
 import SEO from '../seo/SEO';
+import { generateFAQSchema } from '../seo/schemas/schemaGenerators';
+import { mindGymAppFaqs } from '../contents/mindGymAppFaq.content';
 
 import imgDailyWorkout from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.46 PM (1).jpeg';
 import imgHomeMindScore from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.46 PM.jpeg';
@@ -3430,32 +3432,7 @@ function Stories() {
 function FAQ() {
   const [open, setOpen] = useState(null);
 
-  const faqs = [
-    {
-      q: 'Is Positive Mind Gym free to use?',
-      a: 'Yes — the app is free to download and includes access to daily self-practice tools, guided breathwork, and mood check-ins. Premium coaching and specialized programs are also available.',
-    },
-    {
-      q: 'Who is the coach behind the app?',
-      a: 'Dr. Naveen Ellangala is a Positive Psychologist, Certified Life Coach, and mind trainer with 16+ years of experience working with 20,000+ individuals and 300+ institutions across India.',
-    },
-    {
-      q: 'How do I book a 1 on 1 session?',
-      a: 'Open the app, tap the "Book Session" tab from the navigation bar, choose your preferred coach, date and time slot, and confirm your booking instantly.',
-    },
-    {
-      q: 'Is my mood check-in data private?',
-      a: 'Absolutely. Your daily check-ins, journal entries, and Mind Score data are strictly confidential, securely encrypted, and never shared with third parties.',
-    },
-    {
-      q: 'Can I use this as a student?',
-      a: "Yes — Student's Corner is specifically calibrated for students with Brahmari Breathing, Affirmations, Brain Boost frequencies, Schulte Table, and Stroop Effect for peak focus and exam calm.",
-    },
-    {
-      q: 'How is this different from a regular meditation app?',
-      a: 'Positive Mind Gym uniquely unites time-tested Indian spiritual wisdom (shlokas, chakra healing) with modern cognitive neuroscience, gamified brain training, and real human 1-on-1 coaching.',
-    },
-  ];
+  const faqs = mindGymAppFaqs;
 
   return (
     <section
@@ -3843,6 +3820,7 @@ export default function PositiveMindGymAppPage() {
           title="Positive MindGym App | Daily Mind Training, EQ & SQ | Ellangala’s Academy"
           description="Transform your daily mental fitness with the Positive MindGym mobile app. Practice guided mindfulness, box breathing, daily affirmations, and mental hygiene habits."
           canonical="/mindgym/app"
+          structuredData={[generateFAQSchema(mindGymAppFaqs)]}
         />
         <HeaderOne />
         <Hero />

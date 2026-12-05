@@ -29,7 +29,7 @@ export const homeContent = {
       },
       secondaryBtn: {
         text: "Learn more",
-        link: "/mindgym/how-it-works",
+        link: "/mindgym",
       },
     },
     {
@@ -38,11 +38,11 @@ export const homeContent = {
       subtitle: "Programs Designed for Meaningful Growth",
       primaryBtn: {
         text: "View Programs",
-        link: "/programs",
+        link: "/positive-workshops",
       },
       secondaryBtn: {
         text: "Discover more",
-        link: "/programs",
+        link: "/positive-workshops",
       },
     },
   ],
@@ -167,7 +167,7 @@ export const homeContent = {
 
     ctaText: "Discover how learning \nbecomes practice",
     ctaBtnText: "Our Approach",
-    ctaBtnLink: "/about/approach",
+    ctaBtnLink: "/about",
   },
 
   // =========================================================

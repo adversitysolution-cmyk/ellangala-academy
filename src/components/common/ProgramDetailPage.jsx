@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import HeaderOne from '../layout/HeaderOne';
 import FooterOne from '../layout/FooterOne';
 import PageHeader from '../common/PageHeader';
@@ -10,10 +10,14 @@ import SearchPopup from '../layout/SearchPopup';
 import ScrollToTop from '../layout/ScrollToTop';
 import { useUterpyPlugins } from '../../hooks/useUterpyPlugins';
 import { useEnrollModal } from '../../context/EnrollModalContext';
+import SEO from '../../seo/SEO';
+import { generateBreadcrumbSchema } from '../../seo/schemas/schemaGenerators';
+import { buildSeoTitle } from '../../seo/seoTextHelpers';
 
 export default function ProgramDetailPage({ data }) {
   useUterpyPlugins();
   const { openEnrollModal } = useEnrollModal();
+  const location = useLocation();
 
   if (!data) return null;
 
@@ -25,9 +29,22 @@ export default function ProgramDetailPage({ data }) {
       <Preloader />
 
       <div className="page-wrapper">
+        <SEO
+          title={buildSeoTitle(data.title)}
+          description={data.shortPositioning || data.whatIs?.content}
+          canonical={location.pathname}
+          image={data.heroImage}
+          structuredData={[
+            generateBreadcrumbSchema([
+              { name: 'Home', path: '/' },
+              { name: isWorkshop ? 'Positive Workshops' : 'Positive Mentoring', path: isWorkshop ? '/positive-workshops' : '/positive-mentoring' },
+              { name: data.title, path: location.pathname }
+            ])
+          ]}
+        />
         <HeaderOne />
         {/* 01. HERO / INTRODUCTION */}
-        <PageHeader title={data.title} pageName={data.title} />
+        <PageHeader title={data.title} pageName={data.title} headingTag="h2" />
 
         {/* Main Content & Sidebar Section */}
         <section className="services-details program-detail-section">

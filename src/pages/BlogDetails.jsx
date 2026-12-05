@@ -145,7 +145,7 @@ export default function BlogDetails() {
         <SEO
           title={seoTitle}
           description={seoDesc}
-          canonical={`/insights/${post.slug || post.id}`}
+          canonical={`/blog/${post.slug || post.id}`}
           image={seoImg}
           type="article"
           noindex={isNoindex}
@@ -153,8 +153,8 @@ export default function BlogDetails() {
             generateArticleSchema(post),
             generateBreadcrumbSchema([
               { name: 'Home', path: '/' },
-              { name: 'Insights', path: '/insights' },
-              { name: post.title, path: `/insights/${post.slug || post.id}` }
+              { name: 'Blog', path: '/blog' },
+              { name: post.title, path: `/blog/${post.slug || post.id}` }
             ])
           ]}
         />
@@ -229,9 +229,10 @@ export default function BlogDetails() {
                     />
                     {postDetails.heading2 && <h2>{postDetails.heading2}</h2>}
                     {postDetails.text2 && (
-                      <p className="text2">
-                        {postDetails.text2}
-                      </p>
+                      <p
+                        className="text2"
+                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(postDetails.text2) }}
+                      />
                     )}
                   </div>
 
@@ -247,9 +248,10 @@ export default function BlogDetails() {
                   </div>
 
                   <div className="blog-details__content-text4">
-                    <p className="text1">
-                      {postDetails.text3}
-                    </p>
+                    <p
+                      className="text1"
+                      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(postDetails.text3 || '') }}
+                    />
                     <div className="img-box text-center" style={{ padding: '20px', backgroundColor: '#fcfaf7', borderRadius: '24px', margin: '30px 0' }}>
                       <Link to={relatedProgram.path}>
                         <img

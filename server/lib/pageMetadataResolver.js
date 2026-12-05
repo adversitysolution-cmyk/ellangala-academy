@@ -3,6 +3,8 @@ import { shopContent } from '../../src/contents/shop.content.js';
 import { programsData } from '../../src/contents/programsData.content.js';
 import { serviceDetailsContent } from '../../src/contents/serviceDetails.content.js';
 import { blogContent } from '../../src/contents/blog.content.js';
+import { mindGymAppFaqs } from '../../src/contents/mindGymAppFaq.content.js';
+import { buildSeoTitle, truncateMetaDescription } from '../../src/seo/seoTextHelpers.js';
 import { getStore } from '../db/store.js';
 import { getCommunityPostById } from '../db/communityStore.js';
 import {
@@ -38,7 +40,7 @@ export async function resolvePageMetadata(pathname = '/') {
   // 2. Founder Profile Page
   if (cleanPath === '/founder') {
     return {
-      title: 'Dr. Naveen Ellangala | Founder, Positive Psychologist & Author | Ellangala’s Academy',
+      title: 'Dr. Naveen Ellangala | Founder, Ellangala’s Academy',
       description: 'Explore the biography, 16+ years of experience, publications, research, and mind training vision of Dr. Naveen Ellangala, Founder of Ellangala’s Academy.',
       canonical: `${baseDomain}/founder`,
       image: `${baseDomain}/assets/images/team/naveen-ellangala.png`,
@@ -56,7 +58,7 @@ export async function resolvePageMetadata(pathname = '/') {
   // 3. About Page
   if (cleanPath === '/about') {
     return {
-      title: 'About Us | Positive Psychology & Mind Training | Ellangala’s Academy',
+      title: 'Positive Psychology & Mind Training | About Us',
       description: 'Learn about the mission, philosophy, and practical mind-training initiatives at Ellangala’s Academy founded by Dr. Naveen Ellangala.',
       canonical: `${baseDomain}/about`,
       image: siteConfig.defaultOgImage,
@@ -74,7 +76,7 @@ export async function resolvePageMetadata(pathname = '/') {
   // 3b. Doctoral Research Page
   if (cleanPath === '/research' || cleanPath === '/doctoral-research' || cleanPath === '/perma-purandaradasa-research') {
     return {
-      title: 'Doctoral Research on PERMA Model & Saint Purandaradasa | Dr. Naveen Ellangala | Ellangala’s Academy',
+      title: 'PERMA Model Research | Dr. Naveen Ellangala',
       description: 'Explore Dr. Naveen Ellangala’s doctoral research formulating a PERMA Model of Positive Psychology based on the literary works of Saint Purandaradasa.',
       canonical: `${baseDomain}/research`,
       image: `${baseDomain}/assets/images/team/naveen-ellangala.png`,
@@ -92,8 +94,8 @@ export async function resolvePageMetadata(pathname = '/') {
   // 4. Positive Workshops
   if (cleanPath === '/positive-workshops' || cleanPath === '/workshops') {
     return {
-      title: 'Positive Workshops in Bengaluru & Karnataka | Ellangala’s Academy',
-      description: 'Explore interactive Positive Psychology, spiritual psychology, parenting, teaching, and workplace workshops by Dr. Naveen Ellangala, conducted across Bengaluru and Karnataka for personal and institutional growth.',
+      title: 'Positive Workshops in Bengaluru & Karnataka',
+      description: 'Interactive positive psychology, spiritual psychology, parenting, teaching, and workplace workshops by Dr. Naveen Ellangala across Bengaluru and Karnataka.',
       canonical: `${baseDomain}/positive-workshops`,
       image: `${baseDomain}/assets/images/services/positive-psychology.png`,
       type: 'website',
@@ -114,8 +116,8 @@ export async function resolvePageMetadata(pathname = '/') {
     cleanPath === '/one-on-one-mentoring'
   ) {
     return {
-      title: 'Positive Mentoring in Bengaluru, Karnataka & Online | Ellangala’s Academy',
-      description: 'Tailored 1-on-1 Positive Mentoring pathways for students, parents, educators, and working professionals by Dr. Naveen Ellangala — in Bengaluru, Karnataka and via secure online sessions.',
+      title: 'Positive Mentoring in Bengaluru & Online',
+      description: 'Tailored 1-on-1 positive mentoring for students, parents, educators, and professionals by Dr. Naveen Ellangala, in Bengaluru, Karnataka and online.',
       canonical: `${baseDomain}/positive-mentoring`,
       image: `${baseDomain}/assets/images/services/therapy-v1-img1.png`,
       type: 'website',
@@ -131,7 +133,7 @@ export async function resolvePageMetadata(pathname = '/') {
   // 6. MindGym & MindGym App
   if (cleanPath === '/mindgym' || cleanPath === '/mind-gym-programs') {
     return {
-      title: 'Positive MindGym | Practical Mind Training & Mental Fitness | Ellangala’s Academy',
+      title: 'Positive MindGym | Mind Training & Mental Fitness',
       description: 'Daily mental fitness workouts, cognitive drills, emotional hygiene routines, and guided practice created by Dr. Naveen Ellangala.',
       canonical: `${baseDomain}/mindgym`,
       image: `${baseDomain}/assets/images/services/mind-gym.png`,
@@ -147,7 +149,7 @@ export async function resolvePageMetadata(pathname = '/') {
 
   if (cleanPath === '/mindgym/app') {
     return {
-      title: 'Positive MindGym App | Daily Guided Mind Training Audio & Practice',
+      title: 'Positive MindGym App | Guided Mind Training',
       description: 'Download the official Positive MindGym App for iOS and Android. Build daily mental strength, resilience, and inner tranquility.',
       canonical: `${baseDomain}/mindgym/app`,
       image: `${baseDomain}/assets/images/services/mind-gym.png`,
@@ -157,7 +159,8 @@ export async function resolvePageMetadata(pathname = '/') {
           { name: 'Home', path: '/' },
           { name: 'MindGym', path: '/mindgym' },
           { name: 'App', path: '/mindgym/app' }
-        ])
+        ]),
+        generateFAQSchema(mindGymAppFaqs)
       ]
     };
   }
@@ -165,7 +168,7 @@ export async function resolvePageMetadata(pathname = '/') {
   // 7. Resources & Shop
   if (cleanPath === '/resources' || cleanPath === '/shop') {
     return {
-      title: 'Resources & 17 Published Books | Dr. Naveen Ellangala | Ellangala’s Academy',
+      title: '17 Published Books | Dr. Naveen Ellangala',
       description: 'Explore 17 published books, workbooks, and affirmation card sets on Positive Psychology, Bhagavad Gita for daily life, and purposeful living.',
       canonical: `${baseDomain}/resources`,
       image: `${baseDomain}/assets/images/books/Bhagavadgeetha for Meaningful Life.png`,
@@ -209,8 +212,8 @@ export async function resolvePageMetadata(pathname = '/') {
       const bookImg = product.image || product.img || siteConfig.defaultOgImage;
       const desc = product.englishDescription || product.description || `Read ${product.title} by Dr. Naveen Ellangala. Published work exploring Positive Psychology and purposeful living.`;
       return {
-        title: `${product.title} | Books by Dr. Naveen Ellangala | Ellangala’s Academy`,
-        description: desc,
+        title: buildSeoTitle(product.title, ' | Dr. Naveen Ellangala'),
+        description: truncateMetaDescription(desc),
         canonical: `${baseDomain}/shop/${product.id}`,
         image: bookImg.startsWith('http') ? bookImg : `${baseDomain}${bookImg.startsWith('/') ? bookImg : '/' + bookImg}`,
         type: 'book',
@@ -234,8 +237,8 @@ export async function resolvePageMetadata(pathname = '/') {
     if (program) {
       const heroImg = program.heroImage || siteConfig.defaultOgImage;
       return {
-        title: `${program.title} | Programs | Ellangala’s Academy`,
-        description: program.shortPositioning || program.whatIs?.content?.slice(0, 160) || siteConfig.defaultDescription,
+        title: buildSeoTitle(program.title),
+        description: truncateMetaDescription(program.shortPositioning || program.whatIs?.content) || siteConfig.defaultDescription,
         canonical: `${baseDomain}${cleanPath}`,
         image: heroImg.startsWith('http') ? heroImg : `${baseDomain}${heroImg.startsWith('/') ? heroImg : '/' + heroImg}`,
         type: 'website',
@@ -254,7 +257,7 @@ export async function resolvePageMetadata(pathname = '/') {
       const servicePath = service.path || cleanPath;
       return {
         title: `${service.title} | Ellangala’s Academy`,
-        description: service.tagline || service.text1?.slice(0, 160) || siteConfig.defaultDescription,
+        description: truncateMetaDescription(service.tagline || service.text1) || siteConfig.defaultDescription,
         canonical: `${baseDomain}${servicePath}`,
         image: serviceImg.startsWith('http') ? serviceImg : `${baseDomain}${serviceImg.startsWith('/') ? serviceImg : '/' + serviceImg}`,
         type: 'website',
@@ -293,23 +296,26 @@ export async function resolvePageMetadata(pathname = '/') {
       const store = await getStore();
       const event = (store?.events || []).find(e => e.slug === eventSlug || e.id === eventSlug);
       if (event) {
-        const eventImg = event.image || siteConfig.defaultOgImage;
+        const eventImg = event.seo?.image || event.image || siteConfig.defaultOgImage;
         return {
           title: isRegister
             ? `Register: ${event.title} | Events | Ellangala’s Academy`
-            : `${event.title} | Events | Ellangala’s Academy`,
-          description: event.shortDescription || event.description?.slice(0, 160) || siteConfig.defaultDescription,
+            : (event.seo?.title || `${event.title} | Events | Ellangala’s Academy`),
+          description: event.seo?.description || truncateMetaDescription(event.shortDescription || event.description) || siteConfig.defaultDescription,
           canonical: `${baseDomain}/events/${event.slug || event.id}${isRegister ? '/register' : ''}`,
           image: eventImg.startsWith('http') ? eventImg : `${baseDomain}${eventImg.startsWith('/') ? eventImg : '/' + eventImg}`,
           type: 'event',
-          noindex: isRegister,
+          noindex: isRegister || Boolean(event.seo?.noindex),
           schemas: [
             generateEventSchema(event),
             generateBreadcrumbSchema([
               { name: 'Home', path: '/' },
               { name: 'Events', path: '/events' },
               { name: event.title, path: `/events/${event.slug || event.id}` }
-            ])
+            ]),
+            Array.isArray(event.faqs) && event.faqs.length > 0
+              ? generateFAQSchema(event.faqs.map(f => ({ q: f.question, a: f.answer })))
+              : null
           ]
         };
       }
@@ -331,7 +337,7 @@ export async function resolvePageMetadata(pathname = '/') {
   // 11. Blog Listing & Blog Details (`/blog`, `/insights`, `/insights/:slug`, `/blog/:id`)
   if (cleanPath === '/blog' || cleanPath === '/insights') {
     return {
-      title: 'Blog & Insights | Positive Psychology & Wellbeing Articles | Ellangala’s Academy',
+      title: 'Blog & Insights | Positive Psychology Articles',
       description: 'Read insightful articles on mental fitness, parenting, emotional hygiene, mindfulness, and the intersection of Indian wisdom with modern psychology.',
       canonical: `${baseDomain}/blog`,
       image: siteConfig.defaultOgImage,
@@ -371,17 +377,17 @@ export async function resolvePageMetadata(pathname = '/') {
     if (blog) {
       const blogImg = blog.image || blog.img || siteConfig.defaultOgImage;
       return {
-        title: `${blog.title} | Ellangala’s Academy`,
-        description: blog.excerpt || blog.details?.text1?.slice(0, 160) || siteConfig.defaultDescription,
-        canonical: `${baseDomain}/insights/${blog.slug || blog.id}`,
+        title: buildSeoTitle(blog.title),
+        description: truncateMetaDescription(blog.excerpt || blog.details?.text1) || siteConfig.defaultDescription,
+        canonical: `${baseDomain}/blog/${blog.slug || blog.id}`,
         image: blogImg.startsWith('http') ? blogImg : `${baseDomain}${blogImg.startsWith('/') ? blogImg : '/' + blogImg}`,
         type: 'article',
         schemas: [
           generateArticleSchema(blog),
           generateBreadcrumbSchema([
             { name: 'Home', path: '/' },
-            { name: 'Insights', path: '/blog' },
-            { name: blog.title, path: `/insights/${blog.slug || blog.id}` }
+            { name: 'Blog', path: '/blog' },
+            { name: blog.title, path: `/blog/${blog.slug || blog.id}` }
           ])
         ]
       };
@@ -416,6 +422,46 @@ export async function resolvePageMetadata(pathname = '/') {
         generateBreadcrumbSchema([
           { name: 'Home', path: '/' },
           { name: 'FAQ', path: '/faq' }
+        ])
+      ]
+    };
+  }
+
+  // 12b. Legal / Trust Pages
+  const legalPages = {
+    '/privacy-policy': {
+      title: 'Privacy Policy | Ellangala’s Academy',
+      description: 'How Ellangala’s Academy collects, uses, and protects the personal information of students, workshop participants, book buyers, and website visitors.',
+      name: 'Privacy Policy'
+    },
+    '/terms': {
+      title: 'Terms of Use | Ellangala’s Academy',
+      description: 'The terms and conditions for using ellangala.com, enrolling in workshops and mentoring, and purchasing books and resources from Ellangala’s Academy.',
+      name: 'Terms of Use'
+    },
+    '/refund-policy': {
+      title: 'Refund & Cancellation Policy | Ellangala’s Academy',
+      description: 'Refund and cancellation terms for workshop and mentoring enrolments, event registrations, and book orders at Ellangala’s Academy.',
+      name: 'Refund & Cancellation Policy'
+    },
+    '/shipping-policy': {
+      title: 'Shipping Policy | Ellangala’s Academy',
+      description: 'Shipping timelines, charges, and delivery areas for physical book orders placed on ellangala.com.',
+      name: 'Shipping Policy'
+    }
+  };
+  if (legalPages[cleanPath]) {
+    const page = legalPages[cleanPath];
+    return {
+      title: page.title,
+      description: page.description,
+      canonical: `${baseDomain}${cleanPath}`,
+      image: siteConfig.defaultOgImage,
+      type: 'website',
+      schemas: [
+        generateBreadcrumbSchema([
+          { name: 'Home', path: '/' },
+          { name: page.name, path: cleanPath }
         ])
       ]
     };
@@ -484,7 +530,7 @@ export async function resolvePageMetadata(pathname = '/') {
 
   if (cleanPath === '/feed' || cleanPath === '/community') {
     return {
-      title: 'Ellangala Feed | Daily Mind Training, Positive Psychology & Wisdom by Dr. Naveen Ellangala',
+      title: 'Ellangala Feed | Daily Mind Training & Wisdom',
       description: 'Explore daily positive psychology insights, guided mental workouts, life reflections, and interactive mind training discussions with Dr. Naveen Ellangala.',
       canonical: `${baseDomain}/feed`,
       image: `${baseDomain}/assets/images/og-share-card.jpg`,
@@ -502,8 +548,8 @@ export async function resolvePageMetadata(pathname = '/') {
   if (cleanPath === '/free-resources' || cleanPath === '/resources/free-downloads') {
     const canonicalUrl = `${baseDomain}/free-resources`;
     return {
-      title: 'Bhagavad Gita for a Meaningful Life | Free Workbook | Ellangala’s Academy',
-      description: 'Download the free Bhagavad Gita for a Meaningful Life workbook by Dr. Naveen Ellangala, available in English and Kannada, blending spiritual wisdom with psychological insight.',
+      title: 'Free Bhagavad Gita Workbook | Ellangala’s Academy',
+      description: 'Download the free Bhagavad Gita for a Meaningful Life workbook by Dr. Naveen Ellangala, in English and Kannada, blending spiritual wisdom with psychology.',
       canonical: canonicalUrl,
       image: siteConfig.defaultOgImage,
       type: 'website',
@@ -536,7 +582,7 @@ export async function resolvePageMetadata(pathname = '/') {
     return {
       title: 'Meditation & Mind Training Music | Ellangala’s Academy',
       description: 'Explore uplifting and calming meditation audio, contemplative frequencies, and soothing compositions.',
-      canonical: `${baseDomain}/meditation-music`,
+      canonical: `${baseDomain}/meditation`,
       image: siteConfig.defaultOgImage,
       type: 'website',
       schemas: [
@@ -551,7 +597,7 @@ export async function resolvePageMetadata(pathname = '/') {
   if (cleanPath === '/videos-on-talks' || cleanPath === '/resources/videos' || cleanPath === '/videos') {
     return {
       title: 'Videos & Keynote Talks | Dr. Naveen Ellangala',
-      description: 'Watch keynote talks, free video masterclasses, and mind training lectures by Dr. Naveen Ellangala on mental wellness, positive psychology, and emotional resilience.',
+      description: 'Watch keynote talks, free masterclasses, and mind training lectures by Dr. Naveen Ellangala on wellness, positive psychology, and resilience.',
       canonical: `${baseDomain}/videos`,
       image: siteConfig.defaultOgImage,
       type: 'website',
@@ -597,7 +643,11 @@ export async function resolvePageMetadata(pathname = '/') {
 
 export function buildHeadTagsHtml(meta) {
   const allSchemas = [...(meta.schemas || [])];
-  if (meta.canonical) {
+  // A page that already supplies its own FAQPage schema (e.g. an event with
+  // its own FAQs) keeps that one - adding the generic catalog FAQs here too
+  // would inject a second FAQPage schema that doesn't match what's visible.
+  const hasOwnFaqSchema = allSchemas.some(s => s && s['@type'] === 'FAQPage');
+  if (meta.canonical && !hasOwnFaqSchema) {
     try {
       const parsedPath = new URL(meta.canonical).pathname || '/';
       const pageFaq = getPageFaqData(parsedPath);
@@ -619,30 +669,36 @@ export function buildHeadTagsHtml(meta) {
     ? 'noindex, nofollow'
     : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
+  // Every tag below carries data-ssr-seo so the client can remove this
+  // server-rendered copy once React/Helmet mounts and takes over the head
+  // for the current route - without it, Helmet's own tags end up duplicated
+  // alongside these for any crawler or browser that executes JavaScript.
+  const schemasHtmlTagged = schemasHtml.replace(/<script type="application\/ld\+json">/g, '<script type="application/ld+json" data-ssr-seo="true">');
+
   return `
-    <title>${escapeHtml(meta.title)}</title>
-    <meta name="description" content="${escapeHtml(meta.description)}" />
-    <link rel="canonical" href="${escapeHtml(meta.canonical)}" />
-    <meta name="robots" content="${robotsContent}" />
+    <title data-ssr-seo="true">${escapeHtml(meta.title)}</title>
+    <meta name="description" content="${escapeHtml(meta.description)}" data-ssr-seo="true" />
+    <link rel="canonical" href="${escapeHtml(meta.canonical)}" data-ssr-seo="true" />
+    <meta name="robots" content="${robotsContent}" data-ssr-seo="true" />
 
     <!-- Open Graph / Social Media -->
-    <meta property="og:site_name" content="${escapeHtml(siteConfig.name)}" />
-    <meta property="og:title" content="${escapeHtml(meta.title)}" />
-    <meta property="og:description" content="${escapeHtml(meta.description)}" />
-    <meta property="og:url" content="${escapeHtml(meta.canonical)}" />
-    <meta property="og:type" content="${escapeHtml(meta.type || 'website')}" />
-    <meta property="og:image" content="${escapeHtml(meta.image || siteConfig.defaultOgImage)}" />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="${escapeHtml(siteConfig.name)}" data-ssr-seo="true" />
+    <meta property="og:title" content="${escapeHtml(meta.title)}" data-ssr-seo="true" />
+    <meta property="og:description" content="${escapeHtml(meta.description)}" data-ssr-seo="true" />
+    <meta property="og:url" content="${escapeHtml(meta.canonical)}" data-ssr-seo="true" />
+    <meta property="og:type" content="${escapeHtml(meta.type || 'website')}" data-ssr-seo="true" />
+    <meta property="og:image" content="${escapeHtml(meta.image || siteConfig.defaultOgImage)}" data-ssr-seo="true" />
+    <meta property="og:locale" content="en_US" data-ssr-seo="true" />
 
     <!-- Twitter / X Cards -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="${escapeHtml(siteConfig.twitterHandle)}" />
-    <meta name="twitter:title" content="${escapeHtml(meta.title)}" />
-    <meta name="twitter:description" content="${escapeHtml(meta.description)}" />
-    <meta name="twitter:image" content="${escapeHtml(meta.image || siteConfig.defaultOgImage)}" />
+    <meta name="twitter:card" content="summary_large_image" data-ssr-seo="true" />
+    <meta name="twitter:site" content="${escapeHtml(siteConfig.twitterHandle)}" data-ssr-seo="true" />
+    <meta name="twitter:title" content="${escapeHtml(meta.title)}" data-ssr-seo="true" />
+    <meta name="twitter:description" content="${escapeHtml(meta.description)}" data-ssr-seo="true" />
+    <meta name="twitter:image" content="${escapeHtml(meta.image || siteConfig.defaultOgImage)}" data-ssr-seo="true" />
 
     <!-- Schema.org JSON-LD Structured Data -->
-    ${schemasHtml}
+    ${schemasHtmlTagged}
   `.trim();
 }
 

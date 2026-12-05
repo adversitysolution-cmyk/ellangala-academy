@@ -104,12 +104,12 @@ export default function Shop() {
         <SEO
           title="Books & Mind Publications | Ellangala’s Academy"
           description="Explore mind training workbooks, positive psychology publications, Bhagavad Gita guides, and affirmation decks by Dr. Naveen Ellangala."
-          canonical="/shop"
+          canonical="/resources"
           structuredData={[
             generateOrganizationSchema(),
             generateBreadcrumbSchema([
               { name: 'Home', path: '/' },
-              { name: 'Books & Resources', path: '/shop' }
+              { name: 'Books & Resources', path: '/resources' }
             ])
           ]}
         />

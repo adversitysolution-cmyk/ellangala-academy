@@ -190,7 +190,7 @@ export default function CommunityRightSidebar({ sidebarData, selectedCategory = 
               {userTopics.length > 0 ? 'Matched to your topics' : 'By Dr. Naveen Ellangala'}
             </span>
           </div>
-          <Link to="/shop" className="community-card-link">
+          <Link to="/resources" className="community-card-link">
             <span>Explore all</span>
             <span>→</span>
           </Link>

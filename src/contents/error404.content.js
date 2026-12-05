@@ -5,7 +5,7 @@ export const error404Content = {
   },
   errorCode: "404",
   errorTitle: "Sorry! Page Not Found ",
-  errorDescription: "The page you are looking for was never existed.",
+  errorDescription: "The page you are looking for doesn’t exist.",
   searchPlaceholder: "Search Your Keyword",
   backHomeText: "Back To Home ",
   backHomeLink: "/"
