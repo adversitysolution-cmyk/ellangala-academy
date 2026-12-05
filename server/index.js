@@ -31,6 +31,7 @@ const rootDir = path.resolve(__dirname, '..');
 const app = express();
 const PORT = process.env.PORT || 8080;
 
+app.disable('x-powered-by');
 app.use(cors());
 // Keep the raw body: the Razorpay webhook signature is computed over it.
 app.use(express.json({ verify: (req, _res, buf) => { req.rawBody = buf; } }));
