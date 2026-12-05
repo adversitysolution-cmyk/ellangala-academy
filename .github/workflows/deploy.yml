@@ -28,4 +28,14 @@ jobs:
             git reset --hard FETCH_HEAD
             npm ci
             npm run build
+
+            # Static pre-rendering (SEO/AEO audit): best-effort. server/index.js
+            # falls back to the normal dynamic SSR path for any route with no
+            # snapshot, so a Chromium install hiccup here must never block the
+            # deploy itself.
+            timeout 180 npx playwright install --with-deps chromium > /tmp/playwright-install.log 2>&1 \
+              || timeout 180 npx playwright install chromium >> /tmp/playwright-install.log 2>&1 \
+              || echo "Playwright Chromium install failed, skipping pre-rendering for this deploy (see /tmp/playwright-install.log on the VPS)"
+            timeout 300 npm run prerender || echo "Pre-rendering failed or timed out, continuing deploy with dynamic SSR fallback"
+
             pm2 restart mindgym-academy --update-env

@@ -10,7 +10,8 @@
     "start": "node --env-file=.env server/index.js",
     "lint": "eslint .",
     "seo:generate-sitemap": "node scripts/generate-sitemap.mjs",
-    "seo:validate": "node scripts/validate-seo.mjs"
+    "seo:validate": "node scripts/validate-seo.mjs",
+    "prerender": "node scripts/prerender.mjs"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
@@ -36,6 +37,7 @@
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "@vitejs/plugin-react": "^4.3.4",
+    "playwright": "^1.63.0",
     "vite": "^6.1.0"
   },
   "allowScripts": {
