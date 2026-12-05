@@ -11,6 +11,7 @@ const MindGymPage = React.lazy(() => import('../pages/MindGymPage'));
 const PositiveMindGymAppPage = React.lazy(() => import('../pages/PositiveMindGymAppPage'));
 const ServicesDetails = React.lazy(() => import('../pages/ServicesDetails'));
 const FounderPage = React.lazy(() => import('../pages/FounderPage'));
+const ResearchPage = React.lazy(() => import('../pages/ResearchPage'));
 const BlogList = React.lazy(() => import('../pages/BlogList'));
 const BlogDetails = React.lazy(() => import('../pages/BlogDetails'));
 const Shop = React.lazy(() => import('../pages/Shop'));
@@ -119,6 +120,9 @@ export default function AppRouter() {
 
               <Route path="/about" element={<About />} />
               <Route path="/founder" element={<FounderPage />} />
+              <Route path="/research" element={<ResearchPage />} />
+              <Route path="/doctoral-research" element={<ResearchPage />} />
+              <Route path="/perma-purandaradasa-research" element={<ResearchPage />} />
               <Route path="/about/founder" element={<Navigate to="/founder" replace />} />
               <Route path="/dr-naveen-ellangala" element={<Navigate to="/founder" replace />} />
               <Route path="/mr-naveen-ellangala" element={<Navigate to="/founder" replace />} />
