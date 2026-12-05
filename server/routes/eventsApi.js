@@ -7,6 +7,7 @@ import {
 } from '../db/store.js';
 import { generateContentSeo } from '../lib/seoGenerator.js';
 import { asyncRouter } from '../lib/asyncRouter.js';
+import { invalidateEventSnapshot } from '../lib/prerenderInvalidation.js';
 
 const router = asyncRouter();
 
@@ -63,6 +64,7 @@ router.post('/admin/events', async (req, res) => {
   }
   try {
     const newRecord = await saveDbEvent(req.body);
+    invalidateEventSnapshot(newRecord.slug, newRecord.id);
     res.status(201).json(newRecord);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -72,7 +74,9 @@ router.post('/admin/events', async (req, res) => {
 // Admin: PUT /api/admin/events/:id
 router.put('/admin/events/:id', async (req, res) => {
   try {
+    const existing = await getDbEventById(req.params.id);
     const updated = await saveDbEvent({ ...req.body, id: req.params.id });
+    invalidateEventSnapshot(existing?.slug, updated.slug, updated.id);
     res.json(updated);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -81,8 +85,10 @@ router.put('/admin/events/:id', async (req, res) => {
 
 // Admin: DELETE /api/admin/events/:id
 router.delete('/admin/events/:id', async (req, res) => {
+  const existing = await getDbEventById(req.params.id);
   const success = await deleteDbEvent(req.params.id);
   if (success) {
+    invalidateEventSnapshot(existing?.slug, req.params.id);
     res.json({ success: true, message: 'Event deleted successfully' });
   } else {
     res.status(404).json({ error: 'Event not found' });
@@ -95,6 +101,7 @@ router.patch('/admin/events/:id/publish', async (req, res) => {
   if (!existing) return res.status(404).json({ error: 'Event not found' });
 
   const updated = await saveDbEvent({ ...existing, status: 'published' });
+  invalidateEventSnapshot(updated.slug, updated.id);
   res.json(updated);
 });
 
@@ -104,6 +111,7 @@ router.patch('/admin/events/:id/unpublish', async (req, res) => {
   if (!existing) return res.status(404).json({ error: 'Event not found' });
 
   const updated = await saveDbEvent({ ...existing, status: 'draft' });
+  invalidateEventSnapshot(updated.slug, updated.id);
   res.json(updated);
 });
 

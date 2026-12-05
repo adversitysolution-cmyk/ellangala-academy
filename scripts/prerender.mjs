@@ -1,9 +1,12 @@
 // Pre-rendering rollout (task #20 of the SEO/AEO/GEO audit): captures a
-// static HTML snapshot of every build-time-static public route so crawlers
-// that don't execute JS (or cap JS execution) see full page content, not
-// just an empty SPA shell. Stage 3 (events — the one DB-backed, admin
-// editable content type) is handled separately with an on-demand
-// regeneration hook on the admin save endpoints, not by this script.
+// static HTML snapshot of every public route so crawlers that don't
+// execute JS (or cap JS execution) see full page content, not just an
+// empty SPA shell. Events (the one DB-backed, admin-editable content type)
+// are fetched live from the running server rather than a static content
+// file, and are additionally invalidated on-demand by eventsApi.js's admin
+// save/delete/publish handlers — see the comment there — so an edit is
+// never served as a stale snapshot; it just falls back to the normal
+// dynamic path until the next time this script runs.
 //
 // Snapshots are captured with window.__PRERENDER__ set, which makes
 // useUterpyPlugins skip jQuery plugin init (see that file for why) so the
@@ -32,13 +35,24 @@ const STATIC_ROUTES = [
   '/privacy-policy', '/terms', '/refund-policy',
 ];
 
-function getRoutes() {
+function getStaticRoutes() {
   const shopRoutes = (shopContent?.shop?.products || []).map((p) => `/shop/${p.id}`);
   const programRoutes = Object.values(programsData).map((p) =>
     p.type === 'workshop' ? `/programs/${p.slug}` : `/mentoring/${p.slug}`
   );
   const blogRoutes = ['/blog', ...(blogContent?.list?.posts || []).map((p) => `/blog/${p.slug || p.id}`)];
   return [...STATIC_ROUTES, ...shopRoutes, ...programRoutes, ...blogRoutes];
+}
+
+async function getEventRoutes(baseUrl) {
+  try {
+    const res = await fetch(`${baseUrl}/api/events`); // published events only (default filter)
+    const events = await res.json();
+    return ['/events', ...events.map((e) => `/events/${e.slug || e.id}`)];
+  } catch (err) {
+    console.warn('Could not fetch events for prerendering, skipping:', err.message);
+    return ['/events'];
+  }
 }
 
 function waitForServer(url, timeoutMs = 20000) {
@@ -65,9 +79,6 @@ async function main() {
     process.exit(1);
   }
 
-  const routes = getRoutes();
-  console.log(`Prerendering ${routes.length} route(s)...`);
-
   const server = spawn('node', ['server/index.js'], {
     cwd: rootDir,
     env: { ...process.env, PORT: String(PORT) },
@@ -79,6 +90,9 @@ async function main() {
   let browser;
   try {
     await waitForServer(BASE_URL);
+
+    const routes = [...getStaticRoutes(), ...(await getEventRoutes(BASE_URL))];
+    console.log(`Prerendering ${routes.length} route(s)...`);
 
     // Reuses a pre-installed Chromium if the environment provides one
     // (avoids requiring a `playwright install` step in every environment);
