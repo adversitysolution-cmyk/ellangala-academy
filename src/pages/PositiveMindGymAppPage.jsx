@@ -24,6 +24,28 @@ import imgMorningPractice2 from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2
 import imgBookSession from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.49 PM.jpeg';
 import appVideo from '../use_my_real_images_only.mp4';
 
+// ─── Shared app store links ─────────────────────────────────────────────────
+// All paid plans (session booking, monthly, annual) are purchased inside the
+// app itself, not on the website — every "get the app" CTA on this page
+// should take the visitor straight to their platform's store rather than to
+// a website checkout flow.
+const APP_STORE_URL = 'https://apps.apple.com/in/app/positive-mindgym/id6769993640';
+const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=in.adversitysolutions.mindgym';
+
+function goToAppStore(e) {
+  if (e) e.preventDefault();
+  if (typeof navigator === 'undefined') return;
+  if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    window.open(APP_STORE_URL, '_blank', 'noopener,noreferrer');
+  } else if (/Android/i.test(navigator.userAgent)) {
+    window.open(GOOGLE_PLAY_URL, '_blank', 'noopener,noreferrer');
+  } else {
+    // Desktop: we don't know which store to send them to, so scroll to the
+    // hero section where both App Store and Google Play badges are shown.
+    document.getElementById('hero')?.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
 // ─── Phone mockup wrapper ────────────────────────────────────────────────────
 function PhoneMockup({ src, alt, className = '' }) {
   return (
@@ -2342,11 +2364,8 @@ function FeaturesA() {
             {/* Bottom Button Row */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'wrap' }}>
               <a
-                href="#built-for-focus"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById('built-for-focus')?.scrollIntoView({ behavior: 'smooth' });
-                }}
+                href={APP_STORE_URL}
+                onClick={goToAppStore}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -3291,33 +3310,37 @@ function WhyChooseUs() {
 // ─── Pricing / Booking ────────────────────────────────────────────────────────
 function Pricing() {
   return (
-    <section id="book" style={{ background: '#F4F1EA', padding: '100px 24px' }}>
-      <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+    <section id="pricing" style={{ background: '#F4F1EA', padding: '100px 24px' }}>
+      <div style={{ maxWidth: 1340, margin: '0 auto' }}>
         <div style={{ textAlign: 'center', marginBottom: 64 }}>
-          <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.15em', color: '#D8A54B', textTransform: 'uppercase' }}>Book a Session</span>
+          <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.15em', color: '#D8A54B', textTransform: 'uppercase' }}>Inside The App</span>
           <h2 style={{ fontFamily: 'Fraunces, serif', fontSize: 'clamp(28px, 3.5vw, 44px)', fontWeight: 700, color: '#021B41', marginTop: 12, letterSpacing: '-0.5px' }}>Simple, Transparent Plans</h2>
-          <p style={{ fontSize: 16, color: '#6B7280', marginTop: 14, maxWidth: 520, margin: '14px auto 0' }}>Start free with the app, or book a personal coaching session with Dr. Naveen Ellangala.</p>
+          <p style={{ fontSize: 16, color: '#6B7280', marginTop: 14, maxWidth: 560, margin: '14px auto 0' }}>Download free, then unlock deeper daily practice and 1-on-1 sessions with Dr. Naveen — all plans are purchased inside the app.</p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24 }} className="pricing-grid">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20 }} className="pricing-grid">
           {[
             {
               name: 'Free Practice', tag: 'Self-Guided', price: '₹0', period: 'forever', cta: 'Download Free', popular: false,
               features: ['All 9 modules (basic)', 'Daily Mind Workout', 'Morning Shloka', 'Mood check-in', 'Mind Score tracking'],
             },
             {
-              name: 'Wellness Session', tag: 'Most Popular', price: '₹999', period: 'per session', cta: 'Book Now', popular: true,
-              features: ['45-min 1-on-1 with Dr. Naveen', 'Personalized mind assessment', 'Custom practice plan', 'Session recording', 'Follow-up resources'],
+              name: 'Session Booking', tag: 'One-on-One', price: '₹999', period: 'per session', cta: 'Get the App', popular: false,
+              features: ['1-on-1 session with Dr. Naveen', 'Personalized mind assessment', 'Custom practice plan', 'Flexible scheduling in-app'],
             },
             {
-              name: 'Monthly Coaching', tag: 'Best Value', price: '₹3,499', period: 'per month', cta: 'Get Started', popular: false,
-              features: ['4 coaching sessions / month', 'WhatsApp support', 'Custom affirmation packs', 'Chakra healing guidance', 'Priority booking'],
+              name: 'Monthly Plan', tag: 'Most Popular', price: '₹199', period: 'per month', cta: 'Get the App', popular: true,
+              features: ['Full access to all premium modules', 'Unlimited daily practices', 'Advanced Mind Score insights', 'Cancel anytime'],
+            },
+            {
+              name: 'Annual Plan', tag: 'Best Value', price: '₹1,999', period: 'per year', cta: 'Get the App', popular: false,
+              features: ['Everything in Monthly Plan', 'Save vs. paying monthly', 'Price locked in for 12 months', 'Priority support'],
             },
           ].map(p => (
             <div key={p.name} style={{
               background: p.popular ? '#021B41' : '#fff',
               borderRadius: 24,
-              padding: '36px 28px',
+              padding: '32px 24px',
               position: 'relative',
               boxShadow: p.popular ? '0 12px 48px rgba(27,42,74,0.25)' : '0 2px 20px rgba(27,42,74,0.06)',
               transform: p.popular ? 'scale(1.04)' : 'none',
@@ -3328,9 +3351,9 @@ function Pricing() {
                 </div>
               )}
               <div style={{ fontSize: 12, fontWeight: 700, color: p.popular ? 'rgba(216,155,44,0.8)' : '#D8A54B', letterSpacing: '0.12em', marginBottom: 10, textTransform: 'uppercase' }}>{p.tag}</div>
-              <h3 style={{ fontFamily: 'Fraunces, serif', fontSize: 22, fontWeight: 700, color: p.popular ? '#fff' : '#021B41', marginBottom: 4 }}>{p.name}</h3>
+              <h3 style={{ fontFamily: 'Fraunces, serif', fontSize: 21, fontWeight: 700, color: p.popular ? '#fff' : '#021B41', marginBottom: 4 }}>{p.name}</h3>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, margin: '20px 0' }}>
-                <span style={{ fontFamily: 'Fraunces, serif', fontSize: 38, fontWeight: 700, color: p.popular ? '#D8A54B' : '#021B41' }}>{p.price}</span>
+                <span style={{ fontFamily: 'Fraunces, serif', fontSize: 36, fontWeight: 700, color: p.popular ? '#D8A54B' : '#021B41' }}>{p.price}</span>
                 <span style={{ fontSize: 13, color: p.popular ? 'rgba(255,255,255,0.5)' : '#9CA3AF' }}>{p.period}</span>
               </div>
               <ul style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 32 }}>
@@ -3340,19 +3363,29 @@ function Pricing() {
                   </li>
                 ))}
               </ul>
-              <a href="#" style={{
-                display: 'block', textAlign: 'center',
-                background: p.popular ? 'linear-gradient(135deg, #D8A54B, #E8C77D)' : 'transparent',
-                border: p.popular ? 'none' : '2px solid #021B41',
-                color: p.popular ? '#021B41' : '#021B41',
-                padding: '13px', borderRadius: 12, fontWeight: 700, fontSize: 15, textDecoration: 'none',
-              }}>{p.cta}</a>
+              <a
+                href={APP_STORE_URL}
+                onClick={goToAppStore}
+                style={{
+                  display: 'block', textAlign: 'center',
+                  background: p.popular ? 'linear-gradient(135deg, #D8A54B, #E8C77D)' : 'transparent',
+                  border: p.popular ? 'none' : '2px solid #021B41',
+                  color: p.popular ? '#021B41' : '#021B41',
+                  padding: '13px', borderRadius: 12, fontWeight: 700, fontSize: 15, textDecoration: 'none',
+                }}
+              >{p.cta}</a>
             </div>
           ))}
         </div>
+        <p style={{ textAlign: 'center', fontSize: 13, color: '#9CA3AF', marginTop: 28 }}>
+          Prices shown in INR. Subscriptions and session bookings are managed inside the Positive MindGym app.
+        </p>
       </div>
       <style>{`
-        @media (max-width: 768px) {
+        @media (max-width: 991px) {
+          .pricing-grid { grid-template-columns: repeat(2, 1fr) !important; }
+        }
+        @media (max-width: 580px) {
           .pricing-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
@@ -3829,6 +3862,7 @@ export default function PositiveMindGymAppPage() {
         <FeaturesB />
         <WhyChooseUs />
         <TestimonialsSection />
+        <Pricing />
         <FAQ />
         <FooterOne hideFaq={true} />
       </div>
