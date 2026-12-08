@@ -293,7 +293,7 @@ export default function FounderPage() {
                   <li>
                     <strong style={{ display: 'block', fontSize: '13.5px', color: '#0F231B', marginBottom: '3px' }}>Role &amp; Experience</strong>
                     <span style={{ fontSize: '14.5px', color: '#475569', lineHeight: '1.6' }}>
-                      Dr. Naveen Ellangala — Ph.D. in Positive Psychology, Positive Psychologist, Holistic Life Coach, Psychotherapist, International Certified NLP Counsellor &amp; CBT Practitioner, Author of 17 books, with over 16 years of experience in mental wellbeing and mind training.
+                      Dr. Naveen Ellangala — Ph.D. in Positive Psychology, Positive Psychology Coach, Holistic Life Coach, Psychotherapist, International Certified NLP Counsellor &amp; CBT Practitioner, Author of 17 books, with over 16 years of experience in mental wellbeing and mind training.
                     </span>
                   </li>
                   <li>
