@@ -5,6 +5,14 @@ on:
     branches: [main]
   workflow_dispatch: {}
 
+# Two pushes to main close together (e.g. merging two PRs back-to-back)
+# previously triggered concurrent SSH deploys against the same VPS checkout,
+# racing on `npm ci` and corrupting node_modules for both runs. Queue deploys
+# instead of running them in parallel.
+concurrency:
+  group: deploy-to-vps
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
