@@ -204,6 +204,38 @@ export function generateBreadcrumbSchema(items = []) {
   };
 }
 
+export function generateCourseSchema(program) {
+  const isMentoring = program.type === 'mentoring';
+  return {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    "name": program.title,
+    "description": program.shortPositioning || program.whatIs?.content,
+    "image": program.heroImage ? `${siteConfig.url}${program.heroImage}` : undefined,
+    "inLanguage": ["en", "kn"],
+    "provider": {
+      "@type": "EducationalOrganization",
+      "@id": `${siteConfig.url}/#organization`,
+      "name": siteConfig.name,
+      "sameAs": siteConfig.url
+    },
+    "hasCourseInstance": {
+      "@type": "CourseInstance",
+      "courseMode": isMentoring ? ["Onsite", "Online"] : ["Onsite", "Online"],
+      "courseWorkload": isMentoring ? "1-on-1 session" : "Group workshop",
+      "location": {
+        "@type": "Place",
+        "name": "Bengaluru, Karnataka, India"
+      },
+      "instructor": {
+        "@type": "Person",
+        "@id": `${siteConfig.url}/founder/#person`,
+        "name": "Dr. Naveen Ellangala"
+      }
+    }
+  };
+}
+
 export function generateBookSchema(book) {
   if (!book) return null;
   const bookSlug = book.id || book.slug;

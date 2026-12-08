@@ -47,6 +47,10 @@ export const pageFaqCatalog = {
       {
         q: "Are the mind training programs suitable for beginners?",
         a: "Yes, our programs are structured systematically for learners at all levels—including students, working professionals, educators, and parents—requiring no prior psychology background."
+      },
+      {
+        q: "Is there a positive psychology workshop near me in Bengaluru or Karnataka?",
+        a: "Yes. Ellangala’s Academy conducts in-person positive psychology workshops across Bengaluru and Karnataka, plus live virtual sessions for participants anywhere else, led by Dr. Naveen Ellangala."
       }
     ]
   },
@@ -74,6 +78,14 @@ export const pageFaqCatalog = {
       {
         q: "How can I book a personal mentoring session with Dr. Naveen Ellangala?",
         a: "One-on-one mentoring appointments can be requested directly through the Positive Mentoring page or by reaching out to our official contact desk at info@ellangala.com or +91-99867-44700."
+      },
+      {
+        q: "Who is a positive psychologist in Karnataka?",
+        a: "Dr. Naveen Ellangala is a Ph.D. positive psychologist based in Bengaluru, Karnataka, and the founder of Ellangala’s Academy, with over 16 years of experience in positive psychology, mind training, and emotional wellbeing across the state."
+      },
+      {
+        q: "Who is a positive psychology coach in Karnataka?",
+        a: "Dr. Naveen Ellangala is a Ph.D. positive psychologist and Holistic Life Coach based in Bengaluru, Karnataka. He founded Ellangala’s Academy and has over 16 years of experience coaching individuals, students, parents, and professionals through positive psychology, mind training, and the PERMA model of wellbeing."
       }
     ]
   },
@@ -155,6 +167,10 @@ export const pageFaqCatalog = {
       {
         q: "Are online virtual mentoring sessions available?",
         a: "Yes, virtual one-on-one sessions are conducted via secure high-definition video conferencing for seekers across India and overseas."
+      },
+      {
+        q: "Is there a positive psychologist near me in Bengaluru for 1-on-1 sessions?",
+        a: "Yes. Dr. Naveen Ellangala offers confidential 1-on-1 positive mentoring sessions in person at our Bengaluru centre in Nayandahalli, and via secure video call for clients elsewhere in Karnataka, India, and overseas."
       }
     ]
   },
