@@ -242,7 +242,7 @@ export default function EventDetailsPage() {
                     </div>
                   )}
 
-                  <p
+                  <div
                     className="rich-text-content"
                     style={{ fontSize: '16px', color: '#475569', lineHeight: '1.7', marginBottom: '24px' }}
                     dangerouslySetInnerHTML={{ __html: richTextToSafeHtml(event.description || event.shortDescription) }}

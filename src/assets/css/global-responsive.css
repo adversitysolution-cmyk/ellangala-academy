@@ -1847,6 +1847,17 @@ iframe {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+/* Quill's own editor CSS zeroes out <p> margins (.ql-editor p { margin: 0 }),
+   so paragraph spacing there comes entirely from blank-line <p><br></p>
+   placeholders. On the public page that spacing shouldn't depend on those
+   placeholders surviving every edit/copy-paste round trip, so give
+   paragraphs their own visible gap directly. */
+.rich-text-content p {
+  margin: 0 0 16px;
+}
+.rich-text-content p:last-child {
+  margin-bottom: 0;
+}
 .rich-text-content .ql-align-center {
   text-align: center;
 }
