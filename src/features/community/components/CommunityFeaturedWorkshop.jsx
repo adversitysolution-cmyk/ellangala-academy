@@ -20,7 +20,7 @@ export default function CommunityFeaturedWorkshop({ event }) {
     } catch (_) {}
   }
 
-  const detailUrl = event ? `/events/${event.slug || event.id}` : '/events';
+  const detailUrl = event ? `/events/${event.id}` : '/events';
   const timeText = formatEventTimeRange(event?.startTime, event?.endTime, event?.timeDisplay) || 'TBA';
   const tagText = event?.featured ? 'FEATURED EVENT' : (event?.category || event?.subtitle || 'UPCOMING EVENT').toUpperCase();
 

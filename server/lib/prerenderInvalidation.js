@@ -15,9 +15,9 @@ const prerenderedRoot = path.join(__dirname, '..', '..', 'dist', 'prerendered');
 // in server/index.js falls back to the normal dynamic SPA-shell path —
 // correct immediately, at the cost of that one route losing the "fully
 // static" optimization until scripts/prerender.mjs next runs.
-// Pass both identifiers when known — the snapshot file is keyed by
-// whichever one (`event.slug || event.id`) scripts/prerender.mjs used, and
-// callers here don't always have both at hand.
+// Pass both identifiers when known — scripts/prerender.mjs keys the snapshot
+// file by `event.id`, but older snapshots from before that was the only
+// identifier used may still be keyed by slug, so clear both to be safe.
 export function invalidateEventSnapshot(...slugsOrIds) {
   const paths = [path.join(prerenderedRoot, 'events', 'index.html')];
   for (const identifier of slugsOrIds) {

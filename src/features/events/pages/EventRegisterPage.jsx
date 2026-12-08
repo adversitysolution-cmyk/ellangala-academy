@@ -146,7 +146,7 @@ export default function EventRegisterPage() {
       <Preloader />
 
       <div className="page-wrapper">
-        <SEO title={`Register: ${event.title}`} canonical={`/events/${event.slug || event.id}/register`} noindex={true} />
+        <SEO title={`Register: ${event.title}`} canonical={`/events/${event.id}/register`} noindex={true} />
         <HeaderOne />
         <PageHeader title={`Register: ${event.title}`} breadcrumb={`Events / ${event.title} / Register`} />
 

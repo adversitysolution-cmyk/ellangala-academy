@@ -124,7 +124,7 @@ export async function getDynamicSitemapXml() {
 
     const publishedEvents = events.filter(e => e.status === 'published' && e.seo?.noindex !== true);
     eventUrls = publishedEvents.map(e => ({
-      loc: `${baseDomain}/events/${e.slug || e.id}`,
+      loc: `${baseDomain}/events/${e.id}`,
       lastmod: e.updatedAt || e.publishedAt || e.createdAt || e.date || nowIso,
       changefreq: 'weekly',
       priority: '0.85'

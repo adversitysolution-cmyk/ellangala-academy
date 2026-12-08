@@ -304,7 +304,7 @@ export async function resolvePageMetadata(pathname = '/') {
             ? `Register: ${event.title} | Events | Ellangala’s Academy`
             : (event.seo?.title || `${event.title} | Events | Ellangala’s Academy`),
           description: event.seo?.description || truncateMetaDescription(event.shortDescription || event.description) || siteConfig.defaultDescription,
-          canonical: `${baseDomain}/events/${event.slug || event.id}${isRegister ? '/register' : ''}`,
+          canonical: `${baseDomain}/events/${event.id}${isRegister ? '/register' : ''}`,
           image: eventImg.startsWith('http') ? eventImg : `${baseDomain}${eventImg.startsWith('/') ? eventImg : '/' + eventImg}`,
           type: 'event',
           noindex: isRegister || Boolean(event.seo?.noindex),
@@ -313,7 +313,7 @@ export async function resolvePageMetadata(pathname = '/') {
             generateBreadcrumbSchema([
               { name: 'Home', path: '/' },
               { name: 'Events', path: '/events' },
-              { name: event.title, path: `/events/${event.slug || event.id}` }
+              { name: event.title, path: `/events/${event.id}` }
             ]),
             Array.isArray(event.faqs) && event.faqs.length > 0
               ? generateFAQSchema(event.faqs.map(f => ({ q: f.question, a: f.answer })))
