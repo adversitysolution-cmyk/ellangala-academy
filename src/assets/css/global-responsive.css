@@ -1842,6 +1842,11 @@ iframe {
 /* Rich text content saved from the admin Quill editor (event descriptions,
    etc.). Quill's own alignment classes only take effect inside its own
    .ql-editor, so re-declare them here for the public-facing render. */
+.rich-text-content {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 .rich-text-content .ql-align-center {
   text-align: center;
 }
