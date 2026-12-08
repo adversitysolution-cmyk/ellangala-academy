@@ -25,5 +25,13 @@ export const mindGymAppFaqs = [
   {
     q: 'How is this different from a regular meditation app?',
     a: 'Positive Mind Gym uniquely unites time-tested Indian spiritual wisdom (shlokas, chakra healing) with modern cognitive neuroscience, gamified brain training, and real human 1-on-1 coaching.'
+  },
+  {
+    q: 'How much does Positive MindGym cost?',
+    a: 'Positive MindGym is free to download with all 9 basic modules included. Inside the app, a Monthly Plan is ₹199/month, an Annual Plan is ₹1,999/year, and a 1-on-1 Session Booking with Dr. Naveen is ₹999 per session. All plans are purchased inside the app.'
+  },
+  {
+    q: 'Is Positive MindGym available on iPhone and Android?',
+    a: 'Yes — Positive MindGym is available as a free download on both the Apple App Store (iPhone/iPad) and Google Play (Android).'
   }
 ];

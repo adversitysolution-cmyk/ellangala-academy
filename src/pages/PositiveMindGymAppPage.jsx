@@ -10,7 +10,7 @@ import { useUterpyPlugins } from '../hooks/useUterpyPlugins';
 import { homeContent } from '../contents/home.content';
 import TestimonialsSection from '../components/common/TestimonialsSection';
 import SEO from '../seo/SEO';
-import { generateFAQSchema } from '../seo/schemas/schemaGenerators';
+import { generateFAQSchema, generateMobileAppSchema } from '../seo/schemas/schemaGenerators';
 import { mindGymAppFaqs } from '../contents/mindGymAppFaq.content';
 
 import imgDailyWorkout from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.46 PM (1).jpeg';
@@ -3850,10 +3850,10 @@ export default function PositiveMindGymAppPage() {
 
       <div className="page-wrapper" style={{ fontFamily: 'Outfit, sans-serif' }}>
         <SEO
-          title="Positive MindGym App | Daily Mind Training, EQ & SQ | Ellangala’s Academy"
-          description="Transform your daily mental fitness with the Positive MindGym mobile app. Practice guided mindfulness, box breathing, daily affirmations, and mental hygiene habits."
+          title="Positive MindGym App | Daily Mind Training & Coaching"
+          description="Free mind-training app for iOS & Android with guided breathwork, daily affirmations, and 1-on-1 coaching with Dr. Naveen Ellangala. Plans from ₹199/month."
           canonical="/mindgym/app"
-          structuredData={[generateFAQSchema(mindGymAppFaqs)]}
+          structuredData={[generateFAQSchema(mindGymAppFaqs), generateMobileAppSchema()]}
         />
         <HeaderOne />
         <Hero />

@@ -406,6 +406,70 @@ export function generateFAQSchema(faqs = []) {
   };
 }
 
+// SoftwareApplication schema for the Positive MindGym mobile app, so app-install
+// rich results can show its real pricing tiers. No aggregateRating/review is
+// included since that data would have to be fabricated — add it only once real
+// review data exists.
+export function generateMobileAppSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    "@id": `${siteConfig.url}/mindgym/app/#app`,
+    "name": "Positive MindGym",
+    "operatingSystem": "iOS, Android",
+    "applicationCategory": "HealthApplication",
+    "applicationSubCategory": "Mental Fitness & Mindfulness",
+    "url": `${siteConfig.url}/mindgym/app`,
+    "image": `${siteConfig.url}/assets/images/services/mind-gym.png`,
+    "description": "Daily mind-training app with guided breathwork, mood check-ins, brain-training drills, and 1-on-1 coaching sessions with Dr. Naveen Ellangala.",
+    "author": {
+      "@type": "Person",
+      "@id": `${siteConfig.url}/founder/#person`,
+      "name": siteConfig.founder.name,
+      "url": `${siteConfig.url}/founder`
+    },
+    "publisher": {
+      "@type": "Organization",
+      "@id": `${siteConfig.url}/#organization`,
+      "name": siteConfig.name
+    },
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Free Practice",
+        "price": "0",
+        "priceCurrency": "INR",
+        "availability": "https://schema.org/InStock",
+        "url": `${siteConfig.url}/mindgym/app`
+      },
+      {
+        "@type": "Offer",
+        "name": "Monthly Plan",
+        "price": "199",
+        "priceCurrency": "INR",
+        "availability": "https://schema.org/InStock",
+        "url": `${siteConfig.url}/mindgym/app`
+      },
+      {
+        "@type": "Offer",
+        "name": "Annual Plan",
+        "price": "1999",
+        "priceCurrency": "INR",
+        "availability": "https://schema.org/InStock",
+        "url": `${siteConfig.url}/mindgym/app`
+      },
+      {
+        "@type": "Offer",
+        "name": "Session Booking (1-on-1)",
+        "price": "999",
+        "priceCurrency": "INR",
+        "availability": "https://schema.org/InStock",
+        "url": `${siteConfig.url}/mindgym/app`
+      }
+    ]
+  };
+}
+
 // Reusable generator for free downloadable PDF resources (workbooks, guides).
 // Keeps structured data consistent as more free resources are added over time.
 export function generateDigitalResourceSchema(resource) {
