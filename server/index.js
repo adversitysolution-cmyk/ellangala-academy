@@ -17,6 +17,8 @@ import certificatesApi from './routes/certificatesApi.js';
 import communityApi from './routes/communityApi.js';
 import notificationsApi from './routes/notificationsApi.js';
 import adminUsersApi from './routes/adminUsersApi.js';
+import qrLinksApi from './routes/qrLinksApi.js';
+import qrRedirectRoute from './routes/qrRedirectRoute.js';
 import sitemapRoute from './routes/sitemapRoute.js';
 import { requireAdminAuth } from './middleware/adminAuth.js';
 import { ensureSchema } from './db/store.js';
@@ -58,9 +60,13 @@ app.use('/api', certificatesApi);
 app.use('/api', communityApi);
 app.use('/api', notificationsApi);
 app.use('/api', adminUsersApi);
+app.use('/api', qrLinksApi);
 
 // 2. Dynamic Sitemap Endpoint (Handled BEFORE SPA catch-all)
 app.use('/', sitemapRoute);
+
+// Permanent QR-code redirect links: GET /q/:slug (Handled BEFORE SPA catch-all)
+app.use('/', qrRedirectRoute);
 
 // 3. Permanent (301) Redirects for Legacy / Old WordPress & Team URLs
 const legacyRedirects = [

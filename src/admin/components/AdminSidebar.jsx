@@ -14,7 +14,8 @@ import {
   X,
   Camera,
   Bell,
-  Users
+  Users,
+  QrCode
 } from 'lucide-react';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import AdminProfileModal from './AdminProfileModal';
@@ -43,6 +44,7 @@ export default function AdminSidebar({ isOpen, onClose }) {
     { label: 'Blogs', icon: Newspaper, path: '/admin/blogs' },
     { label: 'Products', icon: BookOpen, path: '/admin/products' },
     { label: 'Coupons', icon: TicketPercent, path: '/admin/coupons' },
+    { label: 'QR Links', icon: QrCode, path: '/admin/qr-links' },
     { label: 'Book Orders', icon: ShoppingBag, path: '/admin/orders' }
   ];
 

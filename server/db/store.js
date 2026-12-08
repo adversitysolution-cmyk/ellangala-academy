@@ -825,3 +825,70 @@ export async function validateDbCoupon(code, subtotal) {
 export async function incrementCouponUsage(code) {
   await pool.query('UPDATE coupons SET usedCount = usedCount + 1 WHERE code = ?', [String(code || '').trim().toUpperCase()]);
 }
+
+// --- QR LINKS ---
+// A QR link has a permanent slug (what the printed/shared QR code encodes) and a
+// targetUrl that can be changed anytime — the QR image itself never needs reprinting.
+function rowToQrLink(row) {
+  return {
+    ...row,
+    clickCount: Number(row.clickCount),
+    active: toBool(row.active),
+    createdAt: toIso(row.createdAt),
+    updatedAt: toIso(row.updatedAt)
+  };
+}
+
+export async function getDbQrLinks() {
+  const [rows] = await pool.query('SELECT * FROM qr_links ORDER BY pk DESC');
+  return rows.map(rowToQrLink);
+}
+
+export async function getDbQrLinkBySlug(slug) {
+  const [rows] = await pool.query('SELECT * FROM qr_links WHERE slug = ? LIMIT 1', [slug]);
+  return rows[0] ? rowToQrLink(rows[0]) : null;
+}
+
+export async function getDbQrLinkById(id) {
+  const [rows] = await pool.query('SELECT * FROM qr_links WHERE id = ? LIMIT 1', [id]);
+  return rows[0] ? rowToQrLink(rows[0]) : null;
+}
+
+export async function saveDbQrLink(data) {
+  const now = new Date().toISOString();
+  const targetUrl = String(data.targetUrl || '').trim();
+  if (!targetUrl) throw new Error('Destination link is required.');
+  if (!/^https?:\/\//i.test(targetUrl)) throw new Error('Destination link must start with http:// or https://.');
+  const label = String(data.label || '').trim() || 'Untitled QR link';
+  const active = data.active === undefined ? true : Boolean(data.active);
+
+  if (data.id) {
+    const existing = await getDbQrLinkById(data.id);
+    if (!existing) throw new Error('QR link not found.');
+    await pool.query(
+      'UPDATE qr_links SET label=?, targetUrl=?, active=?, updatedAt=? WHERE id=?',
+      [label, targetUrl, active, toMysqlDatetime(now), existing.id]
+    );
+    return getDbQrLinkById(existing.id);
+  }
+
+  let slug = slugify(data.slug || label);
+  if (!slug) slug = `link-${Date.now().toString().slice(-6)}`;
+  slug = await uniqueSlug(pool, 'qr_links', slug);
+
+  const id = await nextId(pool, 'qr_links', 'QRL');
+  await pool.query(
+    'INSERT INTO qr_links (id, slug, label, targetUrl, active, clickCount, createdAt, updatedAt) VALUES (?,?,?,?,?,0,?,?)',
+    [id, slug, label, targetUrl, active, toMysqlDatetime(now), toMysqlDatetime(now)]
+  );
+  return getDbQrLinkById(id);
+}
+
+export async function deleteDbQrLink(id) {
+  const [result] = await pool.query('DELETE FROM qr_links WHERE id = ?', [id]);
+  return result.affectedRows > 0;
+}
+
+export async function incrementQrLinkClick(slug) {
+  await pool.query('UPDATE qr_links SET clickCount = clickCount + 1 WHERE slug = ?', [slug]);
+}

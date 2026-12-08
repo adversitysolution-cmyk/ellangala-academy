@@ -80,6 +80,7 @@ const CommunityPostEditPage = React.lazy(() => import('../admin/pages/CommunityP
 // Admin Products Module Imports (Lazy Loaded)
 const ProductListPage = React.lazy(() => import('../admin/pages/ProductListPage'));
 const CouponListPage = React.lazy(() => import('../admin/pages/CouponListPage'));
+const QrLinksPage = React.lazy(() => import('../admin/pages/QrLinksPage'));
 const ProductCreatePage = React.lazy(() => import('../admin/pages/ProductCreatePage'));
 const ProductEditPage = React.lazy(() => import('../admin/pages/ProductEditPage'));
 
@@ -459,6 +460,16 @@ export default function AppRouter() {
                 element={
                   <AdminProtectedRoute>
                     <CouponListPage />
+                  </AdminProtectedRoute>
+                }
+              />
+
+              {/* Admin QR Links Route */}
+              <Route
+                path="/admin/qr-links"
+                element={
+                  <AdminProtectedRoute>
+                    <QrLinksPage />
                   </AdminProtectedRoute>
                 }
               />
