@@ -3318,16 +3318,8 @@ function Pricing() {
           <p style={{ fontSize: 16, color: '#6B7280', marginTop: 14, maxWidth: 560, margin: '14px auto 0' }}>Download free, then unlock deeper daily practice and 1-on-1 sessions with Dr. Naveen — all plans are purchased inside the app.</p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20 }} className="pricing-grid">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 20 }} className="pricing-grid">
           {[
-            {
-              name: 'Free Practice', tag: 'Self-Guided', price: '₹0', period: 'forever', cta: 'Download Free', popular: false,
-              features: ['All 9 modules (basic)', 'Daily Mind Workout', 'Morning Shloka', 'Mood check-in', 'Mind Score tracking'],
-            },
-            {
-              name: 'Session Booking', tag: 'One-on-One', price: '₹999', period: 'per session', cta: 'Get the App', popular: false,
-              features: ['1-on-1 session with Dr. Naveen', 'Personalized mind assessment', 'Custom practice plan', 'Flexible scheduling in-app'],
-            },
             {
               name: 'Monthly Plan', tag: 'Most Popular', price: '₹199', period: 'per month', cta: 'Get the App', popular: true,
               features: ['Full access to all premium modules', 'Unlimited daily practices', 'Advanced Mind Score insights', 'Cancel anytime'],
@@ -3382,9 +3374,6 @@ function Pricing() {
         </p>
       </div>
       <style>{`
-        @media (max-width: 991px) {
-          .pricing-grid { grid-template-columns: repeat(2, 1fr) !important; }
-        }
         @media (max-width: 580px) {
           .pricing-grid { grid-template-columns: 1fr !important; }
         }
