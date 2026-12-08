@@ -82,6 +82,10 @@ export const pageFaqCatalog = {
       {
         q: "Who is a positive psychologist in Karnataka?",
         a: "Dr. Naveen Ellangala is a Ph.D. positive psychologist based in Bengaluru, Karnataka, and the founder of Ellangala’s Academy, with over 16 years of experience in positive psychology, mind training, and emotional wellbeing across the state."
+      },
+      {
+        q: "Who is a positive psychology coach in Karnataka?",
+        a: "Dr. Naveen Ellangala is a Ph.D. positive psychologist and Holistic Life Coach based in Bengaluru, Karnataka. He founded Ellangala’s Academy and has over 16 years of experience coaching individuals, students, parents, and professionals through positive psychology, mind training, and the PERMA model of wellbeing."
       }
     ]
   },
