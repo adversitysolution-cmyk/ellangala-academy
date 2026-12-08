@@ -17,7 +17,8 @@ import {
   generateScholarlyArticleSchema,
   generateFAQSchema,
   generateCommunityPostSchema,
-  generateDigitalResourceSchema
+  generateDigitalResourceSchema,
+  generateMobileAppSchema
 } from '../../src/seo/schemas/schemaGenerators.js';
 import { getPageFaqData } from '../../src/contents/faq.content.js';
 
@@ -149,8 +150,8 @@ export async function resolvePageMetadata(pathname = '/') {
 
   if (cleanPath === '/mindgym/app') {
     return {
-      title: 'Positive MindGym App | Guided Mind Training',
-      description: 'Download the official Positive MindGym App for iOS and Android. Build daily mental strength, resilience, and inner tranquility.',
+      title: 'Positive MindGym App | Daily Mind Training & Coaching',
+      description: 'Free mind-training app for iOS & Android with guided breathwork, daily affirmations, and 1-on-1 coaching with Dr. Naveen Ellangala. Plans from ₹199/month.',
       canonical: `${baseDomain}/mindgym/app`,
       image: `${baseDomain}/assets/images/services/mind-gym.png`,
       type: 'website',
@@ -160,7 +161,8 @@ export async function resolvePageMetadata(pathname = '/') {
           { name: 'MindGym', path: '/mindgym' },
           { name: 'App', path: '/mindgym/app' }
         ]),
-        generateFAQSchema(mindGymAppFaqs)
+        generateFAQSchema(mindGymAppFaqs),
+        generateMobileAppSchema()
       ]
     };
   }

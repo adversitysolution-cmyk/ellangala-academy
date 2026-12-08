@@ -10,7 +10,7 @@ import { useUterpyPlugins } from '../hooks/useUterpyPlugins';
 import { homeContent } from '../contents/home.content';
 import TestimonialsSection from '../components/common/TestimonialsSection';
 import SEO from '../seo/SEO';
-import { generateFAQSchema } from '../seo/schemas/schemaGenerators';
+import { generateFAQSchema, generateMobileAppSchema } from '../seo/schemas/schemaGenerators';
 import { mindGymAppFaqs } from '../contents/mindGymAppFaq.content';
 
 import imgDailyWorkout from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.46 PM (1).jpeg';
@@ -3781,11 +3781,11 @@ function CTABand() {
           </h2>
           <p style={{ fontSize: 16, color: 'rgba(27,42,74,0.72)', marginBottom: 32 }}>Download the app and start your first practice today. No credit card needed.</p>
           <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
-            <a href="#" style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#021B41', color: '#fff', padding: '13px 24px', borderRadius: 14, fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
+            <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#021B41', color: '#fff', padding: '13px 24px', borderRadius: 14, fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
               App Store
             </a>
-            <a href="#" style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#021B41', color: '#fff', padding: '13px 24px', borderRadius: 14, fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
+            <a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#021B41', color: '#fff', padding: '13px 24px', borderRadius: 14, fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.76c.31.17.65.24 1 .22l12.57-12.57L13.18 7.84 3.18 23.76zm17.7-10.93c.37-.65.37-1.71 0-2.36L18.5 8.7l-3.32 3.32 3.32 3.32 2.38-2.51zM3 1.02A1.38 1.38 0 0 0 2.18 2.2v19.6a1.38 1.38 0 0 0 .82 1.18L16.12 9.85 3 1.02zm11.35 8.83L3.18.24C2.83.22 2.49.29 2.18.46l13 12.91 3.17-3.52z"/></svg>
               Google Play
             </a>
@@ -3850,10 +3850,10 @@ export default function PositiveMindGymAppPage() {
 
       <div className="page-wrapper" style={{ fontFamily: 'Outfit, sans-serif' }}>
         <SEO
-          title="Positive MindGym App | Daily Mind Training, EQ & SQ | Ellangala’s Academy"
-          description="Transform your daily mental fitness with the Positive MindGym mobile app. Practice guided mindfulness, box breathing, daily affirmations, and mental hygiene habits."
+          title="Positive MindGym App | Daily Mind Training & Coaching"
+          description="Free mind-training app for iOS & Android with guided breathwork, daily affirmations, and 1-on-1 coaching with Dr. Naveen Ellangala. Plans from ₹199/month."
           canonical="/mindgym/app"
-          structuredData={[generateFAQSchema(mindGymAppFaqs)]}
+          structuredData={[generateFAQSchema(mindGymAppFaqs), generateMobileAppSchema()]}
         />
         <HeaderOne />
         <Hero />
@@ -3864,6 +3864,7 @@ export default function PositiveMindGymAppPage() {
         <TestimonialsSection />
         <Pricing />
         <FAQ />
+        <CTABand />
         <FooterOne hideFaq={true} />
       </div>
 
