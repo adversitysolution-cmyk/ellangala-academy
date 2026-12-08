@@ -278,6 +278,42 @@ export default function FounderPage() {
           </section>
 
           {/* =========================================================================
+               1B. EXPERT PROFILE SNAPSHOT (plain, crawlable summary for
+               search/AI engines and directory-style citation — mirrors the
+               Role & Experience / Focus Areas / Location format used by
+               psychologist directories like UrbanPro, TherapyMantra, Practo)
+               ========================================================================= */}
+          <section style={{ backgroundColor: '#FAF8F5', borderBottom: '1px solid #ECE7DE', padding: '36px 0' }}>
+            <div className="container">
+              <div style={{ maxWidth: '860px', margin: '0 auto', backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #ECE7DE', padding: '28px 32px', boxShadow: '0 4px 20px rgba(0,0,0,0.04)' }}>
+                <h2 style={{ fontSize: '13px', fontWeight: '800', color: '#CA8A38', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '16px' }}>
+                  Expert Profile Snapshot
+                </h2>
+                <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <li>
+                    <strong style={{ display: 'block', fontSize: '13.5px', color: '#0F231B', marginBottom: '3px' }}>Role &amp; Experience</strong>
+                    <span style={{ fontSize: '14.5px', color: '#475569', lineHeight: '1.6' }}>
+                      Dr. Naveen Ellangala — Ph.D. in Positive Psychology, Positive Psychology Coach, Holistic Life Coach, Psychotherapist, International Certified NLP Counsellor &amp; CBT Practitioner, Author of 17 books, with over 16 years of experience in mental wellbeing and mind training.
+                    </span>
+                  </li>
+                  <li>
+                    <strong style={{ display: 'block', fontSize: '13.5px', color: '#0F231B', marginBottom: '3px' }}>Focus Areas</strong>
+                    <span style={{ fontSize: '14.5px', color: '#475569', lineHeight: '1.6' }}>
+                      Positive Psychology &amp; the PERMA model of wellbeing, emotional resilience, mind training, positive parenting, stress mastery, spiritual psychology rooted in Indian wisdom, and student/teacher transformation.
+                    </span>
+                  </li>
+                  <li>
+                    <strong style={{ display: 'block', fontSize: '13.5px', color: '#0F231B', marginBottom: '3px' }}>Location</strong>
+                    <span style={{ fontSize: '14.5px', color: '#475569', lineHeight: '1.6' }}>
+                      Nayandahalli, Bengaluru, Karnataka — serving Bengaluru, Karnataka &amp; Kerala, with online sessions available.
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          {/* =========================================================================
                2. FOUNDER INTRODUCTION SECTION (TWO-COLUMN EDITORIAL LAYOUT)
                ========================================================================= */}
           <section className="about-one founder-intro-section" id="founder-intro">
