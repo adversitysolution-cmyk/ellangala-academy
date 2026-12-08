@@ -34,6 +34,11 @@ export async function resolvePageMetadata(pathname = '/') {
       canonical: `${baseDomain}/`,
       image: siteConfig.defaultOgImage,
       type: 'website',
+      // Only the home page's hero slider uses this image as its LCP element.
+      // Preloading it on every other route (it used to be a static,
+      // unconditional tag in index.html) wasted bandwidth and competed with
+      // each other page's own LCP resource for early network priority.
+      preloadImage: '/assets/images/slider/slider1.jpeg',
       schemas: [generateOrganizationSchema()]
     };
   }
@@ -677,8 +682,12 @@ export function buildHeadTagsHtml(meta) {
   // alongside these for any crawler or browser that executes JavaScript.
   const schemasHtmlTagged = schemasHtml.replace(/<script type="application\/ld\+json">/g, '<script type="application/ld+json" data-ssr-seo="true">');
 
+  const preloadHtml = meta.preloadImage
+    ? `<link rel="preload" as="image" href="${escapeHtml(meta.preloadImage)}" fetchpriority="high" data-ssr-seo="true" />\n    `
+    : '';
+
   return `
-    <title data-ssr-seo="true">${escapeHtml(meta.title)}</title>
+    ${preloadHtml}<title data-ssr-seo="true">${escapeHtml(meta.title)}</title>
     <meta name="description" content="${escapeHtml(meta.description)}" data-ssr-seo="true" />
     <link rel="canonical" href="${escapeHtml(meta.canonical)}" data-ssr-seo="true" />
     <meta name="robots" content="${robotsContent}" data-ssr-seo="true" />
