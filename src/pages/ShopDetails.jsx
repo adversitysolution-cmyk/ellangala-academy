@@ -226,7 +226,7 @@ export default function ShopDetails() {
                   </div>
 
                   <div className="shop-details__content-text2">
-                    <p>{product.description}</p>
+                    <p style={{ whiteSpace: 'pre-line' }}>{product.description}</p>
 
                     <ul>
                       {product.highlights &&
@@ -465,7 +465,7 @@ export default function ShopDetails() {
                         <div className="shop-details__tab-content-item">
                           <div className="shop-details__tab-description text-center">
                             <div className="text-box1">
-                              <p>{product.description}</p>
+                              <p style={{ whiteSpace: 'pre-line' }}>{product.description}</p>
                             </div>
                             <div className="text-box2">
                               <p>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import DOMPurify from 'dompurify';
 import HeaderOne from '../../../components/layout/HeaderOne';
 import FooterOne from '../../../components/layout/FooterOne';
 import PageHeader from '../../../components/common/PageHeader';
@@ -41,6 +42,15 @@ function formatDate(dateStr) {
   } catch {
     return dateStr;
   }
+}
+
+// Supports both legacy plain-text descriptions (saved before the rich text
+// editor was added) and HTML from the Quill editor.
+function richTextToSafeHtml(text) {
+  if (!text) return '';
+  const looksLikeHtml = /<\/?[a-z][\s\S]*>/i.test(text);
+  const html = looksLikeHtml ? text : text.replace(/\n/g, '<br/>');
+  return DOMPurify.sanitize(html);
 }
 
 export default function EventDetailsPage() {
@@ -232,9 +242,11 @@ export default function EventDetailsPage() {
                     </div>
                   )}
 
-                  <p style={{ fontSize: '16px', color: '#475569', lineHeight: '1.7', marginBottom: '24px' }}>
-                    {event.description || event.shortDescription}
-                  </p>
+                  <p
+                    className="rich-text-content"
+                    style={{ fontSize: '16px', color: '#475569', lineHeight: '1.7', marginBottom: '24px' }}
+                    dangerouslySetInnerHTML={{ __html: richTextToSafeHtml(event.description || event.shortDescription) }}
+                  />
 
                   <div style={{ marginBottom: '28px' }}>
                     {!registrationClosed && (
@@ -274,9 +286,11 @@ export default function EventDetailsPage() {
                   <h3 style={{ fontSize: '22px', fontWeight: '800', color: '#0F231B', marginBottom: '16px', borderBottom: '2px solid #FAF5EC', paddingBottom: '12px' }}>
                     About the Program
                   </h3>
-                  <div style={{ fontSize: '16px', color: '#334155', lineHeight: '1.8' }}>
-                    {event.aboutProgram || event.description}
-                  </div>
+                  <div
+                    className="rich-text-content"
+                    style={{ fontSize: '16px', color: '#334155', lineHeight: '1.8' }}
+                    dangerouslySetInnerHTML={{ __html: richTextToSafeHtml(event.aboutProgram || event.description) }}
+                  />
                 </div>
 
                 {/* What You Will Learn */}

@@ -1,8 +1,27 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import ReactQuill from 'react-quill-new';
+import 'react-quill-new/dist/quill.snow.css';
 import { EVENT_CATEGORIES } from '../../features/events/data/eventSeedData';
 import { Save, Plus, X, ArrowLeft, Image as ImageIcon, Upload, CheckCircle2 } from 'lucide-react';
 import { uploadService } from '../services/uploadService';
+
+const DESCRIPTION_QUILL_MODULES = {
+  toolbar: [
+    ['bold', 'italic', 'underline'],
+    [{ align: [] }],
+    ['clean']
+  ]
+};
+
+// Events saved before the rich text editor was added store plain text with
+// real line breaks. Quill parses its value as HTML, which would collapse
+// those line breaks, so convert them to <br/> before handing it over.
+function plainTextToEditorHtml(text) {
+  if (!text) return '';
+  const looksLikeHtml = /<\/?[a-z][\s\S]*>/i.test(text);
+  return looksLikeHtml ? text : text.replace(/\n/g, '<br/>');
+}
 
 export default function EventForm({ initialData, onSubmit, isEditing = false }) {
   const navigate = useNavigate();
@@ -17,7 +36,7 @@ export default function EventForm({ initialData, onSubmit, isEditing = false }) 
   const [heroTagline, setHeroTagline] = useState(initialData?.heroTagline || '');
   const [category, setCategory] = useState(initialData?.category || EVENT_CATEGORIES[0]);
   const [shortDescription, setShortDescription] = useState(initialData?.shortDescription || '');
-  const [description, setDescription] = useState(initialData?.description || '');
+  const [description, setDescription] = useState(plainTextToEditorHtml(initialData?.description));
   const [image, setImage] = useState(initialData?.image || '/assets/images/blog/blog-positive-psychology.png');
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [uploadError, setUploadError] = useState('');
@@ -352,12 +371,13 @@ export default function EventForm({ initialData, onSubmit, isEditing = false }) 
 
           <div className="admin-form-group">
             <label className="admin-label">Full Description</label>
-            <textarea
-              rows={5}
-              placeholder="Detailed description of topics, schedule and takeaway learnings..."
+            <ReactQuill
+              theme="snow"
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="admin-textarea"
+              onChange={setDescription}
+              modules={DESCRIPTION_QUILL_MODULES}
+              placeholder="Detailed description of topics, schedule and takeaway learnings..."
+              style={{ backgroundColor: '#fff' }}
             />
           </div>
         </div>
