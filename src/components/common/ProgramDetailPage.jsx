@@ -11,7 +11,7 @@ import ScrollToTop from '../layout/ScrollToTop';
 import { useUterpyPlugins } from '../../hooks/useUterpyPlugins';
 import { useEnrollModal } from '../../context/EnrollModalContext';
 import SEO from '../../seo/SEO';
-import { generateBreadcrumbSchema } from '../../seo/schemas/schemaGenerators';
+import { generateBreadcrumbSchema, generateCourseSchema } from '../../seo/schemas/schemaGenerators';
 import { buildSeoTitle } from '../../seo/seoTextHelpers';
 
 export default function ProgramDetailPage({ data }) {
@@ -22,6 +22,14 @@ export default function ProgramDetailPage({ data }) {
   if (!data) return null;
 
   const isWorkshop = data.type === 'workshop';
+
+  const factSheet = [
+    { label: 'Format', value: isWorkshop ? 'Group Workshop' : '1-on-1 Mentoring Session' },
+    { label: 'Mode', value: isWorkshop ? 'In-person (Bengaluru & Karnataka) or Live Online' : 'In-person (Bengaluru) or Secure Video Call' },
+    { label: 'Language', value: 'English & Kannada' },
+    { label: 'Facilitator', value: 'Dr. Naveen Ellangala' },
+    { label: 'Ideal For', value: (data.audiences || []).slice(0, 2).join(', ') }
+  ];
 
   return (
     <>
@@ -39,7 +47,8 @@ export default function ProgramDetailPage({ data }) {
               { name: 'Home', path: '/' },
               { name: isWorkshop ? 'Positive Workshops' : 'Positive Mentoring', path: isWorkshop ? '/positive-workshops' : '/positive-mentoring' },
               { name: data.title, path: location.pathname }
-            ])
+            ]),
+            generateCourseSchema(data)
           ]}
         />
         <HeaderOne />
@@ -110,6 +119,31 @@ export default function ProgramDetailPage({ data }) {
                         />
                       </div>
                     )}
+                  </div>
+
+                  {/* PROGRAM AT A GLANCE (FACT TABLE) */}
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(min(160px, 100%), 1fr))',
+                      gap: '1px',
+                      backgroundColor: '#E8DFD1',
+                      border: '1px solid #E8DFD1',
+                      borderRadius: '12px',
+                      overflow: 'hidden',
+                      marginBottom: '36px',
+                    }}
+                  >
+                    {factSheet.map((fact, idx) => (
+                      <div key={idx} style={{ backgroundColor: '#FFFFFF', padding: '14px 16px' }}>
+                        <span style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#CA8A38', textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '4px' }}>
+                          {fact.label}
+                        </span>
+                        <span style={{ fontSize: '13.5px', color: '#1F2937', fontWeight: '600' }}>
+                          {fact.value}
+                        </span>
+                      </div>
+                    ))}
                   </div>
 
                   {/* 02. WHAT IS THIS? */}
