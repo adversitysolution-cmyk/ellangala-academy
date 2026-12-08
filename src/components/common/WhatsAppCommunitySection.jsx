@@ -4,7 +4,7 @@ import communityLogo from '../../Images/Positive MindGym Community Logo.png';
 import qrBanner from '../../Images/WhatsApp Community Join Banner.png';
 import '../../assets/css/whatsapp-community-section.css';
 
-const DEFAULT_WHATSAPP_LINK = 'https://chat.whatsapp.com/IyZEAg56HsI1VGZOXFojfa?s=cl&p=i&ilr=4&iam=2';
+const DEFAULT_WHATSAPP_LINK = 'https://chat.whatsapp.com/EWn8a9MoP7iGMFg5caCQHi?s=cl&p=i&iam=2';
 
 export default function WhatsAppCommunitySection({
   whatsappUrl = DEFAULT_WHATSAPP_LINK
