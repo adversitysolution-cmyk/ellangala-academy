@@ -10,7 +10,7 @@ import { useUterpyPlugins } from '../hooks/useUterpyPlugins';
 import { homeContent } from '../contents/home.content';
 import TestimonialsSection from '../components/common/TestimonialsSection';
 import SEO from '../seo/SEO';
-import { generateFAQSchema, generateMobileAppSchema } from '../seo/schemas/schemaGenerators';
+import { generateFAQSchema, generateMobileAppSchema, generateBreadcrumbSchema } from '../seo/schemas/schemaGenerators';
 import { mindGymAppFaqs } from '../contents/mindGymAppFaq.content';
 
 import imgDailyWorkout from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.46 PM (1).jpeg';
@@ -288,6 +288,21 @@ function Hero() {
               </span>
             </div>
 
+            {/* 1B. SEO/AEO keyword line — states the app category plainly for
+                search & AI engines, above the stylized brand tagline below */}
+            <p
+              style={{
+                fontSize: '13.5px',
+                fontWeight: '700',
+                letterSpacing: '0.04em',
+                color: '#5A6B82',
+                textTransform: 'uppercase',
+                margin: '0 0 10px 0',
+              }}
+            >
+              India's Daily Meditation, Mindfulness &amp; Mental Fitness App
+            </p>
+
             {/* 2. Main Heading */}
             <h1
               style={{
@@ -378,9 +393,10 @@ function Hero() {
                 marginBottom: '36px',
               }}
             >
-              Positive Mind Gym gives you daily practices, guided breathwork,
-              sacred shlokas, and 1-on-1 coaching to build a calmer, sharper,
-              and more resilient mind — grounded in science and spirituality.
+              Positive Mind Gym is a daily meditation and mental fitness app
+              with guided breathwork, sacred shlokas, mood check-ins, and
+              1-on-1 coaching to build a calmer, sharper, and more resilient
+              mind — grounded in science and spirituality.
             </p>
 
             {/* 5. App Download Buttons (Website thm-btn Style with Icons) */}
@@ -3836,10 +3852,18 @@ export default function PositiveMindGymAppPage() {
 
       <div className="page-wrapper" style={{ fontFamily: 'Outfit, sans-serif' }}>
         <SEO
-          title="Positive MindGym App | Daily Mind Training & Coaching"
-          description="Free mind-training app for iOS & Android with guided breathwork, daily affirmations, and 1-on-1 coaching with Dr. Naveen Ellangala. Plans from ₹199/month."
+          title="Positive MindGym App | Meditation & Mental Fitness App"
+          description="Free meditation & mental fitness app for iOS & Android with guided breathwork, daily affirmations, mood check-ins, and 1-on-1 coaching with Dr. Naveen Ellangala. Plans from ₹199/month."
           canonical="/mindgym/app"
-          structuredData={[generateFAQSchema(mindGymAppFaqs), generateMobileAppSchema()]}
+          structuredData={[
+            generateFAQSchema(mindGymAppFaqs),
+            generateMobileAppSchema(),
+            generateBreadcrumbSchema([
+              { name: 'Home', path: '/' },
+              { name: 'Positive MindGym', path: '/mindgym' },
+              { name: 'Positive MindGym App', path: '/mindgym/app' }
+            ])
+          ]}
         />
         <HeaderOne />
         <Hero />
