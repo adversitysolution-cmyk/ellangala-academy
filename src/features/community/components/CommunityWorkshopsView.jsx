@@ -120,7 +120,7 @@ export default function CommunityWorkshopsView({ onReturnToFeed }) {
                   </a>
 
                   <Link
-                    to={`/events/${evt.slug}`}
+                    to={`/events/${evt.id}`}
                     className="workshop-details-link"
                   >
                     <span>View Workshop Details</span>

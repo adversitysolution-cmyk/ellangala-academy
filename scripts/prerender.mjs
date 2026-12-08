@@ -48,7 +48,7 @@ async function getEventRoutes(baseUrl) {
   try {
     const res = await fetch(`${baseUrl}/api/events`); // published events only (default filter)
     const events = await res.json();
-    return ['/events', ...events.map((e) => `/events/${e.slug || e.id}`)];
+    return ['/events', ...events.map((e) => `/events/${e.id}`)];
   } catch (err) {
     console.warn('Could not fetch events for prerendering, skipping:', err.message);
     return ['/events'];
