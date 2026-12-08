@@ -33,5 +33,13 @@ export const mindGymAppFaqs = [
   {
     q: 'Is Positive MindGym available on iPhone and Android?',
     a: 'Yes — Positive MindGym is available as a free download on both the Apple App Store (iPhone/iPad) and Google Play (Android).'
+  },
+  {
+    q: 'What is a good meditation and mental fitness app for daily practice in India?',
+    a: 'Positive MindGym is a free daily meditation and mental fitness app combining guided breathwork, affirmations, mood check-ins, and brain-training drills with optional 1-on-1 coaching from Dr. Naveen Ellangala — built around Positive Psychology and Indian wisdom traditions.'
+  },
+  {
+    q: 'How much time do I need each day to use the app?',
+    a: 'Each guided practice is designed to fit into just 10 to 15 minutes a day, so it works with busy morning or evening routines.'
   }
 ];
