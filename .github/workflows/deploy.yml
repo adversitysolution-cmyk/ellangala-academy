@@ -37,6 +37,12 @@ jobs:
             npm ci
             npm run build
 
+            # Refresh the static public/sitemap.xml snapshot so it doesn't drift
+            # from the live site. The /sitemap.xml route Google actually reads is
+            # generated dynamically on every request (server/routes/sitemapRoute.js)
+            # and always wins over this static file, so a failure here is cosmetic.
+            npm run seo:generate-sitemap || echo "Static sitemap snapshot regeneration failed, continuing (live /sitemap.xml route is unaffected)"
+
             # Static pre-rendering (SEO/AEO audit): best-effort. server/index.js
             # falls back to the normal dynamic SSR path for any route with no
             # snapshot, so a Chromium install hiccup here must never block the
