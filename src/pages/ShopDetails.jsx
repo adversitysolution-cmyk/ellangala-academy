@@ -9,6 +9,7 @@ import SearchPopup from '../components/layout/SearchPopup';
 import ScrollToTop from '../components/layout/ScrollToTop';
 import { useUterpyPlugins } from '../hooks/useUterpyPlugins';
 import { shopContent } from '../contents/shop.content';
+import { bookToProgramSlug } from '../contents/relatedContent.content';
 import { productService } from '../admin/services/productService';
 import { useCart } from '../context/CartContext';
 import SEO from '../seo/SEO';
@@ -227,6 +228,17 @@ export default function ShopDetails() {
                         ))}
                     </ul>
                   </div>
+
+                  {bookToProgramSlug[product.id] && (
+                    <div style={{ margin: '0 0 20px' }}>
+                      <p style={{ fontSize: '14px', color: '#64748B', margin: 0 }}>
+                        Want guided, hands-on practice on this topic?{' '}
+                        <Link to={`/${bookToProgramSlug[product.id].type === 'mentoring' ? 'mentoring' : 'programs'}/${bookToProgramSlug[product.id].slug}`}>
+                          Explore the related workshop
+                        </Link>
+                      </p>
+                    </div>
+                  )}
 
                   {(product.inStock === false || (product.stock != null && Number(product.stock) <= 0)) ? (
                     <div className="shop-details__content-text3">
