@@ -11,7 +11,7 @@ import { useUterpyPlugins } from '../hooks/useUterpyPlugins';
 import { shopContent } from '../contents/shop.content';
 import { productService } from '../admin/services/productService';
 import SEO from '../seo/SEO';
-import { generateBreadcrumbSchema, generateOrganizationSchema } from '../seo/schemas/schemaGenerators';
+import { generateBreadcrumbSchema, generateOrganizationSchema, generateProductCatalogSchema } from '../seo/schemas/schemaGenerators';
 
 const resourceCategories = [
   {
@@ -110,7 +110,8 @@ export default function Shop() {
             generateBreadcrumbSchema([
               { name: 'Home', path: '/' },
               { name: 'Books & Resources', path: '/resources' }
-            ])
+            ]),
+            generateProductCatalogSchema(products)
           ]}
         />
         <HeaderOne />

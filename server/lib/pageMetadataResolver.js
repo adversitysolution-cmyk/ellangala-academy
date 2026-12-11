@@ -4,8 +4,9 @@ import { programsData } from '../../src/contents/programsData.content.js';
 import { serviceDetailsContent } from '../../src/contents/serviceDetails.content.js';
 import { blogContent } from '../../src/contents/blog.content.js';
 import { mindGymAppFaqs } from '../../src/contents/mindGymAppFaq.content.js';
+import { videos as videoList } from '../../src/contents/videos.content.js';
 import { buildSeoTitle, truncateMetaDescription } from '../../src/seo/seoTextHelpers.js';
-import { getStore, getDbProductById } from '../db/store.js';
+import { getStore, getDbProductById, getDbProducts } from '../db/store.js';
 import { getCommunityPostById } from '../db/communityStore.js';
 import {
   generateOrganizationSchema,
@@ -18,7 +19,9 @@ import {
   generateFAQSchema,
   generateCommunityPostSchema,
   generateDigitalResourceSchema,
-  generateMobileAppSchema
+  generateMobileAppSchema,
+  generateProductCatalogSchema,
+  generateVideoCollectionSchema
 } from '../../src/seo/schemas/schemaGenerators.js';
 import { getPageFaqData } from '../../src/contents/faq.content.js';
 
@@ -174,6 +177,17 @@ export async function resolvePageMetadata(pathname = '/') {
 
   // 7. Resources & Shop
   if (cleanPath === '/resources' || cleanPath === '/shop') {
+    let catalogProducts = shopContent?.shop?.products || [];
+    try {
+      const dbProducts = await getDbProducts();
+      if (Array.isArray(dbProducts) && dbProducts.length > 0) {
+        const byId = new Map(catalogProducts.map((p) => [p.id, p]));
+        for (const p of dbProducts) byId.set(p.id, p);
+        catalogProducts = Array.from(byId.values());
+      }
+    } catch (_) {
+      // static fallback already assigned above
+    }
     return {
       title: '17 Published Books | Dr. Naveen Ellangala',
       description: 'Explore 17 published books, workbooks, and affirmation card sets on Positive Psychology, Bhagavad Gita for daily life, and purposeful living.',
@@ -184,7 +198,8 @@ export async function resolvePageMetadata(pathname = '/') {
         generateBreadcrumbSchema([
           { name: 'Home', path: '/' },
           { name: 'Resources', path: '/resources' }
-        ])
+        ]),
+        generateProductCatalogSchema(catalogProducts)
       ]
     };
   }
@@ -624,7 +639,8 @@ export async function resolvePageMetadata(pathname = '/') {
         generateBreadcrumbSchema([
           { name: 'Home', path: '/' },
           { name: 'Videos', path: '/videos' }
-        ])
+        ]),
+        generateVideoCollectionSchema(videoList)
       ]
     };
   }

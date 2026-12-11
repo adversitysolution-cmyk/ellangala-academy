@@ -30,7 +30,10 @@ const STATIC_ROUTES = [
   '/', '/about', '/founder', '/research',
   '/positive-workshops', '/positive-mentoring',
   '/mindgym', '/mindgym/app',
-  '/shop', '/free-resources', '/videos', '/faq', '/contact',
+  // /resources is the canonical shop listing (nav-linked, sitemap-listed);
+  // /shop is a legacy alias that self-canonicalizes to /resources, so it's
+  // not worth a separate prerendered snapshot.
+  '/resources', '/free-resources', '/videos', '/faq', '/contact',
   '/privacy-policy', '/terms', '/refund-policy',
 ];
 
