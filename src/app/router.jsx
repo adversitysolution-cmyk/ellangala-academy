@@ -33,6 +33,7 @@ const VerifyCertificate = React.lazy(() => import('../pages/VerifyCertificate'))
 
 // Layout & Context
 import MobileNav from '../components/layout/MobileNav';
+import FloatingContactCTA from '../components/layout/FloatingContactCTA';
 import { MobileNavProvider } from '../context/MobileNavContext';
 import { EnrollModalProvider } from '../context/EnrollModalContext';
 import EnrollModal from '../components/common/EnrollModal';
@@ -112,6 +113,7 @@ export default function AppRouter() {
             <MobileNavProvider>
               <ScrollToTopOnRoute />
               <MobileNav />
+              <FloatingContactCTA />
               <EnrollModal />
               <CommunityAuthModal />
               <React.Suspense fallback={null}>
