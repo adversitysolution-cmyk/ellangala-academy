@@ -21,7 +21,8 @@ import qrLinksApi from './routes/qrLinksApi.js';
 import qrRedirectRoute from './routes/qrRedirectRoute.js';
 import sitemapRoute from './routes/sitemapRoute.js';
 import { requireAdminAuth } from './middleware/adminAuth.js';
-import { ensureSchema } from './db/store.js';
+import { ensureSchema, getDbProductById } from './db/store.js';
+import { shopContent } from '../src/contents/shop.content.js';
 import { ensureCommunitySchema } from './db/communityStore.js';
 import { startCertificateWorker } from './lib/certificateWorker.js';
 import { resolvePageMetadata, buildHeadTagsHtml } from './lib/pageMetadataResolver.js';
@@ -119,6 +120,37 @@ app.use((req, res, next) => {
       const target = typeof r.target === 'function' ? r.target(match) : r.target;
       return res.redirect(301, target);
     }
+  }
+  next();
+});
+
+// 3b-2. Legacy query-string product URL (`/shop-details?id=X`, still carrying
+// real historical Search Console impressions) -> real `/shop/X`. Previously
+// this just rendered a generic page whose canonical pointed back at
+// `/shop-details` itself (stripped of the query string a crawler sees as a
+// *different* URL with no real content) instead of the actual product page,
+// so Google's signal on these never reached the page that should get it.
+app.use(async (req, res, next) => {
+  if (req.method !== 'GET' || !['/shop-details', '/resources-details'].includes(req.path)) {
+    return next();
+  }
+  const productId = req.query.id;
+  if (!productId) return next();
+
+  let product = null;
+  try {
+    product = await getDbProductById(String(productId));
+  } catch (_) {
+    product = null;
+  }
+  if (!product) {
+    const needle = String(productId).toLowerCase();
+    product = (shopContent?.shop?.products || []).find(
+      (p) => p.id?.toLowerCase() === needle || p.slug?.toLowerCase() === needle
+    );
+  }
+  if (product) {
+    return res.redirect(301, `/shop/${product.id}`);
   }
   next();
 });
