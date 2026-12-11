@@ -212,18 +212,6 @@ export default function ShopDetails() {
                     )}
                   </div>
 
-                  <div className="shop-details__review">
-                    <ul>
-                      <li><span className="fa fa-star"></span></li>
-                      <li><span className="fa fa-star"></span></li>
-                      <li><span className="fa fa-star"></span></li>
-                      <li><span className="fa fa-star"></span></li>
-                      <li><span className="fa fa-star"></span></li>
-                      <li>
-                        <p>(5 Customer Review)</p>
-                      </li>
-                    </ul>
-                  </div>
 
                   <div className="shop-details__content-text2">
                     <p style={{ whiteSpace: 'pre-line' }}>{product.description}</p>
@@ -681,12 +669,12 @@ export default function ShopDetails() {
                     </div>
                     <div className="shop-page__single-content">
                       <div className="btn-box text-center">
-                        <Link to={`/shop-details?id=${item.id}`}>Quick View</Link>
+                        <Link to={`/shop/${item.id}`}>Quick View</Link>
                       </div>
                       <div className="bottom-text">
                         <div className="text-box">
                           <h4>
-                            <Link to={`/shop-details?id=${item.id}`}>{item.title}</Link>
+                            <Link to={`/shop/${item.id}`}>{item.title}</Link>
                           </h4>
                           <p>{item.price}</p>
                         </div>

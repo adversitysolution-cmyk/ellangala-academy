@@ -1,5 +1,5 @@
 import { siteConfig } from '../../src/seo/siteConfig.js';
-import { getStore } from '../db/store.js';
+import { getStore, getDbProducts } from '../db/store.js';
 import { shopContent } from '../../src/contents/shop.content.js';
 import { programsData } from '../../src/contents/programsData.content.js';
 import { blogContent } from '../../src/contents/blog.content.js';
@@ -103,14 +103,38 @@ export async function getDynamicSitemapXml() {
     lastmod: nowIso
   }));
 
-  // 3. Shop & Book Products Routes (All 17 books and publications)
-  const products = shopContent?.shop?.products || [];
-  const productRoutes = products.map(prod => ({
-    loc: `${baseDomain}/shop/${prod.id}`,
-    changefreq: 'monthly',
-    priority: '0.8',
-    lastmod: nowIso
-  }));
+  // 3. Shop & Book Products Routes. The admin product editor writes to the
+  // `products` DB table (see productsApi.js), so the DB is the source of
+  // truth; shop.content.js is only the original seed list and must be a
+  // fallback here, not the only source, or admin-added/edited products never
+  // reach the sitemap.
+  let dbProducts = [];
+  try {
+    dbProducts = await getDbProducts();
+  } catch (err) {
+    console.warn('⚠️ Sitemap generator using static fallback for products:', err.message);
+  }
+  const seenProductIds = new Set();
+  const productRoutes = [];
+  for (const prod of dbProducts) {
+    if (prod.status && prod.status !== 'published') continue;
+    seenProductIds.add(prod.id);
+    productRoutes.push({
+      loc: `${baseDomain}/shop/${prod.id}`,
+      changefreq: 'monthly',
+      priority: '0.8',
+      lastmod: prod.updatedAt || prod.createdAt || nowIso
+    });
+  }
+  for (const prod of (shopContent?.shop?.products || [])) {
+    if (seenProductIds.has(prod.id)) continue;
+    productRoutes.push({
+      loc: `${baseDomain}/shop/${prod.id}`,
+      changefreq: 'monthly',
+      priority: '0.8',
+      lastmod: nowIso
+    });
+  }
 
   // 4. Dynamic Published Events from DB
   let eventUrls = [];

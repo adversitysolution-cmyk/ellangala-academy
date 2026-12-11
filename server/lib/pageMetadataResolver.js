@@ -5,7 +5,7 @@ import { serviceDetailsContent } from '../../src/contents/serviceDetails.content
 import { blogContent } from '../../src/contents/blog.content.js';
 import { mindGymAppFaqs } from '../../src/contents/mindGymAppFaq.content.js';
 import { buildSeoTitle, truncateMetaDescription } from '../../src/seo/seoTextHelpers.js';
-import { getStore } from '../db/store.js';
+import { getStore, getDbProductById } from '../db/store.js';
 import { getCommunityPostById } from '../db/communityStore.js';
 import {
   generateOrganizationSchema,
@@ -212,9 +212,21 @@ export async function resolvePageMetadata(pathname = '/') {
   const shopMatch = cleanPath.match(/^\/(?:shop|resources|shop-details|resources-details)\/([a-zA-Z0-9_-]+)$/);
   if (shopMatch) {
     const productId = shopMatch[1].toLowerCase();
-    const product = (shopContent?.shop?.products || []).find(
-      p => p.id?.toLowerCase() === productId || p.slug?.toLowerCase() === productId
-    );
+    // Products are DB-backed (the admin product editor writes to the
+    // `products` table), so the DB is checked first and the static seed
+    // list in shop.content.js is only a fallback — otherwise any product
+    // added or edited purely through the admin panel gets no SEO metadata.
+    let product = null;
+    try {
+      product = await getDbProductById(productId);
+    } catch (_) {
+      product = null;
+    }
+    if (!product) {
+      product = (shopContent?.shop?.products || []).find(
+        p => p.id?.toLowerCase() === productId || p.slug?.toLowerCase() === productId
+      );
+    }
     if (product) {
       const bookImg = product.image || product.img || siteConfig.defaultOgImage;
       const desc = product.englishDescription || product.description || `Read ${product.title} by Dr. Naveen Ellangala. Published work exploring Positive Psychology and purposeful living.`;

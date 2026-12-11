@@ -268,12 +268,12 @@ export default function Shop() {
                     </div>
                     <div className="shop-page__single-content">
                       <div className="btn-box text-center">
-                        <Link to={`/shop-details?id=${item.id}`}>Quick View</Link>
+                        <Link to={`/shop/${item.id}`}>Quick View</Link>
                       </div>
                       <div className="bottom-text">
                         <div className="text-box">
                           <h4>
-                            <Link to={`/shop-details?id=${item.id}`}>{item.title}</Link>
+                            <Link to={`/shop/${item.id}`}>{item.title}</Link>
                           </h4>
                           {item.inStock === false ? (
                             <p style={{ color: '#dc2626', fontWeight: '600', fontSize: '14px' }}>Currently Out of Stock</p>

@@ -16,7 +16,6 @@ import { spawn } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { shopContent } from '../src/contents/shop.content.js';
 import { programsData } from '../src/contents/programsData.content.js';
 import { blogContent } from '../src/contents/blog.content.js';
 
@@ -36,12 +35,11 @@ const STATIC_ROUTES = [
 ];
 
 function getStaticRoutes() {
-  const shopRoutes = (shopContent?.shop?.products || []).map((p) => `/shop/${p.id}`);
   const programRoutes = Object.values(programsData).map((p) =>
     p.type === 'workshop' ? `/programs/${p.slug}` : `/mentoring/${p.slug}`
   );
   const blogRoutes = ['/blog', ...(blogContent?.list?.posts || []).map((p) => `/blog/${p.slug || p.id}`)];
-  return [...STATIC_ROUTES, ...shopRoutes, ...programRoutes, ...blogRoutes];
+  return [...STATIC_ROUTES, ...programRoutes, ...blogRoutes];
 }
 
 async function getEventRoutes(baseUrl) {
@@ -52,6 +50,21 @@ async function getEventRoutes(baseUrl) {
   } catch (err) {
     console.warn('Could not fetch events for prerendering, skipping:', err.message);
     return ['/events'];
+  }
+}
+
+// Products are DB-backed (admin product editor writes to the `products`
+// table — see productsApi.js), so this fetches the live, merged catalog
+// (DB + static seed fallback) via the same endpoint the Shop page uses,
+// instead of reading only the static seed file and missing admin-added books.
+async function getProductRoutes(baseUrl) {
+  try {
+    const res = await fetch(`${baseUrl}/api/products`);
+    const products = await res.json();
+    return products.map((p) => `/shop/${p.id}`);
+  } catch (err) {
+    console.warn('Could not fetch products for prerendering, skipping:', err.message);
+    return [];
   }
 }
 
@@ -91,7 +104,7 @@ async function main() {
   try {
     await waitForServer(BASE_URL);
 
-    const routes = [...getStaticRoutes(), ...(await getEventRoutes(BASE_URL))];
+    const routes = [...getStaticRoutes(), ...(await getEventRoutes(BASE_URL)), ...(await getProductRoutes(BASE_URL))];
     console.log(`Prerendering ${routes.length} route(s)...`);
 
     // Reuses a pre-installed Chromium if the environment provides one

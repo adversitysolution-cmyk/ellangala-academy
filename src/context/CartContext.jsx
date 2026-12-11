@@ -65,7 +65,7 @@ export function CartProvider({ children }) {
             img: product.image || product.img,
             price: numericPrice,
             quantity: qty,
-            link: `/shop-details?id=${product.id}`
+            link: `/shop/${product.id}`
           }
         ];
       }
