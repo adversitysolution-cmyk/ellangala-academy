@@ -85,6 +85,23 @@ const legacyRedirects = [
   { pattern: /^\/about\/approach(\/.*)?$/i, target: '/about' },
   { pattern: /^\/collabs(\/.*)?$/i, target: '/' },
   { pattern: /^\/events\/-\/?$/i, target: '/events' },
+  // More old WordPress URLs found carrying real ranking signal in Search
+  // Console (clicks/impressions on the old URL) that currently redirect
+  // only via the generic trailing-slash strip below, which lands on a
+  // path with no matching route and 404s — losing that signal instead of
+  // transferring it to the real modern page.
+  { pattern: /^\/about-us(\/.*)?$/i, target: '/about' },
+  { pattern: /^\/contact-us(\/.*)?$/i, target: '/contact' },
+  { pattern: /^\/our-services(\/.*)?$/i, target: '/positive-workshops' },
+  { pattern: /^\/media(\/.*)?$/i, target: '/' },
+  { pattern: /^\/services\/positive-psychology-for-a-meaningful-life(\/.*)?$/i, target: '/programs/positive-psychology-meaningful-life' },
+  { pattern: /^\/services\/goal-setting-study-skills(\/.*)?$/i, target: '/shop/goal-setting-study-skills' },
+  { pattern: /^\/services\/parenting-positive-parenting(\/.*)?$/i, target: '/programs/positive-parenting' },
+  { pattern: /^\/services\/self-care(\/.*)?$/i, target: '/shop/self-care' },
+  { pattern: /^\/services\/nane-nanna-shilpi(\/.*)?$/i, target: '/shop/naane-nanna-shilpi' },
+  { pattern: /^\/services\/mind-reprogramming(\/.*)?$/i, target: '/shop/mind-reprogramming-workbook' },
+  { pattern: /^\/services\/bhagavad-gita-for-purposeful-life(\/.*)?$/i, target: '/programs/bhagavadgita-for-daily-life' },
+  { pattern: /^\/services\/ayurahara(\/.*)?$/i, target: '/' },
   // Duplicate-content aliases: each of these renders the same page as its
   // canonical route, so make the alias a real 301 instead of a soft 200
   // that just declares a different <link rel="canonical">.
