@@ -236,6 +236,47 @@ export function generateCourseSchema(program) {
   };
 }
 
+export function generateVideoCollectionSchema(videos = []) {
+  const itemListElement = videos
+    .filter((v) => v && v.id)
+    .map((v, index) => ({
+      "@type": "ListItem",
+      "position": index + 1,
+      "item": {
+        "@type": "VideoObject",
+        "name": v.title,
+        "description": v.title,
+        "thumbnailUrl": `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+        "embedUrl": `https://www.youtube.com/embed/${v.id}`,
+        "contentUrl": `https://www.youtube.com/watch?v=${v.id}`,
+        "publisher": v.channel ? { "@type": "Organization", "name": v.channel } : undefined
+      }
+    }));
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "itemListElement": itemListElement
+  };
+}
+
+export function generateProductCatalogSchema(products = []) {
+  const itemListElement = products
+    .filter((p) => p && p.id)
+    .map((p, index) => ({
+      "@type": "ListItem",
+      "position": index + 1,
+      "url": `${siteConfig.url}/shop/${p.id}`,
+      "name": p.title
+    }));
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "itemListElement": itemListElement
+  };
+}
+
 export function generateBookSchema(book) {
   if (!book) return null;
   const bookSlug = book.id || book.slug;

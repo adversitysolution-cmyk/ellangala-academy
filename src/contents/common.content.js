@@ -20,6 +20,7 @@ export const commonContent = {
       mindgymApp: "Positive MindGym App",
       about: "About",
       events: "Events",
+      videos: "Videos",
       case: "Case",
       page: "Page",
       shop: "Resources",

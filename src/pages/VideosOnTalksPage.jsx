@@ -8,20 +8,8 @@ import SearchPopup from '../components/layout/SearchPopup';
 import ScrollToTop from '../components/layout/ScrollToTop';
 import { useUterpyPlugins } from '../hooks/useUterpyPlugins';
 import SEO from '../seo/SEO';
-import { generateBreadcrumbSchema } from '../seo/schemas/schemaGenerators';
-
-const videoUrls = [
-  "https://www.youtube.com/embed/smb1UusRZ98",
-  "https://www.youtube.com/embed/pL4-qZpjI7s",
-  "https://www.youtube.com/embed/egew6Kk8REw",
-  "https://www.youtube.com/embed/QBDnfvPzp9Q",
-  "https://www.youtube.com/embed/RZ0TOcSDOqY",
-  "https://www.youtube.com/embed/puIiUtzLLHw",
-  "https://www.youtube.com/embed/badU8RC8i8E",
-  "https://www.youtube.com/embed/pHDTXvkgwgk",
-  "https://www.youtube.com/embed/xLyaMchs6P0",
-  "https://www.youtube.com/embed/fBQd89ZW7H4"
-];
+import { generateBreadcrumbSchema, generateVideoCollectionSchema } from '../seo/schemas/schemaGenerators';
+import { videos } from '../contents/videos.content';
 
 export default function VideosOnTalksPage() {
   useUterpyPlugins();
@@ -40,7 +28,8 @@ export default function VideosOnTalksPage() {
             generateBreadcrumbSchema([
               { name: 'Home', path: '/' },
               { name: 'Videos', path: '/videos' }
-            ])
+            ]),
+            generateVideoCollectionSchema(videos)
           ]}
         />
         <HeaderOne />
@@ -65,8 +54,8 @@ export default function VideosOnTalksPage() {
 
             {/* Embedded YouTube Videos Grid */}
             <div className="row gy-4">
-              {videoUrls.map((url, index) => (
-                <div key={index} className="col-xl-4 col-lg-4 col-md-6">
+              {videos.map((video) => (
+                <div key={video.id} className="col-xl-4 col-lg-4 col-md-6">
                   <div
                     style={{
                       position: 'relative',
@@ -79,8 +68,8 @@ export default function VideosOnTalksPage() {
                     }}
                   >
                     <iframe
-                      src={url}
-                      title={`Video ${index + 1}`}
+                      src={`https://www.youtube.com/embed/${video.id}`}
+                      title={video.title}
                       style={{
                         position: 'absolute',
                         top: 0,
@@ -92,6 +81,14 @@ export default function VideosOnTalksPage() {
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen
                     />
+                  </div>
+                  <div style={{ marginTop: '12px' }}>
+                    <h3 style={{ fontSize: '15px', fontWeight: '700', color: '#0F231B', lineHeight: '1.4', margin: '0 0 4px' }}>
+                      {video.title}
+                    </h3>
+                    {video.channel && (
+                      <p style={{ fontSize: '13px', color: '#94A3B8', margin: 0 }}>{video.channel}</p>
+                    )}
                   </div>
                 </div>
               ))}

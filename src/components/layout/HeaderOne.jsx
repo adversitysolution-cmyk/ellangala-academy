@@ -427,6 +427,9 @@ export default function HeaderOne() {
                         <li>
                           <Link to="/events">{header.nav.events || "Events"}</Link>
                         </li>
+                        <li>
+                          <Link to="/videos">{header.nav.videos || "Videos"}</Link>
+                        </li>
                       </ul>
                     </div>
                   </div>

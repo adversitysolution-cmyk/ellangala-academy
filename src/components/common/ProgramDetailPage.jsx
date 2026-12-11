@@ -13,6 +13,7 @@ import { useEnrollModal } from '../../context/EnrollModalContext';
 import SEO from '../../seo/SEO';
 import { generateBreadcrumbSchema, generateCourseSchema } from '../../seo/schemas/schemaGenerators';
 import { buildSeoTitle } from '../../seo/seoTextHelpers';
+import { programSlugToBook } from '../../contents/relatedContent.content';
 
 export default function ProgramDetailPage({ data }) {
   useUterpyPlugins();
@@ -145,6 +146,17 @@ export default function ProgramDetailPage({ data }) {
                       </div>
                     ))}
                   </div>
+
+                  {programSlugToBook[data.slug] && (
+                    <div style={{ margin: '0 0 24px' }}>
+                      <p style={{ fontSize: '14px', color: '#64748B', margin: 0 }}>
+                        Prefer to go at your own pace first?{' '}
+                        <Link to={`/shop/${programSlugToBook[data.slug]}`}>
+                          Read the related book
+                        </Link>
+                      </p>
+                    </div>
+                  )}
 
                   {/* 02. WHAT IS THIS? */}
                   <div className="services-details__content-text1" style={{ marginBottom: '36px' }}>

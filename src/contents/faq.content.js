@@ -225,6 +225,28 @@ export const pageFaqCatalog = {
       {
         q: "Can I order bulk copies of Dr. Naveen Ellangala’s books for institutions or gifting?",
         a: "Yes, for institutional, school, or corporate bulk orders, contact us at info@ellangala.com for special educational discounts and personalized author signing."
+      },
+      {
+        q: "Are Dr. Naveen Ellangala's books available in Kannada?",
+        a: "Yes, several titles are published in Kannada, including a psychological interpretation of the Bhagavad Gita, a parenting guide, a student study-skills handbook, and reflective essay collections, alongside the English titles."
+      },
+      {
+        q: "What are the best books on positive psychology by an Indian author?",
+        a: "Dr. Naveen Ellangala has authored 17 books on positive psychology, mind training, and purposeful living, including Positive Psychology for Positive Mental Health, Be Positive, and a psychological interpretation of the Bhagavad Gita for daily life — all available in our Resources section."
+      }
+    ]
+  },
+
+  '/videos': {
+    sectionTitle: "Videos & Keynote Talks",
+    faqs: [
+      {
+        q: "Where can I watch Dr. Naveen Ellangala's talks and interviews?",
+        a: "Keynote talks, TV interviews, and mind-training video lectures by Dr. Naveen Ellangala are collected on our Videos page, alongside guided motivational content from the Positive MindGym channel."
+      },
+      {
+        q: "Does Dr. Naveen Ellangala give talks on mental health in Kannada media?",
+        a: "Yes, he has been featured in Kannada-language interviews and segments with outlets including Udayavani and Vishwavani Health on topics like overthinking, positive parenting, and everyday mental wellbeing."
       }
     ]
   },
@@ -294,6 +316,9 @@ export function getPageFaqData(pathname = '/') {
   }
   if (clean.startsWith('/shop') || clean.startsWith('/resources') || clean.startsWith('/product-details') || clean.startsWith('/cart')) {
     return { ...pageFaqCatalog['/shop'], sidebar: faqContent.sidebar, bottom: faqContent.bottom };
+  }
+  if (clean.startsWith('/videos')) {
+    return { ...pageFaqCatalog['/videos'], sidebar: faqContent.sidebar, bottom: faqContent.bottom };
   }
   if (clean.startsWith('/contact')) {
     return { ...pageFaqCatalog['/contact'], sidebar: faqContent.sidebar, bottom: faqContent.bottom };

@@ -100,7 +100,7 @@ export default function Cart() {
                                     </div>
                                   </div>
                                   <h3>
-                                    <Link to={item.link || `/shop-details?id=${item.id}`}>
+                                    <Link to={item.link || `/shop/${item.id}`}>
                                       {item.title}
                                     </Link>
                                   </h3>
@@ -204,7 +204,7 @@ export default function Cart() {
                           <div className="cart-mobile-card__header">
                             <img src={item.img} alt={item.title} />
                             <h4 className="cart-mobile-card__title">
-                              <Link to={item.link || `/shop-details?id=${item.id}`}>
+                              <Link to={item.link || `/shop/${item.id}`}>
                                 {item.title}
                               </Link>
                             </h4>

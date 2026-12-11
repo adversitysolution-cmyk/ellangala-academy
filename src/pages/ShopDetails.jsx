@@ -9,6 +9,7 @@ import SearchPopup from '../components/layout/SearchPopup';
 import ScrollToTop from '../components/layout/ScrollToTop';
 import { useUterpyPlugins } from '../hooks/useUterpyPlugins';
 import { shopContent } from '../contents/shop.content';
+import { bookToProgramSlug } from '../contents/relatedContent.content';
 import { productService } from '../admin/services/productService';
 import { useCart } from '../context/CartContext';
 import SEO from '../seo/SEO';
@@ -212,18 +213,6 @@ export default function ShopDetails() {
                     )}
                   </div>
 
-                  <div className="shop-details__review">
-                    <ul>
-                      <li><span className="fa fa-star"></span></li>
-                      <li><span className="fa fa-star"></span></li>
-                      <li><span className="fa fa-star"></span></li>
-                      <li><span className="fa fa-star"></span></li>
-                      <li><span className="fa fa-star"></span></li>
-                      <li>
-                        <p>(5 Customer Review)</p>
-                      </li>
-                    </ul>
-                  </div>
 
                   <div className="shop-details__content-text2">
                     <p style={{ whiteSpace: 'pre-line' }}>{product.description}</p>
@@ -239,6 +228,17 @@ export default function ShopDetails() {
                         ))}
                     </ul>
                   </div>
+
+                  {bookToProgramSlug[product.id] && (
+                    <div style={{ margin: '0 0 20px' }}>
+                      <p style={{ fontSize: '14px', color: '#64748B', margin: 0 }}>
+                        Want guided, hands-on practice on this topic?{' '}
+                        <Link to={`/${bookToProgramSlug[product.id].type === 'mentoring' ? 'mentoring' : 'programs'}/${bookToProgramSlug[product.id].slug}`}>
+                          Explore the related workshop
+                        </Link>
+                      </p>
+                    </div>
+                  )}
 
                   {(product.inStock === false || (product.stock != null && Number(product.stock) <= 0)) ? (
                     <div className="shop-details__content-text3">
@@ -681,12 +681,12 @@ export default function ShopDetails() {
                     </div>
                     <div className="shop-page__single-content">
                       <div className="btn-box text-center">
-                        <Link to={`/shop-details?id=${item.id}`}>Quick View</Link>
+                        <Link to={`/shop/${item.id}`}>Quick View</Link>
                       </div>
                       <div className="bottom-text">
                         <div className="text-box">
                           <h4>
-                            <Link to={`/shop-details?id=${item.id}`}>{item.title}</Link>
+                            <Link to={`/shop/${item.id}`}>{item.title}</Link>
                           </h4>
                           <p>{item.price}</p>
                         </div>
