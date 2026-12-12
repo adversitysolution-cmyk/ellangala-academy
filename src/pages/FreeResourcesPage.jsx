@@ -88,6 +88,21 @@ export default function FreeResourcesPage() {
               </p>
             </div>
 
+            <nav aria-label="Workbook PDF downloads" className="text-center" style={{ marginBottom: '32px' }}>
+              <h3 style={{ fontSize: '20px', marginBottom: '12px', color: '#0F231B' }}>Download the free workbook</h3>
+              <p lang="kn">ಭಗವದ್ಗೀತೆಯ ಅಧ್ಯಾಯವಾರು ಚಿಂತನೆ ಮತ್ತು ಸ್ವಪರಿಶೀಲನೆಗಾಗಿ ಕನ್ನಡ ಕಾರ್ಯಪುಸ್ತಕ.</p>
+              <div className="d-flex flex-wrap justify-content-center" style={{ gap: '12px 24px' }}>
+                {pdfResources.map((resource) => (
+                  <a key={resource.id} href={resource.file} hrefLang={resource.inLanguage} download={resource.fileName} style={{ color: '#245540', fontWeight: 700, textDecoration: 'underline' }}>
+                    {resource.id === 'kannada' ? 'ಕನ್ನಡ PDF ಡೌನ್‌ಲೋಡ್ (Kannada)' : 'Download the English PDF'}
+                  </a>
+                ))}
+              </div>
+              <p style={{ margin: '16px 0 0' }}>
+                <a href="/blog/bhagavad-gita-chapter-2-psychology-letting-go" style={{ color: '#245540', textDecoration: 'underline' }}>Read the guide to Bhagavad Gita Chapter 2</a>
+              </p>
+            </nav>
+
             {/* Language Switch Tabs */}
             <div className="text-center" style={{ marginBottom: '28px' }}>
               <div style={{ display: 'inline-flex', gap: '10px', backgroundColor: '#fff', padding: '6px', borderRadius: '40px', boxShadow: '0 4px 18px rgba(0,0,0,0.08)' }}>
@@ -211,6 +226,7 @@ export default function FreeResourcesPage() {
                   {/* PDF Viewer */}
                   <div style={{ backgroundColor: '#525659' }}>
                     <iframe
+                      loading="lazy"
                       key={activeResource.id}
                       src={`${activeResource.file}#view=FitH`}
                       title={activeResource.title}
