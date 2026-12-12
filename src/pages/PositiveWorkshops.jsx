@@ -133,6 +133,10 @@ export default function PositiveWorkshops() {
                 Our Positive Workshops
               </h2>
               <div style={{ width: '48px', height: '2.5px', background: '#D8A54B', margin: '14px auto 0', borderRadius: '2px' }}></div>
+              <p style={{ maxWidth: '680px', margin: '18px auto 12px', color: '#475569', lineHeight: '1.7' }}>
+                Ellangala’s Academy offers positive psychology workshops in Bengaluru for schools, colleges and workplace teams. Sessions are available in Kannada and English.
+              </p>
+              <a href="#institutional-workshops" style={{ color: '#245540', fontWeight: 700, textDecoration: 'underline' }}>Explore institutional workshops and request a proposal</a>
             </div>
 
             {/* Cards Grid Layout */}
@@ -238,7 +242,7 @@ export default function PositiveWorkshops() {
         {/* End Positive Workshops Section */}
 
         {/* Start Regional & Institutional Reach Section (Karnataka & Kerala) */}
-        <section style={{ padding: '70px 0', backgroundColor: '#F8FAFC', borderTop: '1px solid #E2E8F0' }}>
+        <section id="institutional-workshops" style={{ padding: '70px 0', scrollMarginTop: '100px', backgroundColor: '#F8FAFC', borderTop: '1px solid #E2E8F0' }}>
           <div className="container">
             <div className="row align-items-center">
               <div className="col-lg-7">
@@ -273,8 +277,12 @@ export default function PositiveWorkshops() {
                     Book an Institutional Workshop
                   </h4>
                   <p style={{ fontSize: '14px', color: '#64748B', lineHeight: '1.6', marginBottom: '20px' }}>
-                    Invite Dr. Naveen Ellangala to conduct student motivation, teacher training, or corporate positive psychology sessions at your campus.
+                    Share your location, audience, preferred language and dates when requesting a proposal. The Academy can discuss the session format and duration with you.
                   </p>
+                <ul style={{ color: '#475569', lineHeight: '1.7', marginBottom: '20px' }}>
+                  <li><strong>Schools and colleges</strong> offer <a href="/programs/student-success-mindset" style={{ color: '#245540', textDecoration: 'underline' }}>student success sessions</a> or <a href="/programs/positive-teaching" style={{ color: '#245540', textDecoration: 'underline' }}>positive teaching workshops</a> for educators.</li>
+                  <li><strong>Workplaces</strong> can enquire about <a href="/programs/positive-psychology-at-the-workplace" style={{ color: '#245540', textDecoration: 'underline' }}>positive psychology workshops for teams</a>.</li>
+                </ul>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                     <button
                       type="button"
