@@ -247,50 +247,7 @@ function Hero() {
             className="col-xl-6 col-lg-6 col-md-12 pmg-hero-col-left"
             style={{ marginBottom: '40px' }}
           >
-            {/* 1. Pill Badge */}
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '9px',
-                border: '1.5px solid #D8A54B',
-                borderRadius: '50px',
-                padding: '7px 18px',
-                backgroundColor: 'rgba(250, 248, 243, 0.8)',
-                marginBottom: '26px',
-                boxShadow: '0 2px 8px rgba(216, 165, 75, 0.08)',
-              }}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#D8A54B"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M12 3c-1.5 3-4 6.5-7 9 3 1.5 6 1.5 7-2 1 3.5 4 3.5 7 2-3-2.5-5.5-6-7-9z" />
-                <path d="M12 10c-2.5 3.5-5.5 6-8.5 7 3.5 2 7 1.5 8.5-1 1.5 2.5 5 3 8.5 1-3-1-6-3.5-8.5-7z" />
-                <path d="M12 17v4" />
-              </svg>
-              <span
-                style={{
-                  fontSize: '12px',
-                  fontWeight: '700',
-                  letterSpacing: '0.12em',
-                  color: '#D8A54B',
-                  textTransform: 'uppercase',
-                  fontFamily: "'DM Sans', sans-serif",
-                }}
-              >
-                16+ YEARS OF MIND TRAINING
-              </span>
-            </div>
-
-            {/* 1B. SEO/AEO keyword line — states the app category plainly for
-                search & AI engines, above the stylized brand tagline below */}
+            {/* App category */}
             <p
               style={{
                 fontSize: '13.5px',
