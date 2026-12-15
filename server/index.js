@@ -33,6 +33,7 @@ const rootDir = path.resolve(__dirname, '..');
 
 const app = express();
 const PORT = process.env.PORT || 8080;
+const isPrerender = process.env.ACADEMY_PRERENDER === '1';
 
 app.disable('x-powered-by');
 // nginx on the same host proxies to us over loopback: trust its
@@ -306,7 +307,7 @@ app.get('*', async (req, res) => {
   // Serve a build-time prerendered snapshot when one exists for this exact
   // path (see scripts/prerender.mjs). Falls through to the SPA shell +
   // head-injection below for every route not yet covered by prerendering.
-  if (!process.env.ACADEMY_PRERENDER && Object.keys(req.query).length === 0) {
+  if (!isPrerender && Object.keys(req.query).length === 0) {
     const prerenderedRoot = path.join(distDir, 'prerendered');
     const prerenderedPath = path.join(prerenderedRoot, req.path, 'index.html');
     if (prerenderedPath.startsWith(prerenderedRoot + path.sep)) {
@@ -372,11 +373,11 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Internal server error' });
 });
 
-app.listen(PORT, () => {
+app.listen({ port: PORT, host: isPrerender ? '127.0.0.1' : undefined }, () => {
   console.log(`🚀 Ellangala’s Academy Server running on http://localhost:${PORT}`);
   console.log(`🌐 Dynamic Sitemap available at http://localhost:${PORT}/sitemap.xml`);
 
-  if (process.env.ACADEMY_PRERENDER) return;
+  if (isPrerender) return;
 
   ensureSchema()
     .then(async () => {

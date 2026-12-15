@@ -9,7 +9,7 @@ import { siteConfig } from '../src/seo/siteConfig.js';
 const rootDir = path.resolve(import.meta.dirname, '..');
 const distDir = path.resolve(rootDir, process.env.ACADEMY_DIST_DIR || 'dist');
 const port = process.env.PRERENDER_PORT || '8099';
-const baseUrl = `http://localhost:${port}`;
+const baseUrl = `http://127.0.0.1:${port}`;
 const contentRegion = /(?<=<!-- PAGE_CONTENT -->)[\s\S]*?(?=<!-- \/PAGE_CONTENT -->)/;
 const requiredRoutes = [
   '/', '/about', '/founder', '/research', '/positive-workshops', '/positive-mentoring',
@@ -18,6 +18,11 @@ const requiredRoutes = [
   '/shipping-policy'
 ];
 const asyncLists = new Set(['/events', '/blog', '/resources']);
+const resizedCardDirectories = new Map([
+  ['/resources', 'books'],
+  ['/positive-mentoring', 'programs'],
+  ['/positive-workshops', 'programs']
+]);
 const detailRoute = /^\/(programs|mentoring|blog|events|shop)\/[A-Za-z0-9_-]+$/;
 
 async function waitForServer(server) {
@@ -59,6 +64,11 @@ async function snapshot(page, route) {
   if (asyncLists.has(route)) {
     await main.locator('[data-prerender-ready="true"]').waitFor({ state: 'attached', timeout: 10000 });
   }
+  const cardDirectory = resizedCardDirectories.get(route);
+  if (cardDirectory) {
+    await main.locator(`img[srcset*="/assets/card-images/${cardDirectory}/"]`).first()
+      .waitFor({ state: 'attached', timeout: 10000 });
+  }
 
   const rendered = await page.evaluate(() => ({
     content: document.getElementById('root').innerHTML,
@@ -98,8 +108,13 @@ async function main() {
     await page.addInitScript(() => { window.__PRERENDER__ = true; });
     await page.route('**/*', async (requestRoute) => {
       const request = requestRoute.request();
-      // Capture local app HTML without loading analytics, media, or third-party widgets.
-      if (new URL(request.url()).origin !== baseUrl || ['image', 'font', 'media'].includes(request.resourceType())) {
+      // Avoid image downloads without triggering onError handlers that replace responsive sources.
+      if (request.resourceType() === 'image') {
+        await requestRoute.fulfill({
+          contentType: 'image/svg+xml',
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'
+        });
+      } else if (new URL(request.url()).origin !== baseUrl || ['font', 'media'].includes(request.resourceType())) {
         await requestRoute.abort();
       } else {
         await requestRoute.continue();
