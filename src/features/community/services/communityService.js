@@ -197,11 +197,11 @@ export const communityService = {
     return data;
   },
 
-  async requestPasswordReset(phone) {
+  async requestPasswordReset(email) {
     const res = await fetch(`${API_BASE}/community/auth/forgot-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone })
+      body: JSON.stringify({ email })
     });
     const data = await res.json();
     if (!res.ok) {
@@ -210,11 +210,11 @@ export const communityService = {
     return data;
   },
 
-  async resetPassword({ phone, code, newPassword }) {
+  async resetPassword({ email, code, newPassword }) {
     const res = await fetch(`${API_BASE}/community/auth/reset-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone, code, newPassword })
+      body: JSON.stringify({ email, code, newPassword })
     });
     const data = await res.json();
     if (!res.ok) {

@@ -32,7 +32,7 @@ test('maskEmail hides most of the local part', () => {
 test('emailed code resets the password and signs out the old session', async () => {
   const user = await makeUser('9000011111', 'reset.tester@example.com');
   const sent = [];
-  const result = await requestCommunityPasswordReset('+91 90000 11111', async (msg) => { sent.push(msg); return true; });
+  const result = await requestCommunityPasswordReset('  Reset.Tester@Example.com ', async (msg) => { sent.push(msg); return true; });
 
   assert.equal(result.channel, 'email');
   assert.equal(result.maskedEmail, 're**********@example.com');
@@ -41,11 +41,11 @@ test('emailed code resets the password and signs out the old session', async () 
   assert.match(sent[0].code, /^\d{6}$/);
 
   await assert.rejects(
-    resetCommunityPasswordWithCode({ phone: '9000011111', code: sent[0].code === '000000' ? '111111' : '000000', newPassword: 'newPass1' }),
+    resetCommunityPasswordWithCode({ identifier: 'reset.tester@example.com', code: sent[0].code === '000000' ? '111111' : '000000', newPassword: 'newPass1' }),
     /incorrect or has expired/
   );
 
-  const updated = await resetCommunityPasswordWithCode({ phone: '9000011111', code: sent[0].code, newPassword: 'newPass1' });
+  const updated = await resetCommunityPasswordWithCode({ identifier: 'reset.tester@example.com', code: sent[0].code, newPassword: 'newPass1' });
   assert.equal(updated.id, user.id);
   assert.ok(updated.token);
   assert.equal(await getCommunityUserByToken(user.token), null, 'old session token no longer works');
@@ -56,7 +56,7 @@ test('emailed code resets the password and signs out the old session', async () 
 
   // A code works once only.
   await assert.rejects(
-    resetCommunityPasswordWithCode({ phone: '9000011111', code: sent[0].code, newPassword: 'again123' }),
+    resetCommunityPasswordWithCode({ identifier: 'reset.tester@example.com', code: sent[0].code, newPassword: 'again123' }),
     /incorrect or has expired/
   );
 });
@@ -64,30 +64,43 @@ test('emailed code resets the password and signs out the old session', async () 
 test('code is invalidated after too many wrong attempts', async () => {
   await makeUser('9000022222', 'lockout@example.com');
   let code;
-  await requestCommunityPasswordReset('9000022222', async (msg) => { code = msg.code; return true; });
+  await requestCommunityPasswordReset('lockout@example.com', async (msg) => { code = msg.code; return true; });
   const wrong = code === '123456' ? '654321' : '123456';
   for (let i = 0; i < 5; i++) {
-    await assert.rejects(resetCommunityPasswordWithCode({ phone: '9000022222', code: wrong, newPassword: 'newPass1' }));
+    await assert.rejects(resetCommunityPasswordWithCode({ identifier: 'lockout@example.com', code: wrong, newPassword: 'newPass1' }));
   }
   await assert.rejects(
-    resetCommunityPasswordWithCode({ phone: '9000022222', code, newPassword: 'newPass1' }),
+    resetCommunityPasswordWithCode({ identifier: 'lockout@example.com', code, newPassword: 'newPass1' }),
     /incorrect or has expired/
   );
 });
 
-test('account without email gets the contact-us fallback, unknown numbers look the same', async () => {
+test('unknown, shared or invalid emails get the contact-us fallback or an error', async () => {
   await makeUser('9000033333', '');
+  await makeUser('9000066666', 'shared@example.com');
+  await makeUser('9000077777', 'shared@example.com');
   const send = async () => { throw new Error('should not send'); };
+  assert.deepEqual(await requestCommunityPasswordReset('nobody@example.com', send), { channel: 'none' });
+  assert.deepEqual(await requestCommunityPasswordReset('shared@example.com', send), { channel: 'none' });
   assert.deepEqual(await requestCommunityPasswordReset('9000033333', send), { channel: 'none' });
-  assert.deepEqual(await requestCommunityPasswordReset('9123400000', send), { channel: 'none' });
-  await assert.rejects(requestCommunityPasswordReset('', send), /mobile number/);
+  await assert.rejects(requestCommunityPasswordReset('', send), /email address/);
+  await assert.rejects(requestCommunityPasswordReset('bad@email', send), /valid email/);
+});
+
+test('a mobile number still works for older clients', async () => {
+  await makeUser('9000088888', 'legacy@example.com');
+  let code;
+  const res = await requestCommunityPasswordReset('9000088888', async (msg) => { code = msg.code; return true; });
+  assert.equal(res.channel, 'email');
+  const user = await resetCommunityPasswordWithCode({ phone: '9000088888', code, newPassword: 'newPass1' });
+  assert.ok(user.token);
 });
 
 test('failed email send is reported and stores no code', async () => {
   await makeUser('9000044444', 'bounce@example.com');
-  await assert.rejects(requestCommunityPasswordReset('9000044444', async () => false), /could not send/);
+  await assert.rejects(requestCommunityPasswordReset('bounce@example.com', async () => false), /could not send/);
   await assert.rejects(
-    resetCommunityPasswordWithCode({ phone: '9000044444', code: '000000', newPassword: 'newPass1' }),
+    resetCommunityPasswordWithCode({ identifier: 'bounce@example.com', code: '000000', newPassword: 'newPass1' }),
     /incorrect or has expired/
   );
 });

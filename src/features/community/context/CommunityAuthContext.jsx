@@ -124,8 +124,8 @@ export function CommunityAuthProvider({ children }) {
   );
 
   // Reset with an emailed code, then sign the member straight in.
-  const resetPassword = async ({ phone, code, newPassword }) => completeAuth(
-    await communityService.resetPassword({ phone, code, newPassword })
+  const resetPassword = async ({ email, code, newPassword }) => completeAuth(
+    await communityService.resetPassword({ email, code, newPassword })
   );
 
   const completeAuth = (res) => {
