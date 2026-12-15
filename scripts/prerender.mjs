@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { prepareUploadedCardImages } from './prepare-card-images.mjs';
 import { siteConfig } from '../src/seo/siteConfig.js';
@@ -87,6 +88,40 @@ async function snapshot(page, route) {
   await fs.writeFile(output, initialHtml.replace(contentRegion, () => rendered.content), 'utf8');
 }
 
+async function launchBrowser() {
+  const executablePath = process.env.PRERENDER_CHROMIUM_PATH || undefined;
+  const args = ['--no-sandbox'];
+  if (executablePath || process.env.PRERENDER_BUNDLED_CHROMIUM !== '1') {
+    return chromium.launch({ executablePath, args });
+  }
+
+  // Use the headless shell and its packaged NSS libraries on the deployment host.
+  const { inflate } = await import('@sparticuz/chromium');
+  const entry = fileURLToPath(import.meta.resolve('@sparticuz/chromium'));
+  const bin = path.resolve(path.dirname(entry), '..', 'bin');
+  const [shell, libraries, fonts] = await Promise.all(
+    ['chromium.br', 'al2023.tar.br', 'fonts.tar.br'].map((name) => inflate(path.join(bin, name)))
+  );
+  // The packaged fonts.conf points at /tmp/fonts. Deploys extract to a release-specific directory.
+  await fs.writeFile(path.join(fonts, 'fonts.conf'), `<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+<fontconfig>
+  <dir prefix="relative">fonts</dir>
+  <cachedir prefix="xdg">fontconfig</cachedir>
+</fontconfig>
+`);
+  return chromium.launch({
+    executablePath: shell,
+    args: [...args, '--disable-gpu', '--disable-webgl', '--disable-software-rasterizer'],
+    env: {
+      ...process.env,
+      FONTCONFIG_PATH: fonts,
+      XDG_CACHE_HOME: path.join(fonts, 'cache'),
+      LD_LIBRARY_PATH: [path.join(libraries, 'lib'), process.env.LD_LIBRARY_PATH].filter(Boolean).join(':')
+    }
+  });
+}
+
 async function main() {
   await fs.access(path.join(distDir, 'index.html'));
   await prepareUploadedCardImages(path.join(rootDir, 'server', 'uploads'));
@@ -102,8 +137,7 @@ async function main() {
   try {
     await waitForServer(server);
     const routes = await getRoutes();
-    const executablePath = process.env.PRERENDER_CHROMIUM_PATH || undefined;
-    browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] });
+    browser = await launchBrowser();
     const page = await browser.newPage();
     await page.addInitScript(() => { window.__PRERENDER__ = true; });
     await page.route('**/*', async (requestRoute) => {
@@ -127,6 +161,7 @@ async function main() {
         await snapshot(page, route);
         console.log(`Prerendered ${route}`);
       } catch (error) {
+        if (!browser.isConnected()) throw error;
         console.warn(`Could not prerender ${route}: ${error.message}`);
         if (requiredRoutes.includes(route)) failures.push(route);
       }

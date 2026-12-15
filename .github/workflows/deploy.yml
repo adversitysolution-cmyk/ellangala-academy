@@ -41,9 +41,9 @@ jobs:
             # Keep the currently served build available until the next build
             # has both compiled assets and verified HTML for key public pages.
             npm run build -- --outDir "$release/dist"
-            timeout 180 npx playwright install --with-deps chromium > /tmp/playwright-install.log 2>&1 \
-              || timeout 180 npx playwright install chromium >> /tmp/playwright-install.log 2>&1
-            ACADEMY_DIST_DIR="$release/dist" timeout 300 npm run prerender
+            mkdir "$release/chromium"
+            TMPDIR="$release/chromium" PRERENDER_BUNDLED_CHROMIUM=1 \
+              ACADEMY_DIST_DIR="$release/dist" timeout 300 npm run prerender
 
             if [ -d dist ]; then mv dist "$release/previous-dist"; fi
             if ! mv "$release/dist" dist; then
