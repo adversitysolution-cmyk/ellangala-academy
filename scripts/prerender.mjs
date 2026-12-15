@@ -107,7 +107,7 @@ async function launchBrowser() {
 <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
 <fontconfig>
   <dir prefix="relative">fonts</dir>
-  <cachedir prefix="relative">cache</cachedir>
+  <cachedir prefix="xdg">fontconfig</cachedir>
 </fontconfig>
 `);
   return chromium.launch({
@@ -116,6 +116,7 @@ async function launchBrowser() {
     env: {
       ...process.env,
       FONTCONFIG_PATH: fonts,
+      XDG_CACHE_HOME: path.join(fonts, 'cache'),
       LD_LIBRARY_PATH: [path.join(libraries, 'lib'), process.env.LD_LIBRARY_PATH].filter(Boolean).join(':')
     }
   });
