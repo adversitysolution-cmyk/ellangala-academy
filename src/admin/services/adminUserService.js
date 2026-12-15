@@ -21,6 +21,13 @@ export const adminUserService = {
     });
   },
 
+  async resetUserPassword(id, password) {
+    return adminFetch(`/admin/users/${encodeURIComponent(id)}/password`, {
+      method: 'POST',
+      body: JSON.stringify({ password })
+    });
+  },
+
   async deleteUser(id) {
     return adminFetch(`/admin/users/${encodeURIComponent(id)}`, {
       method: 'DELETE'

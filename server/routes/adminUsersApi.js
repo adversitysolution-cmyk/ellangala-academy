@@ -2,7 +2,8 @@ import { asyncRouter } from '../lib/asyncRouter.js';
 import {
   getCommunityUsers,
   updateCommunityUserStatus,
-  deleteCommunityUser
+  deleteCommunityUser,
+  adminSetCommunityUserPassword
 } from '../db/communityStore.js';
 
 const router = asyncRouter();
@@ -33,6 +34,19 @@ router.patch('/admin/users/:id/status', async (req, res) => {
     user: updated,
     message: `User status changed to ${updated.status}.`
   });
+});
+
+// POST /api/admin/users/:id/password  { password }
+// For members with no email on file: the admin sets a new password and shares
+// it with them (e.g. on WhatsApp). Signs the member out of other devices.
+router.post('/admin/users/:id/password', async (req, res) => {
+  const { password } = req.body || {};
+  try {
+    const user = await adminSetCommunityUserPassword(req.params.id, password);
+    res.json({ success: true, user: { id: user.id, name: user.name }, message: `Password updated for ${user.name}.` });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
 // DELETE /api/admin/users/:id

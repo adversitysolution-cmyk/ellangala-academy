@@ -14,11 +14,15 @@ import {
   Eye,
   EyeOff,
   UploadCloud,
-  AlertCircle
+  AlertCircle,
+  KeyRound,
+  MessageCircle
 } from 'lucide-react';
 import { useCommunityAuth } from '../context/CommunityAuthContext';
 import { communityService } from '../services/communityService';
 import '../styles/communityAuthModal.css';
+
+const ACADEMY_WHATSAPP = '919986744700';
 
 const AVAILABLE_TOPICS = [
   { id: 'psychology', label: 'Positive Psychology' },
@@ -72,10 +76,11 @@ export default function CommunityAuthModal() {
     authModalNotice,
     closeAuthModal,
     login,
-    signup
+    signup,
+    resetPassword
   } = useCommunityAuth();
 
-  const [tab, setTab] = useState('login'); // 'login' | 'signup'
+  const [tab, setTab] = useState('login'); // 'login' | 'signup' | 'forgot'
   const [signupStep, setSignupStep] = useState(1); // 1: Info, 2: Photo, 3: Topics
 
   // Form states
@@ -105,6 +110,16 @@ export default function CommunityAuthModal() {
     'Bhagavad Gita Wisdom',
     'Mindfulness & Meditation'
   ]);
+
+  // Forgot-password state
+  const [resetStage, setResetStage] = useState('request'); // 'request' | 'code' | 'no-email'
+  const [resetPhone, setResetPhone] = useState('');
+  const [resetCode, setResetCode] = useState('');
+  const [resetNewPassword, setResetNewPassword] = useState('');
+  const [resetConfirmPassword, setResetConfirmPassword] = useState('');
+  const [showResetPassword, setShowResetPassword] = useState(false);
+  const [resetMaskedEmail, setResetMaskedEmail] = useState('');
+  const [resetInfo, setResetInfo] = useState('');
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -197,6 +212,84 @@ export default function CommunityAuthModal() {
     }
   };
 
+  const openForgotPassword = () => {
+    // Prefill with whatever they typed into the login field, if it looks like a number.
+    const digits = loginIdentifier.replace(/[^\d]/g, '');
+    setResetPhone(digits.length >= 7 ? loginIdentifier.trim() : '');
+    setResetStage('request');
+    setResetCode('');
+    setResetNewPassword('');
+    setResetConfirmPassword('');
+    setResetInfo('');
+    setError('');
+    setTab('forgot');
+  };
+
+  const backToLogin = () => {
+    setTab('login');
+    setError('');
+  };
+
+  const handleResetRequest = async (e) => {
+    e?.preventDefault();
+    const digits = resetPhone.replace(/[^\d]/g, '');
+    if (digits.length < 8) {
+      setError('Please enter your registered mobile number.');
+      return;
+    }
+    setError('');
+    setResetInfo('');
+    setLoading(true);
+    try {
+      const res = await communityService.requestPasswordReset(resetPhone.trim());
+      if (res.channel === 'email') {
+        setResetMaskedEmail(res.maskedEmail || 'your email');
+        setResetInfo(res.alreadySent ? 'A code was sent a moment ago. Please check your inbox and spam folder.' : '');
+        setResetStage('code');
+      } else {
+        setResetStage('no-email');
+      }
+    } catch (err) {
+      setError(err.message || 'Could not start password reset. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetSubmit = async (e) => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(resetCode.trim())) {
+      setError('Please enter the 6-digit code from your email.');
+      return;
+    }
+    if (resetNewPassword.length < 4) {
+      setError('Password must be at least 4 characters.');
+      return;
+    }
+    if (resetNewPassword !== resetConfirmPassword) {
+      setError('The two passwords do not match.');
+      return;
+    }
+    setError('');
+    setLoading(true);
+    try {
+      await resetPassword({
+        phone: resetPhone.trim(),
+        code: resetCode.trim(),
+        newPassword: resetNewPassword
+      });
+      setLoginPassword('');
+    } catch (err) {
+      setError(err.message || 'Could not reset password. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const whatsappResetLink = `https://wa.me/${ACADEMY_WHATSAPP}?text=${encodeURIComponent(
+    `Hello, I forgot my Ellangala Community password. Please help me reset it. My registered mobile number is ${resetPhone.trim()}.`
+  )}`;
+
   const handleStep1Submit = (e) => {
     e.preventDefault();
     if (!name.trim()) {
@@ -280,16 +373,18 @@ export default function CommunityAuthModal() {
             <Sparkles size={22} color="#CA8A38" />
           </div>
           <h3 className="community-auth-title">
-            {tab === 'login' ? 'Welcome Back to Community' : 'Join Ellangala Community'}
+            {tab === 'login' && 'Welcome Back to Community'}
+            {tab === 'signup' && 'Join Ellangala Community'}
+            {tab === 'forgot' && 'Reset Your Password'}
           </h3>
           <p className="community-auth-subtitle">
-            {tab === 'login'
-              ? 'Sign in to access your registered workshops, discussions, and learning journey.'
-              : 'A mindful space for wisdom, personal growth, and reflective living.'}
+            {tab === 'login' && 'Sign in to access your registered workshops, discussions, and learning journey.'}
+            {tab === 'signup' && 'A mindful space for wisdom, personal growth, and reflective living.'}
+            {tab === 'forgot' && 'Enter the mobile number you registered with and we will help you set a new password.'}
           </p>
 
           {/* Optional context notice */}
-          {authModalNotice && (
+          {authModalNotice && tab !== 'forgot' && (
             <div className="community-auth-context-notice">
               <AlertCircle size={15} style={{ flexShrink: 0 }} />
               <span>{authModalNotice}</span>
@@ -298,6 +393,7 @@ export default function CommunityAuthModal() {
         </div>
 
         {/* Tab Switcher */}
+        {tab !== 'forgot' && (
         <div className="community-auth-tabs">
           <button
             type="button"
@@ -321,6 +417,7 @@ export default function CommunityAuthModal() {
             Create Account
           </button>
         </div>
+        )}
 
         {/* Error Alert */}
         {error && (
@@ -371,6 +468,11 @@ export default function CommunityAuthModal() {
                   {showLoginPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
+              <div className="community-auth-forgot-row">
+                <button type="button" className="community-auth-forgot-link" onClick={openForgotPassword}>
+                  Forgot password?
+                </button>
+              </div>
             </div>
 
             {/* 30-day session notice */}
@@ -414,6 +516,176 @@ export default function CommunityAuthModal() {
               </button>
             </div>
           </form>
+        )}
+
+        {/* ============================================================== */}
+        {/* FORGOT PASSWORD */}
+        {/* ============================================================== */}
+        {tab === 'forgot' && resetStage === 'request' && (
+          <form onSubmit={handleResetRequest} className="community-auth-form">
+            <div className="community-auth-input-group">
+              <label>Registered Mobile Number <span className="req">*</span></label>
+              <div className="community-auth-input-wrap">
+                <Phone size={17} className="input-icon" />
+                <input
+                  type="tel"
+                  inputMode="tel"
+                  placeholder="Enter your registered mobile number"
+                  value={resetPhone}
+                  onChange={(e) => setResetPhone(e.target.value)}
+                  autoComplete="tel"
+                  required
+                />
+              </div>
+            </div>
+
+            <button type="submit" className="community-auth-submit-btn" disabled={loading}>
+              {loading ? (
+                <span className="btn-spinner-wrap">
+                  <span className="btn-spinner" />
+                  <span>Checking...</span>
+                </span>
+              ) : (
+                <>
+                  <span>Continue</span>
+                  <ArrowRight size={17} />
+                </>
+              )}
+            </button>
+
+            <div className="community-auth-footer-prompt">
+              <button type="button" className="link-switch" onClick={backToLogin}>
+                <ArrowLeft size={14} style={{ verticalAlign: '-2px' }} /> Back to Login
+              </button>
+            </div>
+          </form>
+        )}
+
+        {tab === 'forgot' && resetStage === 'code' && (
+          <form onSubmit={handleResetSubmit} className="community-auth-form">
+            <div className="community-auth-reset-info">
+              <Mail size={16} style={{ flexShrink: 0 }} />
+              <span>
+                We emailed a 6-digit code to <strong>{resetMaskedEmail}</strong>. It expires in 15 minutes.
+                {resetInfo && <> {resetInfo}</>}
+              </span>
+            </div>
+
+            <div className="community-auth-input-group">
+              <label>6-Digit Code <span className="req">*</span></label>
+              <div className="community-auth-input-wrap">
+                <KeyRound size={17} className="input-icon" />
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={6}
+                  placeholder="Enter the code from your email"
+                  value={resetCode}
+                  onChange={(e) => setResetCode(e.target.value.replace(/[^\d]/g, ''))}
+                  autoComplete="one-time-code"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="community-auth-input-group">
+              <label>New Password <span className="req">*</span></label>
+              <div className="community-auth-input-wrap">
+                <Lock size={17} className="input-icon" />
+                <input
+                  type={showResetPassword ? 'text' : 'password'}
+                  placeholder="At least 4 characters"
+                  value={resetNewPassword}
+                  onChange={(e) => setResetNewPassword(e.target.value)}
+                  autoComplete="new-password"
+                  required
+                />
+                <button
+                  type="button"
+                  className="input-eye-btn"
+                  onClick={() => setShowResetPassword(!showResetPassword)}
+                  aria-label="Toggle password visibility"
+                >
+                  {showResetPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            </div>
+
+            <div className="community-auth-input-group">
+              <label>Confirm New Password <span className="req">*</span></label>
+              <div className="community-auth-input-wrap">
+                <Lock size={17} className="input-icon" />
+                <input
+                  type={showResetPassword ? 'text' : 'password'}
+                  placeholder="Type the new password again"
+                  value={resetConfirmPassword}
+                  onChange={(e) => setResetConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
+                  required
+                />
+              </div>
+            </div>
+
+            <button type="submit" className="community-auth-submit-btn" disabled={loading}>
+              {loading ? (
+                <span className="btn-spinner-wrap">
+                  <span className="btn-spinner" />
+                  <span>Saving...</span>
+                </span>
+              ) : (
+                <>
+                  <span>Set New Password &amp; Sign In</span>
+                  <ArrowRight size={17} />
+                </>
+              )}
+            </button>
+
+            <div className="community-auth-footer-prompt">
+              <span>Didn't get it? </span>
+              <button type="button" className="link-switch" onClick={handleResetRequest} disabled={loading}>
+                Send a new code
+              </button>
+              <span> · </span>
+              <button type="button" className="link-switch" onClick={backToLogin}>
+                Back to Login
+              </button>
+            </div>
+          </form>
+        )}
+
+        {tab === 'forgot' && resetStage === 'no-email' && (
+          <div className="community-auth-form">
+            <div className="community-auth-reset-info">
+              <AlertCircle size={16} style={{ flexShrink: 0 }} />
+              <span>
+                We couldn't find an email address for this mobile number, so we can't send a reset code.
+                Message us on WhatsApp and our team will reset your password for you.
+              </span>
+            </div>
+
+            <a
+              href={whatsappResetLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="community-auth-submit-btn community-auth-whatsapp-btn"
+            >
+              <MessageCircle size={17} />
+              <span>Ask for a Reset on WhatsApp</span>
+            </a>
+
+            <div className="community-auth-footer-prompt">
+              <span>Or call us on <a href="tel:+919986744700" className="link-switch">+91 99867 44700</a></span>
+              <div className="community-auth-reset-links">
+                <button type="button" className="link-switch" onClick={() => setResetStage('request')}>
+                  Try another number
+                </button>
+                <button type="button" className="link-switch" onClick={backToLogin}>
+                  Back to Login
+                </button>
+              </div>
+            </div>
+          </div>
         )}
 
         {/* ============================================================== */}

@@ -18,6 +18,7 @@ import {
   Eye,
   CheckCircle2,
   XCircle,
+  KeyRound,
   Trash2,
   X,
   Phone,
@@ -237,6 +238,36 @@ export default function AdminUsersPage() {
       }
     } catch (err) {
       alert(`Could not update status: ${err.message}`);
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // For members who forgot their password and have no email on file to
+  // receive a reset code: set a temporary password and share it with them.
+  const handleResetPassword = async (user) => {
+    const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+    const suggestion = Array.from(crypto.getRandomValues(new Uint32Array(8)), (n) => alphabet[n % alphabet.length]).join('');
+    const newPassword = window.prompt(
+      `Set a new password for "${user.name}" (${user.phone}).\n\nThis signs them out of other devices. Share the password with them, and they can sign in with it right away.`,
+      suggestion
+    );
+    if (newPassword === null) return;
+    if (newPassword.trim().length < 4) {
+      alert('Password must be at least 4 characters.');
+      return;
+    }
+    try {
+      setActionLoading(true);
+      await adminUserService.resetUserPassword(user.id, newPassword.trim());
+      const digits = String(user.phone || '').replace(/[^\d]/g, '');
+      const waNumber = digits.length === 10 ? `91${digits}` : digits;
+      const message = `Hello ${user.name}, your Ellangala Community password has been reset. Your new password is: ${newPassword.trim()}\nSign in at https://ellangala.com/feed with your mobile number.`;
+      if (waNumber && window.confirm(`Password updated for ${user.name}.\n\nNew password: ${newPassword.trim()}\n\nOpen WhatsApp to send it to them?`)) {
+        window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+      }
+    } catch (err) {
+      alert(`Could not reset password: ${err.message}`);
     } finally {
       setActionLoading(false);
     }
@@ -1003,6 +1034,19 @@ export default function AdminUsersPage() {
                             {isActive ? <XCircle size={16} /> : <CheckCircle2 size={16} />}
                           </button>
 
+                          {/* Reset password */}
+                          <button
+                            type="button"
+                            onClick={() => handleResetPassword(user)}
+                            disabled={actionLoading}
+                            className="btn btn-sm btn-light p-1"
+                            title="Reset password"
+                            aria-label={`Reset password for ${user.name}`}
+                            style={{ borderRadius: '6px', color: '#CA8A38' }}
+                          >
+                            <KeyRound size={16} />
+                          </button>
+
                           {/* Delete user */}
                           <button
                             type="button"
@@ -1397,6 +1441,16 @@ export default function AdminUsersPage() {
                   style={{ borderRadius: '8px', fontWeight: '600' }}
                 >
                   {selectedUser.status === 'active' ? 'Mark Account Inactive' : 'Activate Account'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleResetPassword(selectedUser)}
+                  disabled={actionLoading}
+                  className="btn btn-sm btn-outline-secondary ms-auto me-2"
+                  style={{ borderRadius: '8px', fontWeight: '600' }}
+                >
+                  Reset Password
                 </button>
 
                 <button

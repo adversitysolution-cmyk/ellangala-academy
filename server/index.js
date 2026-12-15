@@ -35,6 +35,11 @@ const app = express();
 const PORT = process.env.PORT || 8080;
 
 app.disable('x-powered-by');
+// nginx on the same host proxies to us over loopback: trust its
+// X-Forwarded-For so req.ip (used by the rate limiters) is the real visitor,
+// not 127.0.0.1 for everyone. Only loopback is trusted, so it can't be spoofed
+// from outside.
+app.set('trust proxy', 'loopback');
 app.use(cors());
 // Keep the raw body: the Razorpay webhook signature is computed over it.
 app.use(express.json({ verify: (req, _res, buf) => { req.rawBody = buf; } }));
