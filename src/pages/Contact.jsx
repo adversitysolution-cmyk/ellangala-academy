@@ -10,6 +10,7 @@ import { useUterpyPlugins } from '../hooks/useUterpyPlugins';
 import { contactContent } from '../contents/contact.content';
 import SEO from '../seo/SEO';
 import { generateBreadcrumbSchema, generateOrganizationSchema } from '../seo/schemas/schemaGenerators';
+import { emailError, EMAIL_INPUT_PATTERN, EMAIL_INPUT_TITLE } from '../shared/email';
 
 export default function Contact() {
   useUterpyPlugins();
@@ -21,6 +22,11 @@ export default function Contact() {
     e.preventDefault();
     const form = new FormData(e.target);
     const payload = Object.fromEntries(form.entries());
+    const contactEmailProblem = emailError(payload.email);
+    if (contactEmailProblem) {
+      setSubmitError(contactEmailProblem);
+      return;
+    }
 
     setIsSubmitting(true);
     setSubmitError('');
@@ -251,7 +257,7 @@ export default function Contact() {
                       </div>
                       <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                         <div className="contact-page__input-box">
-                          <input type="email" placeholder={contactContent.form.emailPlaceholder} name="email" required />
+                          <input type="email" placeholder={contactContent.form.emailPlaceholder} name="email" pattern={EMAIL_INPUT_PATTERN} title={EMAIL_INPUT_TITLE} autoComplete="email" required />
                         </div>
                       </div>
                     </div>

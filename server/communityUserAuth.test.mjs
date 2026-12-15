@@ -76,6 +76,7 @@ async function runAuthTests() {
       body: JSON.stringify({
         name: 'Naveen Test Seeker',
         phone: '9000054322',
+        email: 'naveen.seeker@example.com',
         password: 'secondUserPass12'
       })
     });

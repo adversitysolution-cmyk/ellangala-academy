@@ -3,6 +3,7 @@ import { useEnrollModal } from '../../context/EnrollModalContext';
 import { useCommunityAuth } from '../../features/community/context/CommunityAuthContext';
 import { enrollmentService } from '../../admin/services/enrollmentService';
 import { paymentService, preloadRazorpay } from '../../admin/services/paymentService';
+import { emailError, EMAIL_INPUT_PATTERN, EMAIL_INPUT_TITLE } from '../../shared/email';
 
 const PROGRAM_OPTIONS = [
   "Positive Psychology for a Meaningful Life",
@@ -113,6 +114,11 @@ export default function EnrollModal() {
     e.preventDefault();
     if (!user) {
       openAuthModal('signup', 'Please sign up or log in to confirm your registration.');
+      return;
+    }
+    const enrollEmailProblem = emailError(email);
+    if (enrollEmailProblem) {
+      setSubmitError(enrollEmailProblem);
       return;
     }
     setIsSubmitting(true);
@@ -469,6 +475,9 @@ export default function EnrollModal() {
                     <input
                       type="email"
                       required
+                      pattern={EMAIL_INPUT_PATTERN}
+                      title={EMAIL_INPUT_TITLE}
+                      autoComplete="email"
                       placeholder="Email address"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}

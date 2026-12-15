@@ -14,6 +14,7 @@ import { paymentService } from '../../../admin/services/paymentService';
 import { useCommunityAuth } from '../../community/context/CommunityAuthContext';
 import { Calendar, Clock, MapPin, User, CheckCircle2, ArrowLeft, Users, Send, LogIn, Sparkles } from 'lucide-react';
 import SEO from '../../../seo/SEO';
+import { emailError, EMAIL_INPUT_PATTERN, EMAIL_INPUT_TITLE } from '../../../shared/email';
 
 function formatDate(dateStr) {
   if (!dateStr) return '';
@@ -102,6 +103,12 @@ export default function EventRegisterPage() {
           if (loggedInUser.email) setEmail(loggedInUser.email);
         }
       });
+      return;
+    }
+
+    const registerEmailProblem = emailError(email);
+    if (registerEmailProblem) {
+      setSubmitError(registerEmailProblem);
       return;
     }
 
@@ -424,6 +431,9 @@ export default function EventRegisterPage() {
                           <input
                             type="email"
                             required
+                            pattern={EMAIL_INPUT_PATTERN}
+                            title={EMAIL_INPUT_TITLE}
+                            autoComplete="email"
                             placeholder="your.email@example.com"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}

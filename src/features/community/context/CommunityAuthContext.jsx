@@ -4,6 +4,7 @@ import { communityService } from '../services/communityService';
 const CommunityAuthContext = createContext(null);
 
 const STORAGE_KEY = 'ellangala_community_session';
+const ADD_EMAIL_PROMPTED_KEY = 'ellangala_community_add_email_prompted';
 
 export function CommunityAuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -12,7 +13,7 @@ export function CommunityAuthProvider({ children }) {
 
   // Modal control
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [authModalInitialTab, setAuthModalInitialTab] = useState('login'); // 'login' | 'signup'
+  const [authModalInitialTab, setAuthModalInitialTab] = useState('login'); // 'login' | 'signup' | 'add-email'
   const [authModalNotice, setAuthModalNotice] = useState('');
 
   // 1. Initialize session from localStorage (30-day persistence)
@@ -38,6 +39,12 @@ export function CommunityAuthProvider({ children }) {
                   ...session,
                   user: freshUser
                 }));
+                // Older accounts have no email: ask once per browser session.
+                if (!freshUser.email && !sessionStorage.getItem(ADD_EMAIL_PROMPTED_KEY)) {
+                  sessionStorage.setItem(ADD_EMAIL_PROMPTED_KEY, '1');
+                  setAuthModalInitialTab('add-email');
+                  setIsAuthModalOpen(true);
+                }
               } else {
                 // Token invalid on server
                 handleClearSession();
@@ -143,19 +150,44 @@ export function CommunityAuthProvider({ children }) {
         email: res.user.email || '',
         avatar: res.user.avatarUrl || ''
       });
-      closeAuthModal();
 
-      if (onSuccessCallback) {
-        try {
-          onSuccessCallback(res.user);
-        } catch (cbErr) {
-          console.error('Error executing post-auth callback:', cbErr);
-        }
-        setOnSuccessCallback(null);
+      // Signed in with a mobile number on an account that has no email:
+      // keep the modal open on the "add your email" step before continuing.
+      if (!res.user.email) {
+        sessionStorage.setItem(ADD_EMAIL_PROMPTED_KEY, '1');
+        setAuthModalNotice('');
+        setAuthModalInitialTab('add-email');
+        return res.user;
       }
+      finishAuth(res.user);
       return res.user;
     }
     throw new Error('Authentication failed.');
+  };
+
+  const finishAuth = (authedUser) => {
+    const callback = onSuccessCallback;
+    closeAuthModal();
+    if (callback) {
+      try {
+        callback(authedUser);
+      } catch (cbErr) {
+        console.error('Error executing post-auth callback:', cbErr);
+      }
+    }
+  };
+
+  // Adds an email to the signed-in member's account (sign-in + reset address).
+  const saveEmail = async (email) => {
+    const updated = await communityService.updateProfile(token, { email });
+    updateUserProfile(updated);
+    communityService.setVisitorProfile({
+      name: updated.name,
+      email: updated.email || '',
+      avatar: updated.avatarUrl || ''
+    });
+    finishAuth(updated);
+    return updated;
   };
 
   const logout = async () => {
@@ -195,6 +227,7 @@ export function CommunityAuthProvider({ children }) {
         signup,
         login,
         resetPassword,
+        saveEmail,
         logout,
         updateUserProfile
       }}

@@ -23,6 +23,7 @@ import imgBoxBreathing from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-
 import imgMorningPractice2 from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.49 PM (1).jpeg';
 import imgBookSession from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.49 PM.jpeg';
 import appVideo from '../use_my_real_images_only.mp4';
+import { EMAIL_INPUT_PATTERN, EMAIL_INPUT_TITLE } from '../shared/email';
 
 // ─── Shared app store links ─────────────────────────────────────────────────
 // All paid plans (session booking, monthly, annual) are purchased inside the
@@ -3830,6 +3831,9 @@ function Newsletter() {
               value={email}
               onChange={e => setEmail(e.target.value)}
               placeholder="your@email.com"
+              pattern={EMAIL_INPUT_PATTERN}
+              title={EMAIL_INPUT_TITLE}
+              autoComplete="email"
               required
               style={{ flex: '1 1 200px', minWidth: 0, padding: '14px 18px', borderRadius: 12, border: '1.5px solid rgba(27,42,74,0.15)', background: '#fff', fontSize: 15, color: '#021B41', outline: 'none' }}
             />

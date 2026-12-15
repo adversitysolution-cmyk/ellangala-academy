@@ -262,7 +262,8 @@ export default function AdminUsersPage() {
       await adminUserService.resetUserPassword(user.id, newPassword.trim());
       const digits = String(user.phone || '').replace(/[^\d]/g, '');
       const waNumber = digits.length === 10 ? `91${digits}` : digits;
-      const message = `Hello ${user.name}, your Ellangala Community password has been reset. Your new password is: ${newPassword.trim()}\nSign in at https://ellangala.com/feed with your mobile number.`;
+      const signInWith = user.email ? `your email (${user.email})` : 'your mobile number, then add your email when asked';
+      const message = `Hello ${user.name}, your Ellangala Community password has been reset. Your new password is: ${newPassword.trim()}\nSign in at https://ellangala.com/feed with ${signInWith}.`;
       if (waNumber && window.confirm(`Password updated for ${user.name}.\n\nNew password: ${newPassword.trim()}\n\nOpen WhatsApp to send it to them?`)) {
         window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
       }

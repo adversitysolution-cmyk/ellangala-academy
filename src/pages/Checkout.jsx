@@ -12,6 +12,7 @@ import { useCart } from '../context/CartContext';
 import { orderService } from '../admin/services/orderService';
 import { paymentService } from '../admin/services/paymentService';
 import SEO from '../seo/SEO';
+import { emailError, EMAIL_INPUT_PATTERN, EMAIL_INPUT_TITLE } from '../shared/email';
 
 export default function Checkout() {
   useUterpyPlugins();
@@ -50,6 +51,11 @@ export default function Checkout() {
     e.preventDefault();
     if (!formData.firstName || !formData.phone || !formData.streetAddress) {
       alert('Please fill in your name, phone number, and delivery address.');
+      return;
+    }
+    const checkoutEmailProblem = emailError(formData.email);
+    if (checkoutEmailProblem) {
+      setOrderError(checkoutEmailProblem);
       return;
     }
 
@@ -260,6 +266,9 @@ export default function Checkout() {
                               placeholder="Email address"
                               value={formData.email}
                               onChange={handleChange}
+                              pattern={EMAIL_INPUT_PATTERN}
+                              title={EMAIL_INPUT_TITLE}
+                              autoComplete="email"
                               required
                             />
                           </div>

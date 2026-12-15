@@ -50,7 +50,7 @@ test('emailed code resets the password and signs out the old session', async () 
   assert.ok(updated.token);
   assert.equal(await getCommunityUserByToken(user.token), null, 'old session token no longer works');
 
-  await assert.rejects(authenticateCommunityUser({ identifier: '9000011111', password: 'oldPass1' }), /Invalid/);
+  await assert.rejects(authenticateCommunityUser({ identifier: '9000011111', password: 'oldPass1' }), /Incorrect email or password/);
   const loggedIn = await authenticateCommunityUser({ identifier: '9000011111', password: 'newPass1' });
   assert.equal(loggedIn.id, user.id);
 
@@ -75,14 +75,10 @@ test('code is invalidated after too many wrong attempts', async () => {
   );
 });
 
-test('unknown, shared or invalid emails get the contact-us fallback or an error', async () => {
-  await makeUser('9000033333', '');
-  await makeUser('9000066666', 'shared@example.com');
-  await makeUser('9000077777', 'shared@example.com');
+test('unknown or invalid emails get the contact-us fallback or an error', async () => {
   const send = async () => { throw new Error('should not send'); };
   assert.deepEqual(await requestCommunityPasswordReset('nobody@example.com', send), { channel: 'none' });
-  assert.deepEqual(await requestCommunityPasswordReset('shared@example.com', send), { channel: 'none' });
-  assert.deepEqual(await requestCommunityPasswordReset('9000033333', send), { channel: 'none' });
+  assert.deepEqual(await requestCommunityPasswordReset('9123477777', send), { channel: 'none' });
   await assert.rejects(requestCommunityPasswordReset('', send), /email address/);
   await assert.rejects(requestCommunityPasswordReset('bad@email', send), /valid email/);
 });
@@ -106,10 +102,56 @@ test('failed email send is reported and stores no code', async () => {
 });
 
 test('admin can set a new password directly', async () => {
-  const user = await makeUser('9000055555', '');
+  const user = await makeUser('9000055555', 'admin.reset@example.com');
   await assert.rejects(adminSetCommunityUserPassword(user.id, 'ab'), /at least 4/);
   await adminSetCommunityUserPassword(user.id, 'tempPass9');
   assert.equal(await getCommunityUserByToken(user.token), null);
   const loggedIn = await authenticateCommunityUser({ identifier: '9000055555', password: 'tempPass9' });
   assert.equal(loggedIn.id, user.id);
+});
+
+test('signup requires a valid, unique email and stores it lowercased', async () => {
+  await assert.rejects(
+    createCommunityUser({ name: 'No Email', phone: '9000099991', password: 'pass1234' }),
+    /enter your email address/
+  );
+  await assert.rejects(
+    createCommunityUser({ name: 'Bad Email', phone: '9000099992', email: 'bad@gmail', password: 'pass1234' }),
+    /valid email address/
+  );
+  const user = await makeUser('9000099993', '  Unique.Member@Gmail.com ');
+  assert.equal(user.email, 'unique.member@gmail.com');
+  await assert.rejects(
+    createCommunityUser({ name: 'Dup', phone: '9000099994', email: 'UNIQUE.member@gmail.com', password: 'pass1234' }),
+    /already exists/
+  );
+});
+
+test('members sign in with email (any case); wrong password gets one clear message', async () => {
+  const user = await makeUser('9000099995', 'signin.member@gmail.com');
+  const loggedIn = await authenticateCommunityUser({ identifier: ' SignIn.Member@gmail.com ', password: 'oldPass1' });
+  assert.equal(loggedIn.id, user.id);
+  await assert.rejects(
+    authenticateCommunityUser({ identifier: 'signin.member@gmail.com', password: 'nope' }),
+    /Incorrect email or password/
+  );
+  await assert.rejects(
+    authenticateCommunityUser({ identifier: 'signin.member@gmail', password: 'oldPass1' }),
+    /valid email address/
+  );
+  // Older accounts can still use their mobile number.
+  const byPhone = await authenticateCommunityUser({ identifier: '9000099995', password: 'oldPass1' });
+  assert.equal(byPhone.id, user.id);
+});
+
+test('profile email can be changed or added but not removed or duplicated', async () => {
+  const a = await makeUser('9000099996', 'profile.a@gmail.com');
+  await makeUser('9000099997', 'profile.b@gmail.com');
+  const { updateCommunityUserProfile } = await import('./db/communityStore.js');
+  await assert.rejects(updateCommunityUserProfile(a.token, { email: '' }), /enter your email/);
+  await assert.rejects(updateCommunityUserProfile(a.token, { email: 'Profile.B@gmail.com' }), /Another account/);
+  const updated = await updateCommunityUserProfile(a.token, { email: 'Profile.A2@Gmail.com' });
+  assert.equal(updated.email, 'profile.a2@gmail.com');
+  const again = await authenticateCommunityUser({ identifier: 'profile.a2@gmail.com', password: 'oldPass1' });
+  assert.equal(again.id, a.id);
 });

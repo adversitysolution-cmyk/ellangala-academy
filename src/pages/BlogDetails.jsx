@@ -15,6 +15,7 @@ import Error404 from './Error404';
 import { blogContent } from '../contents/blog.content';
 import SEO from '../seo/SEO';
 import { generateArticleSchema, generateBreadcrumbSchema } from '../seo/schemas/schemaGenerators';
+import { EMAIL_INPUT_PATTERN, EMAIL_INPUT_TITLE } from '../shared/email';
 
 // Maps each blog category to the most relevant program page, so every post
 // links to real, related content instead of ending as a dead end.
@@ -302,7 +303,7 @@ export default function BlogDetails() {
                           </div>
                           <div className="col-xl-6 col-lg-6">
                             <div className="comment-form__input-box">
-                              <input type="email" placeholder={form.emailPlaceholder} name="email" required />
+                              <input type="email" placeholder={form.emailPlaceholder} name="email" pattern={EMAIL_INPUT_PATTERN} title={EMAIL_INPUT_TITLE} autoComplete="email" required />
                             </div>
                           </div>
                         </div>
