@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import './test-helpers/restoreDataFilesOnExit.mjs';
 
 process.env.PORT = '0';
 process.env.ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@ellangala.com';

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import './test-helpers/restoreDataFilesOnExit.mjs';
 
 // Set test environment variables before importing app and auth modules
 process.env.ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@ellangala.com';
@@ -244,8 +245,8 @@ async function runQASuite() {
     console.log('--- [AREA 5] Social Media Links & OpenGraph ---');
     const pubPostMeta = await resolvePageMetadata(`/community/posts/${createdPost.id}`);
     assert.ok(pubPostMeta.title.includes(createdPost.id) || pubPostMeta.title.includes('QA Masterclass'));
-    assert.equal(pubPostMeta.canonical, `https://ellangala.com/community/posts/${createdPost.id}`);
-    report.passed.push('5.1 Public dedicated canonical post URL verified: /community/posts/:id');
+    assert.equal(pubPostMeta.canonical, `https://ellangala.com/feed/posts/${createdPost.slug || createdPost.id}`);
+    report.passed.push('5.1 Public dedicated canonical post URL verified: /feed/posts/:id');
     report.passed.push('5.2 Server-side Open Graph social preview metadata generated');
 
     // Unpublished draft test
