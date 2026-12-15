@@ -103,8 +103,8 @@ function ScrollToTopOnRoute() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    if (pathname !== '/') loadLegacyStyles();
-  }, [pathname]);
+    loadLegacyStyles();
+  }, []);
 
   useEffect(() => {
     if (hash) {

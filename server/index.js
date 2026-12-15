@@ -336,10 +336,7 @@ app.get('*', async (req, res) => {
     const headInjection = buildHeadTagsHtml(pageMeta);
 
     // Replace the SEO injection block
-    let finalHtml = htmlTemplate;
-    if (req.path !== '/') {
-      finalHtml = finalHtml.replace(/<template id="legacy-page-styles">([\s\S]*?)<\/template>/, '$1');
-    }
+    let finalHtml = htmlTemplate.replace(/<template id="legacy-page-styles">([\s\S]*?)<\/template>/, '$1');
     const injectionRegex = /<!-- SEO_HEAD_INJECTION -->[\s\S]*?<!-- \/SEO_HEAD_INJECTION -->/;
 
     if (injectionRegex.test(finalHtml)) {
