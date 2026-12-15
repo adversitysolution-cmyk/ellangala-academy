@@ -35,21 +35,24 @@ jobs:
             git fetch "https://x-access-token:${GH_TOKEN}@github.com/adversitysolution-cmyk/ellangala-academy.git" main
             git reset --hard FETCH_HEAD
             npm ci
-            npm run build
+            release="$(mktemp -d "$PWD/.release.XXXXXX")"
+            trap 'rm -rf -- "$release"' EXIT
 
-            # Refresh the static public/sitemap.xml snapshot so it doesn't drift
-            # from the live site. The /sitemap.xml route Google actually reads is
-            # generated dynamically on every request (server/routes/sitemapRoute.js)
-            # and always wins over this static file, so a failure here is cosmetic.
-            npm run seo:generate-sitemap || echo "Static sitemap snapshot regeneration failed, continuing (live /sitemap.xml route is unaffected)"
-
-            # Static pre-rendering (SEO/AEO audit): best-effort. server/index.js
-            # falls back to the normal dynamic SSR path for any route with no
-            # snapshot, so a Chromium install hiccup here must never block the
-            # deploy itself.
+            # Keep the currently served build available until the next build
+            # has both compiled assets and verified HTML for key public pages.
+            npm run build -- --outDir "$release/dist"
             timeout 180 npx playwright install --with-deps chromium > /tmp/playwright-install.log 2>&1 \
-              || timeout 180 npx playwright install chromium >> /tmp/playwright-install.log 2>&1 \
-              || echo "Playwright Chromium install failed, skipping pre-rendering for this deploy (see /tmp/playwright-install.log on the VPS)"
-            timeout 300 npm run prerender || echo "Pre-rendering failed or timed out, continuing deploy with dynamic SSR fallback"
+              || timeout 180 npx playwright install chromium >> /tmp/playwright-install.log 2>&1
+            ACADEMY_DIST_DIR="$release/dist" timeout 300 npm run prerender
 
-            pm2 restart mindgym-academy --update-env
+            if [ -d dist ]; then mv dist "$release/previous-dist"; fi
+            if ! mv "$release/dist" dist; then
+              if [ -d "$release/previous-dist" ]; then mv "$release/previous-dist" dist; fi
+              exit 1
+            fi
+            if ! pm2 restart mindgym-academy --update-env; then
+              mv dist "$release/dist"
+              if [ -d "$release/previous-dist" ]; then mv "$release/previous-dist" dist; fi
+              pm2 restart mindgym-academy --update-env || true
+              exit 1
+            fi

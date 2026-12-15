@@ -11,6 +11,7 @@ import { useUterpyPlugins } from '../../../hooks/useUterpyPlugins';
 import { eventService, isEventClosed, formatEventTimeRange } from '../services/eventService';
 import { useEnrollModal } from '../../../context/EnrollModalContext';
 import { Calendar, Clock, MapPin, Sparkles, ArrowRight, Video, Globe, Brain } from 'lucide-react';
+import CardImage from '../../../components/common/CardImage';
 import SEO from '../../../seo/SEO';
 import { generateBreadcrumbSchema, generateOrganizationSchema } from '../../../seo/schemas/schemaGenerators';
 
@@ -84,7 +85,7 @@ export default function EventsPage() {
         <PageHeader title="Events & Experiences" breadcrumb="Events" headingTag="h2" />
 
         {/* Start Public Events Page */}
-        <section style={{ paddingTop: '60px', paddingBottom: '90px', backgroundColor: '#FAF8F5' }}>
+        <section data-prerender-ready={!loading} style={{ paddingTop: '60px', paddingBottom: '90px', backgroundColor: '#FAF8F5' }}>
           <div className="container">
             {/* Hero Banner Intro */}
             <div className="text-center" style={{ maxWidth: '720px', margin: '0 auto 40px' }}>
@@ -172,12 +173,12 @@ export default function EventsPage() {
                 <div className="row g-0 align-items-center">
                   <div className="col-lg-6">
                     <div className="events-featured-media">
-                      <img
+                      <CardImage
                         src={featuredEvent.image}
                         alt={featuredEvent.title}
-                        onError={(e) => {
-                          e.currentTarget.src = '/assets/images/events/bhagavadgita-meaningful-life-series-5.jpg';
-                        }}
+                        fallbackSrc="/assets/images/events/bhagavadgita-meaningful-life-series-5.jpg"
+                        sizes="(max-width: 991px) calc(100vw - 32px), 570px"
+                        loading="eager"
                       />
                       <div
                         style={{
@@ -341,12 +342,11 @@ export default function EventsPage() {
                         <div>
                           {/* Event Image */}
                           <div style={{ position: 'relative', height: '220px', overflow: 'hidden', backgroundColor: '#0F172A' }}>
-                            <img
+                            <CardImage
                               src={event.image}
                               alt={event.title}
-                              onError={(e) => {
-                                e.currentTarget.src = '/assets/images/events/bhagavadgita-meaningful-life-series-5.jpg';
-                              }}
+                              fallbackSrc="/assets/images/events/bhagavadgita-meaningful-life-series-5.jpg"
+                              sizes="(max-width: 991px) calc(100vw - 32px), 570px"
                               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                             />
                             <div
@@ -492,12 +492,11 @@ export default function EventsPage() {
                       <div>
                         {/* Event Image */}
                         <div style={{ position: 'relative', height: '220px', overflow: 'hidden', backgroundColor: '#0F172A' }}>
-                          <img
+                          <CardImage
                             src={event.image}
                             alt={event.title}
-                            onError={(e) => {
-                              e.currentTarget.src = '/assets/images/events/bhagavadgita-meaningful-life-series-5.jpg';
-                            }}
+                            fallbackSrc="/assets/images/events/bhagavadgita-meaningful-life-series-5.jpg"
+                            sizes="(max-width: 991px) calc(100vw - 32px), 570px"
                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                           />
                           <div

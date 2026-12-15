@@ -7,6 +7,7 @@ import {
 } from '../db/store.js';
 import { blogContent } from '../../src/contents/blog.content.js';
 import { generateContentSeo } from '../lib/seoGenerator.js';
+import { invalidateBlogSnapshot } from '../lib/prerenderInvalidation.js';
 import { asyncRouter } from '../lib/asyncRouter.js';
 
 const router = asyncRouter();
@@ -116,6 +117,7 @@ router.get('/blogs/:slug', async (req, res) => {
 router.post('/admin/blogs', async (req, res) => {
   try {
     const newRecord = await saveDbBlog(req.body);
+    invalidateBlogSnapshot(newRecord.id, newRecord.slug);
     res.status(201).json(newRecord);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -125,7 +127,9 @@ router.post('/admin/blogs', async (req, res) => {
 // Admin: PUT /api/admin/blogs/:id
 router.put('/admin/blogs/:id', async (req, res) => {
   try {
+    const previous = await getDbBlogById(req.params.id);
     const updated = await saveDbBlog({ ...req.body, id: req.params.id });
+    invalidateBlogSnapshot(updated.id, updated.slug, previous?.slug);
     res.json(updated);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -134,8 +138,10 @@ router.put('/admin/blogs/:id', async (req, res) => {
 
 // Admin: DELETE /api/admin/blogs/:id
 router.delete('/admin/blogs/:id', async (req, res) => {
+  const previous = await getDbBlogById(req.params.id);
   const success = await deleteDbBlog(req.params.id);
   if (success) {
+    invalidateBlogSnapshot(req.params.id, previous?.slug);
     res.json({ success: true, message: 'Blog post deleted successfully' });
   } else {
     res.status(404).json({ error: 'Blog post not found' });
@@ -148,6 +154,7 @@ router.patch('/admin/blogs/:id/publish', async (req, res) => {
   if (!existing) return res.status(404).json({ error: 'Blog post not found' });
 
   const updated = await saveDbBlog({ ...existing, status: 'published' });
+  invalidateBlogSnapshot(updated.id, updated.slug);
   res.json(updated);
 });
 
@@ -157,6 +164,7 @@ router.patch('/admin/blogs/:id/unpublish', async (req, res) => {
   if (!existing) return res.status(404).json({ error: 'Blog post not found' });
 
   const updated = await saveDbBlog({ ...existing, status: 'draft' });
+  invalidateBlogSnapshot(updated.id, updated.slug);
   res.json(updated);
 });
 

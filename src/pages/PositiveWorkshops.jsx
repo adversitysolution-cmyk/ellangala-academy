@@ -10,6 +10,7 @@ import ScrollToTop from '../components/layout/ScrollToTop';
 import { useUterpyPlugins } from '../hooks/useUterpyPlugins';
 import { useEnrollModal } from '../context/EnrollModalContext';
 import '../assets/css/founder-profile.css';
+import CardImage from '../components/common/CardImage';
 import SEO from '../seo/SEO';
 import { generateBreadcrumbSchema, generateOrganizationSchema } from '../seo/schemas/schemaGenerators';
 
@@ -146,7 +147,12 @@ export default function PositiveWorkshops() {
                   <div className="services-one__single" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                     <div className="services-one__single-img">
                       <div className="inner">
-                        <img src={item.img} alt={item.title} />
+                        <CardImage
+                          src={item.img}
+                          alt={item.title}
+                          sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 991px) 340px, 380px"
+                          loading={index === 0 ? 'eager' : 'lazy'}
+                        />
                       </div>
                       <div className="services-one__single-img-icon">
                         <div className="services-one__single-img-icon-inner">

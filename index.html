@@ -165,7 +165,17 @@
       overflow: hidden !important;
       max-width: 100% !important;
     }
-    /* Screen reader accessible hidden crawler block */
+    /* Give the first slide its final layout before the carousel initializes. */
+    .main-slider-one .main-slider__carousel:not(.owl-loaded) { display: block; }
+    .main-slider-one .main-slider__carousel:not(.owl-loaded) > .main-slider-one__single:not(:first-child) { display: none; }
+    .main-slider-one .main-slider__carousel:not(.owl-loaded) .main-slider-one__content :is(.title, .text, .main-slider-one__content-btn) {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+    .page-summary { margin: 4rem auto; max-width: 48rem; padding: 0 1rem; }
+    .page-summary nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+    /* Visually hidden text for assistive technology. */
     .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
   </style>
 
@@ -208,28 +218,9 @@
     height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
   <div id="root">
-    <!-- Crawlable Pre-Rendered Fallback for Search Bots & SEO Checkers (Replaced dynamically on React hydration) -->
-    <header class="visually-hidden">
-      <h1>Ellangala’s Academy — Positive Psychology, Mind Training &amp; Positive MindGym</h1>
-      <h2>Evidence-Informed Frameworks by Dr. Naveen Ellangala</h2>
-      <p>Transformative workshops, 1-on-1 personal mentoring, MindGym mental fitness routines, and 17 published books on Positive Psychology and purposeful living.</p>
-      <nav aria-label="Main Navigation">
-        <ul>
-          <li><a href="/">Home</a></li>
-          <li><a href="/about">About Us</a></li>
-          <li><a href="/founder">Dr. Naveen Ellangala</a></li>
-          <li><a href="/positive-workshops">Positive Workshops</a></li>
-          <li><a href="/positive-mentoring">Positive Mentoring</a></li>
-          <li><a href="/mindgym">Positive MindGym</a></li>
-          <li><a href="/mindgym/app">MindGym App</a></li>
-          <li><a href="/shop">Bookstore &amp; Publications</a></li>
-          <li><a href="/events">Upcoming Events</a></li>
-          <li><a href="/feed">Community Feed</a></li>
-          <li><a href="/contact">Contact</a></li>
-          <li><a href="/faq">FAQ</a></li>
-        </ul>
-      </nav>
-    </header>
+    <!-- PAGE_CONTENT -->
+    <noscript><p>Enable JavaScript to use Ellangala’s Academy online.</p></noscript>
+    <!-- /PAGE_CONTENT -->
   </div>
 
   <!-- Vendor Scripts (Deferred for Performance) -->

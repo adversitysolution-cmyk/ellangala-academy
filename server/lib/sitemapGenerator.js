@@ -117,8 +117,8 @@ export async function getDynamicSitemapXml() {
   const seenProductIds = new Set();
   const productRoutes = [];
   for (const prod of dbProducts) {
-    if (prod.status && prod.status !== 'published') continue;
     seenProductIds.add(prod.id);
+    if (prod.status && prod.status !== 'published') continue;
     productRoutes.push({
       loc: `${baseDomain}/shop/${prod.id}`,
       changefreq: 'monthly',

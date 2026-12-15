@@ -47,6 +47,7 @@ export const resolveBlogImg = (item) => {
 
 export default function BlogList() {
   useUterpyPlugins();
+  const [postsLoaded, setPostsLoaded] = useState(false);
   const [publishedPosts, setPublishedPosts] = useState(blogContent.list?.posts || []);
   const header = blogContent.list?.header || { title: 'Our Blog & Insights', breadcrumb: 'Blog' };
 
@@ -69,7 +70,8 @@ export default function BlogList() {
       })
       .catch(() => {
         setPublishedPosts(blogContent.list?.posts || []);
-      });
+      })
+      .finally(() => setPostsLoaded(true));
   }, []);
 
   return (
@@ -94,11 +96,11 @@ export default function BlogList() {
         <PageHeader title={header.title} breadcrumb={header.breadcrumb} />
 
         {/* Start Blog One / Blog List */}
-        <section className="blog-one blog-one--blog-list" style={{ paddingTop: '90px', paddingBottom: '90px' }}>
+        <section className="blog-one blog-one--blog-list" data-prerender-ready={postsLoaded} style={{ paddingTop: '90px', paddingBottom: '90px' }}>
           <div className="container">
             <div className="row gy-5">
               {publishedPosts.map((item, index) => {
-                const detailUrl = `/insights/${item.slug || item.id}`;
+                const detailUrl = `/blog/${item.slug || item.id}`;
                 const dateParts = getDateParts(item.publishedAt || item.createdAt || item.date);
                 const blogImg = resolveBlogImg(item);
 

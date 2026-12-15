@@ -1,37 +1,31 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import fs from 'node:fs';
+import path from 'node:path';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const prerenderedRoot = path.join(__dirname, '..', '..', 'dist', 'prerendered');
+const prerenderedRoot = path.resolve(import.meta.dirname, '..', '..', process.env.ACADEMY_DIST_DIR || 'dist', 'prerendered');
 
-// Events are the one public-route content type that can change at runtime
-// (everything else — programs, shop, blog — is static content bundled at
-// build time, so its prerendered snapshots are already in sync with every
-// deploy). Rather than regenerating a snapshot inside the live API process
-// (which would mean running a headless browser on every admin save), this
-// just deletes the now-possibly-stale snapshot file so the catch-all route
-// in server/index.js falls back to the normal dynamic SPA-shell path —
-// correct immediately, at the cost of that one route losing the "fully
-// static" optimization until scripts/prerender.mjs next runs.
-// Pass both identifiers when known — scripts/prerender.mjs keys the snapshot
-// file by `event.id`, but older snapshots from before that was the only
-// identifier used may still be keyed by slug, so clear both to be safe.
-export function invalidateEventSnapshot(...slugsOrIds) {
-  const paths = [path.join(prerenderedRoot, 'events', 'index.html')];
-  for (const identifier of slugsOrIds) {
-    if (!identifier) continue;
-    const candidate = path.join(prerenderedRoot, 'events', identifier, 'index.html');
-    if (candidate.startsWith(prerenderedRoot + path.sep)) {
-      paths.push(candidate);
-    }
+function invalidateSnapshots(list, detail, identifiers) {
+  const pages = [list];
+  for (const identifier of identifiers) {
+    if (identifier && /^[a-zA-Z0-9_-]+$/.test(identifier)) pages.push(`${detail}/${identifier}`);
   }
-  for (const p of paths) {
+
+  for (const route of new Set(pages)) {
     try {
-      if (fs.existsSync(p)) fs.unlinkSync(p);
-    } catch (err) {
-      console.warn('Could not invalidate prerendered snapshot', p, err.message);
+      fs.unlinkSync(path.join(prerenderedRoot, route, 'index.html'));
+    } catch (error) {
+      if (error.code !== 'ENOENT') console.warn('Could not invalidate prerendered page:', route, error.message);
     }
   }
+}
+
+export function invalidateEventSnapshot(...identifiers) {
+  invalidateSnapshots('events', 'events', identifiers);
+}
+
+export function invalidateBlogSnapshot(...identifiers) {
+  invalidateSnapshots('blog', 'blog', identifiers);
+}
+
+export function invalidateProductSnapshot(...identifiers) {
+  invalidateSnapshots('resources', 'shop', identifiers);
 }

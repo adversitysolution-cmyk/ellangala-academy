@@ -10,7 +10,7 @@ export default function Preloader() {
     return () => clearTimeout(timer);
   }, []);
 
-  if (hidden) return null;
+  if (hidden || (typeof window !== 'undefined' && window.__PRERENDER__)) return null;
 
   return (
     <div className="preloader" style={{ transition: 'opacity 0.2s ease' }}>
