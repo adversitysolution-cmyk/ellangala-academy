@@ -3,15 +3,21 @@ import react from '@vitejs/plugin-react';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { prepareStaticCardImages } from './scripts/prepare-card-images.mjs';
 
 function assetVersionPlugin() {
+  let config;
   return {
     name: 'asset-version-plugin',
     apply: 'build',
-    closeBundle() {
-      const distDir = path.resolve(process.cwd(), 'dist');
+    configResolved(resolved) {
+      config = resolved;
+    },
+    async closeBundle() {
+      const distDir = path.resolve(config.root, config.build.outDir);
       const indexPath = path.join(distDir, 'index.html');
       if (!fs.existsSync(indexPath)) return;
+      await prepareStaticCardImages(config.publicDir, distDir);
 
       const hashCache = new Map();
       const getHash = (assetPath) => {

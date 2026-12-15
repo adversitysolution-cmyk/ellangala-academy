@@ -329,7 +329,7 @@ export async function resolvePageMetadata(pathname = '/') {
     try {
       const store = await getStore();
       const event = (store?.events || []).find(e => e.slug === eventSlug || e.id === eventSlug);
-      if (event) {
+      if (event && ['published', 'completed', 'cancelled'].includes(event.status)) {
         const eventImg = event.seo?.image || event.image || siteConfig.defaultOgImage;
         return {
           title: isRegister
@@ -408,7 +408,7 @@ export async function resolvePageMetadata(pathname = '/') {
     if (!blog && blogContent?.list?.posts) {
       blog = blogContent.list.posts.find(p => p.slug === blogSlug || p.id === blogSlug);
     }
-    if (blog) {
+    if (blog && (!blog.status || blog.status === 'published')) {
       const blogImg = blog.image || blog.img || siteConfig.defaultOgImage;
       return {
         title: buildSeoTitle(blog.title),
@@ -416,6 +416,7 @@ export async function resolvePageMetadata(pathname = '/') {
         canonical: `${baseDomain}/blog/${blog.slug || blog.id}`,
         image: blogImg.startsWith('http') ? blogImg : `${baseDomain}${blogImg.startsWith('/') ? blogImg : '/' + blogImg}`,
         type: 'article',
+        noindex: Boolean(blog.seo?.noindex),
         schemas: [
           generateArticleSchema(blog),
           generateBreadcrumbSchema([
@@ -537,7 +538,7 @@ export async function resolvePageMetadata(pathname = '/') {
     try {
       post = await getCommunityPostById(postId, { includeDrafts: false });
     } catch { }
-    if (post && post.status === 'published') {
+    if (post) {
       const postSlug = post.slug || post.id;
       const rawImg = post.mediaUrls?.[0]?.mediaUrl;
       const postImg = rawImg
@@ -739,6 +740,21 @@ export function buildHeadTagsHtml(meta) {
     <!-- Schema.org JSON-LD Structured Data -->
     ${schemasHtmlTagged}
   `.trim();
+}
+
+export function buildPageSummaryHtml(meta) {
+  return `<main class="page-summary">
+    <h1>${escapeHtml(meta.title.split(' | ')[0])}</h1>
+    <p>${escapeHtml(meta.description)}</p>
+    <nav aria-label="Explore Ellangala’s Academy">
+      <a href="/">Home</a>
+      <a href="/positive-workshops">Workshops</a>
+      <a href="/positive-mentoring">Mentoring</a>
+      <a href="/mindgym">MindGym</a>
+      <a href="/resources">Books</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </main>`;
 }
 
 function escapeHtml(str = '') {

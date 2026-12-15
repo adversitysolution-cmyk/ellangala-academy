@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Edit } from 'lucide-react';
-import founderHeroBg from '../../../Images/Founder PAge Hero.png';
 import { communityService } from '../services/communityService';
 import { useAdminAuth } from '../../../admin/context/AdminAuthContext';
+import CardImage from '../../../components/common/CardImage';
+
+const defaultBannerImage = '/assets/images/community/founder-feed-hero.webp';
 
 export function hexToRgb(hex = '#FFFDF8') {
   let c = String(hex || '#FFFDF8').replace('#', '').trim();
@@ -24,32 +26,17 @@ export default function CommunityWelcomeBanner() {
   const [banner, setBanner] = useState({
     heading: "Welcome to the\nEllangala Feed",
     subheading: "Learn, reflect, and grow with Dr. Naveen Ellangala.",
-    imageUrl: "/assets/images/community/founder-feed-hero.png",
+    imageUrl: defaultBannerImage,
     gradientColor: "#FFFDF8",
     textColorMode: "auto"
   });
 
-  const [resolvedImage, setResolvedImage] = useState("/assets/images/community/founder-feed-hero.png");
-
   useEffect(() => {
     communityService.getHeroBanner()
       .then((data) => {
-        if (data && data.heading) {
-          setBanner(data);
-          const targetUrl = data.imageUrl || "/assets/images/community/founder-feed-hero.png";
-          // Preload and test image before setting as background to guarantee it never fails or shows blank
-          const testImg = new Image();
-          testImg.onload = () => setResolvedImage(targetUrl);
-          testImg.onerror = () => {
-            // Fall back to reliable static asset or bundled import
-            setResolvedImage(founderHeroBg || "/assets/images/community/founder-feed-hero.png");
-          };
-          testImg.src = targetUrl;
-        }
+        if (data?.heading) setBanner(data);
       })
-      .catch(() => {
-        setResolvedImage(founderHeroBg || "/assets/images/community/founder-feed-hero.png");
-      });
+      .catch(() => {});
   }, []);
 
   const rgb = hexToRgb(banner.gradientColor || '#FFFDF8');
@@ -60,19 +47,18 @@ export default function CommunityWelcomeBanner() {
       : !rgb.isDark;
 
   const gradientOverlay = `linear-gradient(90deg, rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.96) 0%, rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.90) 45%, rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.35) 68%, rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0) 100%)`;
-  const bgImage = resolvedImage || founderHeroBg || "/assets/images/community/founder-feed-hero.png";
 
   return (
-    <div
-      className="community-welcome-banner-mock"
-      style={{
-        backgroundImage: `${gradientOverlay}, url(${bgImage})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'right center',
-        backgroundRepeat: 'no-repeat',
-        position: 'relative'
-      }}
-    >
+    <div className="community-welcome-banner-mock" style={{ position: 'relative', isolation: 'isolate' }}>
+      <CardImage
+        src={banner.imageUrl === '/assets/images/community/founder-feed-hero.png' ? defaultBannerImage : banner.imageUrl}
+        fallbackSrc={defaultBannerImage}
+        alt=""
+        sizes="(max-width: 767px) 100vw, 680px"
+        loading="eager"
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'right center', zIndex: -2 }}
+      />
+      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: gradientOverlay, zIndex: -1 }} />
       {/* Admin Quick Edit Button (Visible to logged-in Admin only) */}
       {isAdmin && (
         <Link

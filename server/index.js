@@ -25,7 +25,7 @@ import { ensureSchema, getDbProductById } from './db/store.js';
 import { shopContent } from '../src/contents/shop.content.js';
 import { ensureCommunitySchema } from './db/communityStore.js';
 import { startCertificateWorker } from './lib/certificateWorker.js';
-import { resolvePageMetadata, buildHeadTagsHtml } from './lib/pageMetadataResolver.js';
+import { resolvePageMetadata, buildHeadTagsHtml, buildPageSummaryHtml } from './lib/pageMetadataResolver.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -33,6 +33,7 @@ const rootDir = path.resolve(__dirname, '..');
 
 const app = express();
 const PORT = process.env.PORT || 8080;
+const isPrerender = process.env.ACADEMY_PRERENDER === '1';
 
 app.disable('x-powered-by');
 // nginx on the same host proxies to us over loopback: trust its
@@ -204,7 +205,7 @@ app.use((req, res, next) => {
 });
 
 // 4. Serve Static Assets from Dist (Production) + persistent uploaded images
-const distDir = path.join(rootDir, 'dist');
+const distDir = path.resolve(rootDir, process.env.ACADEMY_DIST_DIR || 'dist');
 const publicDir = path.join(rootDir, 'public');
 const manifestPath = path.join(distDir, '.vite', 'manifest.json');
 let cachedHashedAssetSet = new Set();
@@ -258,6 +259,9 @@ app.use('/assets', express.static(path.join(staticDirToServe, 'assets'), {
   }
 }));
 
+// Snapshots are served through their canonical routes below.
+app.use('/prerendered', (_req, res) => res.sendStatus(404));
+
 // 4b. Root static files in dist (robots.txt, etc.) — index: false ensures `/` goes through dynamic SSR metadata & no-store headers
 app.use(express.static(staticDirToServe, {
   index: false,
@@ -303,12 +307,19 @@ app.get('*', async (req, res) => {
   // Serve a build-time prerendered snapshot when one exists for this exact
   // path (see scripts/prerender.mjs). Falls through to the SPA shell +
   // head-injection below for every route not yet covered by prerendering.
-  const prerenderedRoot = path.join(distDir, 'prerendered');
-  const prerenderedPath = path.join(prerenderedRoot, req.path, 'index.html');
-  if (prerenderedPath.startsWith(prerenderedRoot + path.sep) && fs.existsSync(prerenderedPath)) {
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
-    return res.status(200).send(fs.readFileSync(prerenderedPath, 'utf-8'));
+  if (!isPrerender && Object.keys(req.query).length === 0) {
+    const prerenderedRoot = path.join(distDir, 'prerendered');
+    const prerenderedPath = path.join(prerenderedRoot, req.path, 'index.html');
+    if (prerenderedPath.startsWith(prerenderedRoot + path.sep)) {
+      try {
+        const snapshot = fs.readFileSync(prerenderedPath, 'utf-8');
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+        return res.send(snapshot);
+      } catch (error) {
+        if (error.code !== 'ENOENT') console.warn('Could not read prerendered page:', error.message);
+      }
+    }
   }
 
   try {
@@ -329,11 +340,16 @@ app.get('*', async (req, res) => {
     const injectionRegex = /<!-- SEO_HEAD_INJECTION -->[\s\S]*?<!-- \/SEO_HEAD_INJECTION -->/;
 
     if (injectionRegex.test(finalHtml)) {
-      finalHtml = finalHtml.replace(injectionRegex, headInjection);
+      finalHtml = finalHtml.replace(injectionRegex, () => headInjection);
     } else {
       // Fallback: insert right after <head>
-      finalHtml = finalHtml.replace('<head>', `<head>\n    ${headInjection}`);
+      finalHtml = finalHtml.replace('<head>', () => `<head>\n    ${headInjection}`);
     }
+
+    finalHtml = finalHtml.replace(
+      /(?<=<!-- PAGE_CONTENT -->)[\s\S]*?(?=<!-- \/PAGE_CONTENT -->)/,
+      () => buildPageSummaryHtml(pageMeta)
+    );
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
@@ -357,9 +373,11 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Internal server error' });
 });
 
-app.listen(PORT, () => {
+app.listen({ port: PORT, host: isPrerender ? '127.0.0.1' : undefined }, () => {
   console.log(`🚀 Ellangala’s Academy Server running on http://localhost:${PORT}`);
   console.log(`🌐 Dynamic Sitemap available at http://localhost:${PORT}/sitemap.xml`);
+
+  if (isPrerender) return;
 
   ensureSchema()
     .then(async () => {

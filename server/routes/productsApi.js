@@ -5,6 +5,7 @@ import {
   deleteDbProduct
 } from '../db/store.js';
 import { shopContent } from '../../src/contents/shop.content.js';
+import { invalidateProductSnapshot } from '../lib/prerenderInvalidation.js';
 import { asyncRouter } from '../lib/asyncRouter.js';
 
 const router = asyncRouter();
@@ -88,6 +89,7 @@ router.get('/products/:id', async (req, res) => {
 router.post('/admin/products', async (req, res) => {
   try {
     const newRecord = await saveDbProduct(req.body);
+    invalidateProductSnapshot(newRecord.id);
     res.status(201).json(newRecord);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -98,6 +100,7 @@ router.post('/admin/products', async (req, res) => {
 router.put('/admin/products/:id', async (req, res) => {
   try {
     const updated = await saveDbProduct({ ...req.body, id: req.params.id });
+    invalidateProductSnapshot(updated.id);
     res.json(updated);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -108,6 +111,7 @@ router.put('/admin/products/:id', async (req, res) => {
 router.delete('/admin/products/:id', async (req, res) => {
   const success = await deleteDbProduct(req.params.id);
   if (success) {
+    invalidateProductSnapshot(req.params.id);
     res.json({ success: true, message: 'Product deleted successfully' });
   } else {
     res.status(404).json({ error: 'Product not found' });
