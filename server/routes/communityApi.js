@@ -125,9 +125,9 @@ router.post('/community/auth/login', async (req, res) => {
   }
 });
 
-// POST /api/community/auth/forgot-password  { phone }
-// Emails a 6-digit code if the account has an email; otherwise tells the
-// client to fall back to contacting the academy.
+// POST /api/community/auth/forgot-password  { email }
+// Emails a 6-digit code to the account with that email; if none matches,
+// tells the client to fall back to contacting the academy.
 const resetRequestLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 5 });
 const resetVerifyLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10 });
 
@@ -143,18 +143,18 @@ function sendResetCodeEmail({ to, name, code }) {
 
 router.post('/community/auth/forgot-password', resetRequestLimiter, async (req, res) => {
   try {
-    const result = await requestCommunityPasswordReset(req.body?.phone, sendResetCodeEmail);
+    const result = await requestCommunityPasswordReset(req.body?.email ?? req.body?.phone, sendResetCodeEmail);
     res.json({ success: true, ...result });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
 });
 
-// POST /api/community/auth/reset-password  { phone, code, newPassword }
+// POST /api/community/auth/reset-password  { email, code, newPassword }
 router.post('/community/auth/reset-password', resetVerifyLimiter, async (req, res) => {
-  const { phone, code, newPassword } = req.body || {};
+  const { email, phone, code, newPassword } = req.body || {};
   try {
-    const user = await resetCommunityPasswordWithCode({ phone, code, newPassword });
+    const user = await resetCommunityPasswordWithCode({ identifier: email ?? phone, code, newPassword });
     res.json({
       success: true,
       user,

@@ -113,12 +113,11 @@ export default function CommunityAuthModal() {
 
   // Forgot-password state
   const [resetStage, setResetStage] = useState('request'); // 'request' | 'code' | 'no-email'
-  const [resetPhone, setResetPhone] = useState('');
+  const [resetEmail, setResetEmail] = useState('');
   const [resetCode, setResetCode] = useState('');
   const [resetNewPassword, setResetNewPassword] = useState('');
   const [resetConfirmPassword, setResetConfirmPassword] = useState('');
   const [showResetPassword, setShowResetPassword] = useState(false);
-  const [resetMaskedEmail, setResetMaskedEmail] = useState('');
   const [resetInfo, setResetInfo] = useState('');
 
   const [loading, setLoading] = useState(false);
@@ -213,9 +212,8 @@ export default function CommunityAuthModal() {
   };
 
   const openForgotPassword = () => {
-    // Prefill with whatever they typed into the login field, if it looks like a number.
-    const digits = loginIdentifier.replace(/[^\d]/g, '');
-    setResetPhone(digits.length >= 7 ? loginIdentifier.trim() : '');
+    // Prefill if they typed an email into the login field.
+    setResetEmail(loginIdentifier.includes('@') ? loginIdentifier.trim() : '');
     setResetStage('request');
     setResetCode('');
     setResetNewPassword('');
@@ -232,18 +230,16 @@ export default function CommunityAuthModal() {
 
   const handleResetRequest = async (e) => {
     e?.preventDefault();
-    const digits = resetPhone.replace(/[^\d]/g, '');
-    if (digits.length < 8) {
-      setError('Please enter your registered mobile number.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resetEmail.trim())) {
+      setError('Please enter the email address you registered with.');
       return;
     }
     setError('');
     setResetInfo('');
     setLoading(true);
     try {
-      const res = await communityService.requestPasswordReset(resetPhone.trim());
+      const res = await communityService.requestPasswordReset(resetEmail.trim());
       if (res.channel === 'email') {
-        setResetMaskedEmail(res.maskedEmail || 'your email');
         setResetInfo(res.alreadySent ? 'A code was sent a moment ago. Please check your inbox and spam folder.' : '');
         setResetStage('code');
       } else {
@@ -274,7 +270,7 @@ export default function CommunityAuthModal() {
     setLoading(true);
     try {
       await resetPassword({
-        phone: resetPhone.trim(),
+        email: resetEmail.trim(),
         code: resetCode.trim(),
         newPassword: resetNewPassword
       });
@@ -287,7 +283,7 @@ export default function CommunityAuthModal() {
   };
 
   const whatsappResetLink = `https://wa.me/${ACADEMY_WHATSAPP}?text=${encodeURIComponent(
-    `Hello, I forgot my Ellangala Community password. Please help me reset it. My registered mobile number is ${resetPhone.trim()}.`
+    `Hello, I forgot my Ellangala Community password. Please help me reset it.${resetEmail.trim() ? ` I tried the email ${resetEmail.trim()}.` : ''}`
   )}`;
 
   const handleStep1Submit = (e) => {
@@ -380,7 +376,7 @@ export default function CommunityAuthModal() {
           <p className="community-auth-subtitle">
             {tab === 'login' && 'Sign in to access your registered workshops, discussions, and learning journey.'}
             {tab === 'signup' && 'A mindful space for wisdom, personal growth, and reflective living.'}
-            {tab === 'forgot' && 'Enter the mobile number you registered with and we will help you set a new password.'}
+            {tab === 'forgot' && "Enter the email address you registered with and we'll send you a code to set a new password."}
           </p>
 
           {/* Optional context notice */}
@@ -524,16 +520,17 @@ export default function CommunityAuthModal() {
         {tab === 'forgot' && resetStage === 'request' && (
           <form onSubmit={handleResetRequest} className="community-auth-form">
             <div className="community-auth-input-group">
-              <label>Registered Mobile Number <span className="req">*</span></label>
+              <label>Registered Email Address <span className="req">*</span></label>
               <div className="community-auth-input-wrap">
-                <Phone size={17} className="input-icon" />
+                <Mail size={17} className="input-icon" />
                 <input
-                  type="tel"
-                  inputMode="tel"
-                  placeholder="Enter your registered mobile number"
-                  value={resetPhone}
-                  onChange={(e) => setResetPhone(e.target.value)}
-                  autoComplete="tel"
+                  type="email"
+                  inputMode="email"
+                  placeholder="you@example.com"
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  autoComplete="email"
+                  autoCapitalize="none"
                   required
                 />
               </div>
@@ -543,20 +540,26 @@ export default function CommunityAuthModal() {
               {loading ? (
                 <span className="btn-spinner-wrap">
                   <span className="btn-spinner" />
-                  <span>Checking...</span>
+                  <span>Sending...</span>
                 </span>
               ) : (
                 <>
-                  <span>Continue</span>
+                  <span>Send Reset Code</span>
                   <ArrowRight size={17} />
                 </>
               )}
             </button>
 
             <div className="community-auth-footer-prompt">
-              <button type="button" className="link-switch" onClick={backToLogin}>
-                <ArrowLeft size={14} style={{ verticalAlign: '-2px' }} /> Back to Login
-              </button>
+              <span>Signed up without an email? </span>
+              <a href={whatsappResetLink} target="_blank" rel="noopener noreferrer" className="link-switch">
+                Message us on WhatsApp
+              </a>
+              <div className="community-auth-reset-links">
+                <button type="button" className="link-switch" onClick={backToLogin}>
+                  <ArrowLeft size={14} style={{ verticalAlign: '-2px' }} /> Back to Login
+                </button>
+              </div>
             </div>
           </form>
         )}
@@ -566,7 +569,7 @@ export default function CommunityAuthModal() {
             <div className="community-auth-reset-info">
               <Mail size={16} style={{ flexShrink: 0 }} />
               <span>
-                We emailed a 6-digit code to <strong>{resetMaskedEmail}</strong>. It expires in 15 minutes.
+                We emailed a 6-digit code to <strong>{resetEmail.trim()}</strong>. It expires in 15 minutes.
                 {resetInfo && <> {resetInfo}</>}
               </span>
             </div>
@@ -659,8 +662,8 @@ export default function CommunityAuthModal() {
             <div className="community-auth-reset-info">
               <AlertCircle size={16} style={{ flexShrink: 0 }} />
               <span>
-                We couldn't find an email address for this mobile number, so we can't send a reset code.
-                Message us on WhatsApp and our team will reset your password for you.
+                We couldn't find an account with <strong>{resetEmail.trim()}</strong>. Check the spelling, or if you
+                signed up without an email, message us on WhatsApp and our team will reset your password for you.
               </span>
             </div>
 
@@ -678,7 +681,7 @@ export default function CommunityAuthModal() {
               <span>Or call us on <a href="tel:+919986744700" className="link-switch">+91 99867 44700</a></span>
               <div className="community-auth-reset-links">
                 <button type="button" className="link-switch" onClick={() => setResetStage('request')}>
-                  Try another number
+                  Try another email
                 </button>
                 <button type="button" className="link-switch" onClick={backToLogin}>
                   Back to Login

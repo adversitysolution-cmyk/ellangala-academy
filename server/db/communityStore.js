@@ -1812,6 +1812,31 @@ async function findCommunityUserByPhone(phone) {
   return candidates.length === 1 ? candidates[0] : null;
 }
 
+function normalizeEmail(email) {
+  return String(email || '').trim().toLowerCase();
+}
+
+// Email isn't a unique column, so only reset when exactly one account uses it.
+async function findCommunityUserByEmail(email) {
+  const clean = normalizeEmail(email);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return null;
+  let matches;
+  if (!pool) {
+    matches = Array.from(memoryStore.users.values()).filter((u) => normalizeEmail(u.email) === clean);
+  } else {
+    [matches] = await pool.query('SELECT * FROM community_users WHERE LOWER(TRIM(email)) = ?', [clean]);
+  }
+  return matches.length === 1 ? matches[0] : null;
+}
+
+// Reset is requested by email address (what the reset screen asks for);
+// a mobile number still works for older clients.
+function findCommunityUserForReset(identifier) {
+  return String(identifier || '').includes('@')
+    ? findCommunityUserByEmail(identifier)
+    : findCommunityUserByPhone(identifier);
+}
+
 function validateNewPassword(password) {
   if (!password || String(password).length < 4) {
     throw new Error('Password must be at least 4 characters.');
@@ -1843,11 +1868,16 @@ async function setCommunityUserPassword(userId, newPassword) {
 }
 
 // Returns { channel: 'email', maskedEmail } when a code was sent,
-// { channel: 'none' } when the account has no email (or no account matches).
+// { channel: 'none' } when no single account matches (or it has no email).
 // sendCode is injected so this stays testable without SMTP.
-export async function requestCommunityPasswordReset(phone, sendCode) {
-  if (!normalizePhone(phone)) throw new Error('Please enter your registered mobile number.');
-  const user = await findCommunityUserByPhone(phone);
+export async function requestCommunityPasswordReset(identifier, sendCode) {
+  const raw = String(identifier || '').trim();
+  if (raw.includes('@')) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) throw new Error('Please enter a valid email address.');
+  } else if (!normalizePhone(raw)) {
+    throw new Error('Please enter your registered email address.');
+  }
+  const user = await findCommunityUserForReset(raw);
   const email = String(user?.email || '').trim();
   if (!user || !email.includes('@')) return { channel: 'none' };
 
@@ -1869,10 +1899,10 @@ export async function requestCommunityPasswordReset(phone, sendCode) {
   return { channel: 'email', maskedEmail: maskEmail(email) };
 }
 
-export async function resetCommunityPasswordWithCode({ phone, code, newPassword }) {
+export async function resetCommunityPasswordWithCode({ identifier, phone, code, newPassword }) {
   validateNewPassword(newPassword);
   const invalid = 'That code is incorrect or has expired. Please request a new one.';
-  const user = await findCommunityUserByPhone(phone);
+  const user = await findCommunityUserForReset(identifier ?? phone);
   const entry = user && passwordResetCodes.get(user.id);
   if (!entry || entry.expiresAt < Date.now()) {
     if (user) passwordResetCodes.delete(user.id);
