@@ -38,7 +38,7 @@ const PROGRAM_OPTIONS = [
 
 export default function EnrollModal() {
   const { isOpen, selectedProgram, eventMeta, closeEnrollModal } = useEnrollModal();
-  const { user, openAuthModal } = useCommunityAuth();
+  const { user, token, openAuthModal } = useCommunityAuth();
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -49,7 +49,7 @@ export default function EnrollModal() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
-  const [pendingId, setPendingId] = useState(null); // unpaid event registration awaiting a payment retry
+  const [pendingEnrollment, setPendingEnrollment] = useState(null); // unpaid event registration awaiting a payment retry
   const [paid, setPaid] = useState(false);
   const lastSyncedUserIdRef = useRef(null);
 
@@ -84,7 +84,7 @@ export default function EnrollModal() {
     if (isOpen) {
       setIsSubmitted(false);
       setSubmitError('');
-      setPendingId(null);
+      setPendingEnrollment(null);
       setPaid(false);
       const strTitle = typeof selectedProgram === 'string' ? selectedProgram.trim() : '';
       if (eventMeta?.sourceType === 'Event') {
@@ -124,7 +124,7 @@ export default function EnrollModal() {
     setIsSubmitting(true);
     setSubmitError('');
     try {
-      const enrollment = pendingId ? { id: pendingId, paymentStatus: 'Pending' } : await enrollmentService.addEnrollment({
+      const enrollment = pendingEnrollment || await enrollmentService.addEnrollment({
         fullName,
         phone,
         email,
@@ -134,14 +134,14 @@ export default function EnrollModal() {
         sourceType: eventMeta?.sourceType || 'Program',
         eventId: eventMeta?.eventId || null,
         eventTitle: eventMeta?.eventTitle || null
-      });
+      }, token);
       // Paid events: server marks it 'Pending Payment'; confirm only after Razorpay verifies.
       if (enrollment.paymentStatus === 'Pending') {
         try {
-          await paymentService.payForEnrollment(enrollment.id);
+          await paymentService.payForEnrollment(enrollment, { name: fullName, email, contact: phone });
           setPaid(true);
         } catch (err) {
-          setPendingId(enrollment.id);
+          setPendingEnrollment(enrollment);
           setSubmitError(`${err.message} Your seat is not confirmed until payment completes — press the button to try again.`);
           return;
         }
@@ -161,7 +161,7 @@ export default function EnrollModal() {
     setAreaCity('');
     setMessage('');
     setIsSubmitted(false);
-    setPendingId(null);
+    setPendingEnrollment(null);
     setPaid(false);
     closeEnrollModal();
   };
@@ -630,7 +630,7 @@ export default function EnrollModal() {
                   <span>
                     {isSubmitting
                       ? (isPaidEvent || !eventMeta ? 'Opening Payment...' : 'Submitting...')
-                      : pendingId
+                      : pendingEnrollment
                         ? 'Retry Payment'
                         : isEvent
                           ? (isPaidEvent ? `Proceed to Payment (₹${eventMeta.price})` : 'Confirm Event Registration')

@@ -21,6 +21,8 @@ import qrLinksApi from './routes/qrLinksApi.js';
 import qrRedirectRoute from './routes/qrRedirectRoute.js';
 import sitemapRoute from './routes/sitemapRoute.js';
 import { requireAdminAuth } from './middleware/adminAuth.js';
+import { applySecurityHeaders, isAllowedOrigin, requireSameOriginWrite } from './middleware/siteSecurity.js';
+import { rateLimit } from './lib/rateLimit.js';
 import { ensureSchema, getDbProductById } from './db/store.js';
 import { shopContent } from '../src/contents/shop.content.js';
 import { ensureCommunitySchema } from './db/communityStore.js';
@@ -41,7 +43,15 @@ app.disable('x-powered-by');
 // not 127.0.0.1 for everyone. Only loopback is trusted, so it can't be spoofed
 // from outside.
 app.set('trust proxy', 'loopback');
-app.use(cors());
+app.use(applySecurityHeaders);
+app.use('/api', cors({
+  origin: (origin, done) => done(null, Boolean(origin && isAllowedOrigin(origin)))
+}));
+app.use('/api/admin', requireSameOriginWrite);
+app.use(['/login', '/admin'], (_req, res, next) => {
+  res.set('X-Robots-Tag', 'noindex, nofollow');
+  next();
+});
 // Keep the raw body: the Razorpay webhook signature is computed over it.
 app.use(express.json({ verify: (req, _res, buf) => { req.rawBody = buf; } }));
 
@@ -52,6 +62,13 @@ app.use('/api', (req, res, next) => {
   res.setHeader('Expires', '0');
   next();
 });
+const publicWriteLimiter = rateLimit({ windowMs: 60_000, max: 30 });
+app.use('/api', (req, res, next) => {
+  if (req.method !== 'POST' || req.path === '/payments/razorpay/webhook'
+    || req.path.startsWith('/admin/')) return next();
+  return publicWriteLimiter(req, res, next);
+});
+
 app.use('/api', adminAuthApi); // POST /api/admin/login (public)
 app.use('/api/admin', requireAdminAuth); // everything else under /api/admin/* requires a session
 app.use('/api', eventsApi);
@@ -174,33 +191,16 @@ app.use((req, res, next) => {
   next();
 });
 
-// 3b. Canonicalization (www -> non-www, HTTP -> HTTPS) & Security Headers (HSTS)
+// Redirect canonical hosts after Express has validated the trusted proxy hop.
 app.use((req, res, next) => {
-  const host = req.headers.host || '';
-  const hostname = host.split(':')[0].toLowerCase();
-  const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
-  const proto = req.headers['x-forwarded-proto'] || req.protocol;
-
-  // Enforce HSTS (Strict-Transport-Security) & Security Headers
-  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-  res.setHeader('X-XSS-Protection', '1; mode=block');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-
-  if (!isLocalHost) {
-    // Redirect www.ellangala.com to ellangala.com (301 Permanent Redirect)
-    if (host.startsWith('www.')) {
-      const cleanHost = host.replace(/^www\./i, '');
-      return res.redirect(301, `https://${cleanHost}${req.originalUrl}`);
-    }
-
-    // Redirect HTTP to HTTPS in production
-    if (process.env.NODE_ENV === 'production' && proto === 'http') {
-      return res.redirect(301, `https://${host}${req.originalUrl}`);
-    }
+  const host = req.get('host') || '';
+  const hostname = req.hostname?.toLowerCase();
+  if (hostname === 'www.ellangala.com') {
+    return res.redirect(301, `https://ellangala.com${req.originalUrl}`);
   }
-
+  if (process.env.NODE_ENV === 'production' && !req.secure && isAllowedOrigin(`https://${host}`)) {
+    return res.redirect(301, `https://${host}${req.originalUrl}`);
+  }
   next();
 });
 
@@ -281,7 +281,7 @@ app.use(express.static(staticDirToServe, {
 
 // Block internal JSON auth/session/profile stores inside uploadsDir from public HTTP access
 app.use('/uploads', (req, res, next) => {
-  if (/\.json$/i.test(req.path)) {
+  if (!/\.(?:jpe?g|png|webp|gif|mp3|wav|mp4|webm|pdf)$/i.test(req.path)) {
     return res.status(404).end();
   }
   next();
@@ -337,6 +337,9 @@ app.get('*', async (req, res) => {
 
     // Replace the SEO injection block
     let finalHtml = htmlTemplate;
+    if (req.path !== '/') {
+      finalHtml = finalHtml.replace(/<template id="legacy-page-styles">([\s\S]*?)<\/template>/, '$1');
+    }
     const injectionRegex = /<!-- SEO_HEAD_INJECTION -->[\s\S]*?<!-- \/SEO_HEAD_INJECTION -->/;
 
     if (injectionRegex.test(finalHtml)) {
@@ -369,7 +372,10 @@ app.get('*', async (req, res) => {
 
 // 5. Error handler (catches rejected promises forwarded by asyncRouter)
 app.use((err, req, res, next) => {
-  console.error(err);
+  if (res.headersSent) return next(err);
+  if (err.type === 'entity.too.large') return res.status(413).json({ error: 'Request body is too large.' });
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid request body.' });
+  console.error('Request failed:', err.code || err.name);
   res.status(500).json({ error: 'Internal server error' });
 });
 

@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import multer from 'multer';
 import { writeCardImages } from '../lib/cardImageFiles.js';
+import { validateUpload, removeInvalidUploads } from '../lib/uploadValidation.js';
 import { asyncRouter } from '../lib/asyncRouter.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -52,6 +53,10 @@ router.post('/admin/upload', async (req, res) => {
   }
 
   if (!req.file) return res.status(400).json({ error: 'No image file provided.' });
+  if (!await validateUpload(req.file)) {
+    await removeInvalidUploads([req.file]);
+    return res.status(400).json({ error: 'File contents do not match the selected format.' });
+  }
   try {
     await writeCardImages(req.file.path, path.join(uploadsDir, 'card-images'));
   } catch (error) {

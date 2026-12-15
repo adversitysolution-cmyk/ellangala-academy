@@ -1,5 +1,4 @@
 import { adminFetch } from './apiClient';
-import { adminAuthService } from './adminAuthService';
 
 export const certificateService = {
   // --- settings ---
@@ -23,12 +22,10 @@ export const certificateService = {
 
   // --- import ---
   async uploadSpreadsheet(eventId, file) {
-    const token = adminAuthService.getToken();
     const form = new FormData();
     form.append('file', file);
     const res = await fetch(`/api/admin/events/${eventId}/certificate-imports`, {
       method: 'POST',
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
       body: form
     });
     if (!res.ok) {
@@ -100,11 +97,9 @@ export const certificateVerifyService = {
   }
 };
 
-// Admin-authorized download helper (adds bearer token, opens blob).
+// Admin-authorized download helper using the session cookie.
 export async function downloadCertificatePdf(id, filename) {
-  const token = adminAuthService.getToken();
   const res = await fetch(`/api/admin/certificates/${id}/download`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));

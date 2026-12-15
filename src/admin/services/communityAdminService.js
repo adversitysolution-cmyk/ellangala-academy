@@ -1,5 +1,4 @@
 import { adminFetch } from './apiClient';
-import { adminAuthService } from './adminAuthService';
 import { programsData } from '../../contents/programsData.content';
 
 const API_BASE = '/api';
@@ -61,12 +60,8 @@ export const communityAdminService = {
       formData.append('media', f);
     }
 
-    const token = adminAuthService.getToken();
     const res = await fetch(`${API_BASE}/admin/community/upload-media`, {
       method: 'POST',
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {})
-      },
       body: formData
     });
 
@@ -138,9 +133,8 @@ export const communityAdminService = {
     // 2. Active events from /api/events
     let events = [];
     try {
-      const res = await fetch(`${API_BASE}/events?all=true`);
-      if (res.ok) {
-        const list = await res.json();
+      const list = await adminFetch('/admin/events');
+      if (Array.isArray(list)) {
         events = (list || []).map(e => ({
           id: e.id,
           title: e.title,
@@ -176,14 +170,10 @@ export const communityAdminService = {
   },
 
   async uploadQuoteCardImage(file) {
-    const token = adminAuthService.getToken();
     const formData = new FormData();
     formData.append('image', file);
     const res = await fetch(`${API_BASE}/admin/upload`, {
       method: 'POST',
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {})
-      },
       body: formData
     });
     if (!res.ok) {
@@ -219,14 +209,10 @@ export const communityAdminService = {
   },
 
   async uploadHeroBannerImage(file) {
-    const token = adminAuthService.getToken();
     const formData = new FormData();
     formData.append('image', file);
     const res = await fetch(`${API_BASE}/admin/upload`, {
       method: 'POST',
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {})
-      },
       body: formData
     });
     if (!res.ok) {

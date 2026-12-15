@@ -29,7 +29,7 @@ function formatDate(dateStr) {
 export default function EventRegisterPage() {
   useUterpyPlugins();
   const { slug } = useParams();
-  const { user, isAuthenticated, openAuthModal } = useCommunityAuth();
+  const { user, token, isAuthenticated, openAuthModal } = useCommunityAuth();
 
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -44,7 +44,7 @@ export default function EventRegisterPage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
-  const [pendingId, setPendingId] = useState(null); // unpaid registration awaiting a payment retry
+  const [pendingEnrollment, setPendingEnrollment] = useState(null); // unpaid registration awaiting a payment retry
 
   // Auto-fill from authenticated seeker profile
   useEffect(() => {
@@ -116,7 +116,7 @@ export default function EventRegisterPage() {
     setSubmitError('');
 
     try {
-      const enrollment = pendingId ? { id: pendingId, paymentStatus: 'Pending' } : await enrollmentService.addEnrollment({
+      const enrollment = pendingEnrollment || await enrollmentService.addEnrollment({
         fullName,
         phone,
         email,
@@ -128,14 +128,14 @@ export default function EventRegisterPage() {
         attendeesCount: Number(attendeesCount),
         message: `[Attendees: ${attendeesCount}] ${message}`,
         status: 'Confirmed'
-      });
+      }, token);
       // Paid events: server marks it 'Pending Payment'; confirm only after Razorpay verifies.
       if (enrollment.paymentStatus === 'Pending') {
         try {
-          await paymentService.payForEnrollment(enrollment.id);
+          await paymentService.payForEnrollment(enrollment, { name: fullName, email, contact: phone });
         } catch (err) {
           setSubmitError(`${err.message} Your seat is not confirmed until payment completes — press the button to try again.`);
-          setPendingId(enrollment.id);
+          setPendingEnrollment(enrollment);
           return;
         }
       }
@@ -511,7 +511,7 @@ export default function EventRegisterPage() {
                         }}
                       >
                         <Send size={18} />
-                        <span>{isSubmitting ? 'SUBMITTING...' : pendingId ? 'RETRY PAYMENT' : event.priceType === 'Paid' ? 'PROCEED TO PAYMENT' : 'CONFIRM EVENT REGISTRATION'}</span>
+                        <span>{isSubmitting ? 'SUBMITTING...' : pendingEnrollment ? 'RETRY PAYMENT' : event.priceType === 'Paid' ? 'PROCEED TO PAYMENT' : 'CONFIRM EVENT REGISTRATION'}</span>
                       </button>
                     </form>
                   </div>

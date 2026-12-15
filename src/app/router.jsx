@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 
 import HomeOne from '../pages/HomeOne';
+import { loadLegacyStyles } from '../hooks/loadLegacyScripts';
 
 // Secondary Public Pages (Lazy Loaded)
 const About = React.lazy(() => import('../pages/About'));
@@ -32,13 +33,26 @@ const TrackOrderPage = React.lazy(() => import('../pages/TrackOrderPage'));
 const VerifyCertificate = React.lazy(() => import('../pages/VerifyCertificate'));
 
 // Layout & Context
-import MobileNav from '../components/layout/MobileNav';
 import FloatingContactCTA from '../components/layout/FloatingContactCTA';
-import { MobileNavProvider } from '../context/MobileNavContext';
-import { EnrollModalProvider } from '../context/EnrollModalContext';
-import EnrollModal from '../components/common/EnrollModal';
-import { CommunityAuthProvider } from '../features/community/context/CommunityAuthContext';
-import CommunityAuthModal from '../features/community/components/CommunityAuthModal';
+import { MobileNavProvider, useMobileNav } from '../context/MobileNavContext';
+import { EnrollModalProvider, useEnrollModal } from '../context/EnrollModalContext';
+import { CommunityAuthProvider, useCommunityAuth } from '../features/community/context/CommunityAuthContext';
+const MobileNav = React.lazy(() => import('../components/layout/MobileNav'));
+const EnrollModal = React.lazy(() => import('../components/common/EnrollModal'));
+const CommunityAuthModal = React.lazy(() => import('../features/community/components/CommunityAuthModal'));
+
+function OnDemandOverlays() {
+  const { isOpen: menuOpen } = useMobileNav();
+  const { isOpen: enrollmentOpen } = useEnrollModal();
+  const { isAuthModalOpen } = useCommunityAuth();
+  return (
+    <React.Suspense fallback={null}>
+      {menuOpen && <MobileNav />}
+      {enrollmentOpen && <EnrollModal />}
+      {isAuthModalOpen && <CommunityAuthModal />}
+    </React.Suspense>
+  );
+}
 
 // Admin System Imports (Lazy Loaded)
 import { AdminAuthProvider } from '../admin/context/AdminAuthContext';
@@ -89,9 +103,13 @@ function ScrollToTopOnRoute() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
+    if (pathname !== '/') loadLegacyStyles();
+  }, [pathname]);
+
+  useEffect(() => {
     if (hash) {
       setTimeout(() => {
-        const elem = document.querySelector(hash);
+        const elem = document.getElementById(hash.slice(1));
         if (elem) {
           elem.scrollIntoView({ behavior: 'smooth' });
         }
@@ -112,10 +130,8 @@ export default function AppRouter() {
           <EnrollModalProvider>
             <MobileNavProvider>
               <ScrollToTopOnRoute />
-              <MobileNav />
+              <OnDemandOverlays />
               <FloatingContactCTA />
-              <EnrollModal />
-              <CommunityAuthModal />
               <React.Suspense fallback={null}>
                 <Routes>
               {/* Core Public Pages */}

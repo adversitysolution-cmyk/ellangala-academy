@@ -2,9 +2,11 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
-import { Router } from 'express';
+import { asyncRouter } from '../lib/asyncRouter.js';
+import { validateUpload, removeInvalidUploads } from '../lib/uploadValidation.js';
+import { rateLimit } from '../lib/rateLimit.js';
 import multer from 'multer';
-import { verifyCredentials, createSession, requireAdminAuth } from '../middleware/adminAuth.js';
+import { verifyCredentials, createSession, revokeAdminSession, requireAdminAuth, ADMIN_SESSION_COOKIE, ADMIN_SESSION_MAX_AGE } from '../middleware/adminAuth.js';
 import { syncAdminProfileToPosts } from '../db/communityStore.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -69,26 +71,41 @@ const avatarUpload = multer({
   }
 });
 
-const router = Router();
+const router = asyncRouter();
+const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10 });
+
+const cookieOptions = (req) => ({
+  httpOnly: true,
+  sameSite: 'strict',
+  secure: req.secure,
+  path: '/api/admin'
+});
 
 // Public: POST /api/admin/login
-router.post('/admin/login', (req, res) => {
-  const { email, password } = req.body || {};
+router.post('/admin/login', loginLimiter, async (req, res) => {
+  const { email, password, remember } = req.body || {};
 
-  if (!verifyCredentials(email, password)) {
+  if (!await verifyCredentials(email, password)) {
     return res.status(401).json({ error: 'Invalid email or password.' });
   }
 
-  const token = createSession(email);
+  revokeAdminSession(req);
+  const token = createSession(email, remember === true);
+  res.cookie(ADMIN_SESSION_COOKIE, token, {
+    ...cookieOptions(req),
+    ...(remember === true ? { maxAge: ADMIN_SESSION_MAX_AGE } : {})
+  });
   const profile = getAdminProfile();
   if (email) {
     profile.email = email.trim().toLowerCase();
   }
 
-  res.json({
-    token,
-    user: profile
-  });
+  res.json({ user: profile });
+});
+
+router.post('/admin/logout', (req, res) => {
+  revokeAdminSession(req);
+  res.clearCookie(ADMIN_SESSION_COOKIE, cookieOptions(req)).sendStatus(204);
 });
 
 // Protected: GET /api/admin/profile
@@ -125,6 +142,10 @@ router.post('/admin/profile/avatar', requireAdminAuth, (req, res) => {
     }
 
     if (!req.file) {
+    if (!await validateUpload(req.file, { imageOnly: true }).catch(() => false)) {
+      await removeInvalidUploads([req.file]);
+      return res.status(400).json({ error: 'File contents do not match an accepted image format.' });
+    }
       return res.status(400).json({ error: 'No image file uploaded.' });
     }
 

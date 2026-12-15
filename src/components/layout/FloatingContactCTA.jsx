@@ -12,7 +12,7 @@ export default function FloatingContactCTA() {
   const { pathname } = useLocation();
 
   const hiddenPrefixes = ['/admin', '/login', '/cart', '/checkout', '/demo-landing'];
-  if (hiddenPrefixes.some((p) => pathname.startsWith(p))) {
+  if (pathname === '/' || hiddenPrefixes.some((p) => pathname.startsWith(p))) {
     return null;
   }
 

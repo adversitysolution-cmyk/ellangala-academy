@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import { privateDataDir, writePrivateJson } from '../lib/privateData.js';
+import { hashPassword, verifyPassword, isSupportedPassword } from '../lib/passwords.js';
 import { fileURLToPath } from 'url';
 import { pool } from './pool.js';
 import { getDbEvents, getDbEnrollments } from './store.js';
@@ -27,7 +29,7 @@ function parseJson(val, fallback = null) {
   }
 }
 
-const USERS_DATA_FILE = path.join(__dirname, 'community-users.json');
+const USERS_DATA_FILE = path.join(privateDataDir, 'community-users.json');
 
 function loadPersistentUsers() {
   const map = new Map();
@@ -49,7 +51,7 @@ function loadPersistentUsers() {
 function savePersistentUsers(userMap) {
   try {
     const list = Array.from(userMap.values());
-    fs.writeFileSync(USERS_DATA_FILE, JSON.stringify(list, null, 2), 'utf-8');
+    writePrivateJson('community-users.json', list);
   } catch (err) {
     console.error('Error saving persistent community users:', err);
   }
@@ -1454,19 +1456,6 @@ const DEFAULT_USER_WORKSHOPS = [
   }
 ];
 
-function hashCommunityPassword(password) {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.pbkdf2Sync(String(password), salt, 1000, 64, 'sha512').toString('hex');
-  return `${salt}:${hash}`;
-}
-
-function verifyCommunityPassword(password, stored) {
-  if (!stored || typeof stored !== 'string' || !stored.includes(':')) return false;
-  const [salt, hash] = stored.split(':');
-  const verify = crypto.pbkdf2Sync(String(password), salt, 1000, 64, 'sha512').toString('hex');
-  return hash === verify;
-}
-
 function normalizePhone(phone) {
   if (!phone) return '';
   return String(phone).replace(/[^\d]/g, '').trim();
@@ -1529,14 +1518,14 @@ export async function createCommunityUser({ name, phone, email, password, avatar
   const cleanEmail = normalizeEmail(email);
   const cleanPhone = normalizePhone(phone);
   if (!cleanPhone || cleanPhone.length < 7) throw new Error('Valid mobile number is required.');
-  if (!password || String(password).length < 4) throw new Error('Password must be at least 4 characters.');
+  validateNewPassword(password);
   if (await isCommunityEmailTaken(cleanEmail)) throw new Error(EMAIL_TAKEN_MESSAGE);
 
   const userId = `USR-${crypto.randomBytes(8).toString('hex')}`;
   const nowIso = new Date().toISOString();
   const token = crypto.randomBytes(32).toString('hex');
   const tokenExpiresAt = new Date(Date.now() + THIRTY_DAYS_MS).toISOString();
-  const passwordHash = hashCommunityPassword(password);
+  const passwordHash = await hashPassword(password);
   const userTopics = Array.isArray(topics) ? topics : [];
 
   if (!pool) {
@@ -1656,84 +1645,57 @@ const INVALID_LOGIN_MESSAGE = 'Incorrect email or password. Please check and try
 // required can still sign in with their mobile number (or name) and are then
 // asked to add an email.
 export async function authenticateCommunityUser({ identifier, password }) {
-  if (!identifier?.trim()) throw new Error('Please enter your email address.');
-  if (!password) throw new Error('Password is required.');
+  if (typeof identifier !== 'string' || !identifier.trim()) throw new Error('Please enter your email address.');
+  if (!isSupportedPassword(password)) throw new Error(INVALID_LOGIN_MESSAGE);
 
   const trimmed = identifier.trim();
-  const cleanPhone = normalizePhone(trimmed);
-  const now = new Date();
-  const newToken = crypto.randomBytes(32).toString('hex');
-  const newTokenExpiresAt = new Date(Date.now() + THIRTY_DAYS_MS).toISOString();
-
+  const normalized = trimmed.toLowerCase();
+  let candidates;
   if (trimmed.includes('@')) {
     if (!isValidEmail(trimmed)) throw new Error(emailError(trimmed));
     const cleanEmail = normalizeEmail(trimmed);
-    let candidates;
-    if (!pool) {
-      candidates = Array.from(memoryStore.users.values()).filter((u) => normalizeEmail(u.email) === cleanEmail);
-    } else {
+    if (pool) {
       [candidates] = await pool.query('SELECT * FROM community_users WHERE LOWER(TRIM(email)) = ?', [cleanEmail]);
+    } else {
+      candidates = [...memoryStore.users.values()].filter((user) => normalizeEmail(user.email) === cleanEmail);
     }
-    const found = candidates.find((u) => verifyCommunityPassword(password, u.passwordHash));
-    if (!found) throw new Error(INVALID_LOGIN_MESSAGE);
+  } else {
+    const cleanPhone = normalizePhone(trimmed);
+    const matches = (user) => (cleanPhone.length >= 7 && phonesMatch(user.phone, trimmed))
+      || String(user.name || '').trim().toLowerCase() === normalized;
+    if (pool) {
+      const lookup = buildCommunityAuthLookup(trimmed);
+      const [rows] = await pool.query(lookup.sql, lookup.params);
+      candidates = rows.filter(matches);
+    } else {
+      candidates = [...memoryStore.users.values()].filter(matches);
+    }
+  }
+
+  for (const user of candidates) {
+    const previousHash = user.passwordHash;
+    if (!await verifyPassword(password, previousHash, { allowLegacy: true })) continue;
+    if ((user.status || 'active') !== 'active') throw new Error(INVALID_LOGIN_MESSAGE);
+
+    const passwordHash = previousHash.startsWith('scrypt-v1:') ? previousHash : await hashPassword(password);
+    const token = crypto.randomBytes(32).toString('hex');
+    const tokenExpiresAt = new Date(Date.now() + THIRTY_DAYS_MS).toISOString();
+    const updatedAt = new Date().toISOString();
 
     if (!pool) {
-      Object.assign(found, { token: newToken, tokenExpiresAt: newTokenExpiresAt, updatedAt: now.toISOString() });
+      if (user.passwordHash !== previousHash) throw new Error(INVALID_LOGIN_MESSAGE);
+      Object.assign(user, { passwordHash, token, tokenExpiresAt, updatedAt });
       savePersistentUsers(memoryStore.users);
-      return sanitizeCommunityUser(found);
+    } else {
+      const [result] = await pool.query(
+        'UPDATE community_users SET passwordHash = ?, token = ?, tokenExpiresAt = ?, updatedAt = ? WHERE id = ? AND passwordHash = ?',
+        [passwordHash, token, toDbDatetime(tokenExpiresAt), toDbDatetime(updatedAt), user.id, previousHash]
+      );
+      if (!result.affectedRows) throw new Error(INVALID_LOGIN_MESSAGE);
     }
-    await pool.query(
-      'UPDATE community_users SET token = ?, tokenExpiresAt = ?, updatedAt = ? WHERE id = ?',
-      [newToken, toDbDatetime(newTokenExpiresAt), toDbDatetime(now.toISOString()), found.id]
-    );
-    return sanitizeCommunityUser({ ...found, token: newToken, tokenExpiresAt: newTokenExpiresAt });
+    return sanitizeCommunityUser({ ...user, token, tokenExpiresAt });
   }
-
-  if (!pool) {
-    const trimmedLower = trimmed.toLowerCase();
-    const candidates = [];
-    for (const u of memoryStore.users.values()) {
-      if (phonesMatch(u.phone, trimmed) || u.name.trim().toLowerCase() === trimmedLower) {
-        candidates.push(u);
-      }
-    }
-
-    const found = candidates.find((u) => verifyCommunityPassword(password, u.passwordHash));
-    if (!found) {
-      throw new Error(INVALID_LOGIN_MESSAGE);
-    }
-
-    // Refresh 30-day session token
-    found.token = newToken;
-    found.tokenExpiresAt = newTokenExpiresAt;
-    found.updatedAt = new Date().toISOString();
-    return sanitizeCommunityUser(found);
-  }
-
-  // MySQL search by phone or name (never run phone LIKE '%' when identifier is non-numeric)
-  const lookup = buildCommunityAuthLookup(trimmed);
-  const [rows] = await pool.query(lookup.sql, lookup.params);
-
-  const trimmedLower = trimmed.toLowerCase();
-  const candidates = rows.filter((u) => {
-    if (cleanPhone.length >= 7 && phonesMatch(u.phone, trimmed)) return true;
-    return String(u.name || '').trim().toLowerCase() === trimmedLower;
-  });
-
-  const userRow = candidates.find((u) => verifyCommunityPassword(password, u.passwordHash));
-  if (!userRow) {
-    throw new Error(INVALID_LOGIN_MESSAGE);
-  }
-
-  // Refresh token in DB
-  await pool.query(
-    'UPDATE community_users SET token = ?, tokenExpiresAt = ?, updatedAt = ? WHERE id = ?',
-    [newToken, toDbDatetime(newTokenExpiresAt), toDbDatetime(new Date().toISOString()), userRow.id]
-  );
-
-  userRow.token = newToken;
-  userRow.tokenExpiresAt = newTokenExpiresAt;
-  return sanitizeCommunityUser(userRow);
+  throw new Error(INVALID_LOGIN_MESSAGE);
 }
 
 export async function getCommunityUserByToken(token) {
@@ -1745,7 +1707,7 @@ export async function getCommunityUserByToken(token) {
     for (const u of memoryStore.users.values()) {
       if (u.token === cleanToken) {
         const exp = new Date(u.tokenExpiresAt);
-        if (exp > now) {
+        if (exp > now && (u.status || 'active') === 'active') {
           return sanitizeCommunityUser(u);
         } else {
           // Expired after 30 days
@@ -1761,6 +1723,7 @@ export async function getCommunityUserByToken(token) {
   if (rows.length === 0) return null;
 
   const user = rows[0];
+  if ((user.status || 'active') !== 'active') return null;
   const exp = new Date(user.tokenExpiresAt);
   if (exp <= now) {
     // Expired
@@ -1897,14 +1860,14 @@ function findCommunityUserForReset(identifier) {
 }
 
 function validateNewPassword(password) {
-  if (!password || String(password).length < 4) {
-    throw new Error('Password must be at least 4 characters.');
+  if (!isSupportedPassword(password) || password.length < 4) {
+    throw new Error('Password must contain at least 4 characters and fit within 1024 bytes.');
   }
 }
 
 async function setCommunityUserPassword(userId, newPassword) {
   validateNewPassword(newPassword);
-  const passwordHash = hashCommunityPassword(newPassword);
+  const passwordHash = await hashPassword(newPassword);
   const token = crypto.randomBytes(32).toString('hex');
   const tokenExpiresAt = new Date(Date.now() + THIRTY_DAYS_MS).toISOString();
   const nowIso = new Date().toISOString();
@@ -2127,16 +2090,19 @@ export async function updateCommunityUserStatus(userId, status) {
     const raw = memoryStore.users.get(userId);
     if (!raw) throw new Error('User not found.');
     raw.status = cleanStatus;
+    if (cleanStatus === 'inactive') {
+      raw.token = null;
+      raw.tokenExpiresAt = null;
+    }
     raw.updatedAt = nowIso;
     savePersistentUsers(memoryStore.users);
     return sanitizeCommunityUser(raw);
   }
 
-  await pool.query('UPDATE community_users SET status = ?, updatedAt = ? WHERE id = ?', [
-    cleanStatus,
-    toDbDatetime(nowIso),
-    userId
-  ]);
+  await pool.query(
+    'UPDATE community_users SET status = ?, token = IF(? = "inactive", NULL, token), tokenExpiresAt = IF(? = "inactive", NULL, tokenExpiresAt), updatedAt = ? WHERE id = ?',
+    [cleanStatus, cleanStatus, cleanStatus, toDbDatetime(nowIso), userId]
+  );
 
   const [rows] = await pool.query('SELECT * FROM community_users WHERE id = ? LIMIT 1', [userId]);
   if (rows.length === 0) throw new Error('User not found.');

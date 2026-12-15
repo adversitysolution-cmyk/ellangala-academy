@@ -10,34 +10,21 @@ import { asyncRouter } from '../lib/asyncRouter.js';
 import { invalidateEventSnapshot } from '../lib/prerenderInvalidation.js';
 
 const router = asyncRouter();
+const publicEventStatuses = new Set(['published', 'cancelled', 'completed']);
 
 // Public: GET /api/events (Returns published events by default)
-router.get('/events', async (req, res) => {
-  const { status, all } = req.query;
-  if (all === 'true' || status === 'all') {
-    return res.json(await getDbEvents());
-  }
-  const statusFilter = status || 'published';
-  const events = (await getDbEvents()).filter(e => {
-    if (statusFilter === 'published') {
-      return e.status === 'published' || e.status === 'cancelled' || e.status === 'completed';
-    }
-    return e.status === statusFilter;
-  });
+router.get(['/events', '/admin/events'], async (req, res) => {
+  const all = await getDbEvents();
+  const events = req.adminEmail ? all : all.filter((event) => publicEventStatuses.has(event.status));
   res.json(events);
 });
 
 // Public: GET /api/events/:slug
-router.get('/events/:slug', async (req, res) => {
+router.get(['/events/:slug', '/admin/events/:slug'], async (req, res) => {
   const { slug } = req.params;
   const event = await getDbEventBySlug(slug);
 
-  if (!event) {
-    return res.status(404).json({ error: 'Event not found' });
-  }
-
-  // Draft events cannot be viewed publicly unless requested by admin
-  if (event.status === 'draft' && req.query.admin !== 'true') {
+  if (!event || (!req.adminEmail && !publicEventStatuses.has(event.status))) {
     return res.status(404).json({ error: 'Event not found' });
   }
 

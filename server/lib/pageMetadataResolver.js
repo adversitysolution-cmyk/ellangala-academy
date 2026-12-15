@@ -37,11 +37,6 @@ export async function resolvePageMetadata(pathname = '/') {
       canonical: `${baseDomain}/`,
       image: siteConfig.defaultOgImage,
       type: 'website',
-      // Only the home page's hero slider uses this image as its LCP element.
-      // Preloading it on every other route (it used to be a static,
-      // unconditional tag in index.html) wasted bandwidth and competed with
-      // each other page's own LCP resource for early network priority.
-      preloadImage: '/assets/images/slider/slider1.jpeg',
       schemas: [generateOrganizationSchema()]
     };
   }
@@ -242,7 +237,7 @@ export async function resolvePageMetadata(pathname = '/') {
         p => p.id?.toLowerCase() === productId || p.slug?.toLowerCase() === productId
       );
     }
-    if (product) {
+    if (product && (!product.status || product.status === 'published')) {
       const bookImg = product.image || product.img || siteConfig.defaultOgImage;
       const desc = product.englishDescription || product.description || `Read ${product.title} by Dr. Naveen Ellangala. Published work exploring Positive Psychology and purposeful living.`;
       return {
@@ -698,7 +693,7 @@ export function buildHeadTagsHtml(meta) {
 
   const schemasHtml = allSchemas
     .filter(Boolean)
-    .map(s => `<script type="application/ld+json">${JSON.stringify(s)}</script>`)
+    .map(s => `<script type="application/ld+json">${JSON.stringify(s).replace(/</g, '\\u003c')}</script>`)
     .join('\n    ');
 
   const robotsContent = meta.noindex

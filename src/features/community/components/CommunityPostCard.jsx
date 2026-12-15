@@ -18,7 +18,7 @@ import { useAdminAuth } from '../../../admin/context/AdminAuthContext';
 export default function CommunityPostCard({ post, onPostUpdated }) {
   const { user, openAuthModal } = useCommunityAuth();
   const { isAuthenticated: isAdmin } = useAdminAuth();
-  const hasAccess = Boolean(user || isAdmin);
+  const hasAccess = Boolean(user);
   const [liked, setLiked] = useState(Boolean(post.hasLiked));
   const [likesCount, setLikesCount] = useState(post.likesCount || 0);
   const [saved, setSaved] = useState(Boolean(post.hasSaved));

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { loadLegacyScripts } from './loadLegacyScripts';
 
 export function useUterpyPlugins() {
   const location = useLocation();
@@ -16,24 +17,12 @@ export function useUterpyPlugins() {
       return;
     }
 
-    let attempts = 0;
-    const maxAttempts = 30; // Check up to 3 seconds
-    let intervalId = null;
+    let active = true;
     let activeMouseMove = null;
     let activeScroll = null;
 
     const runInit = () => {
-      if (typeof window === 'undefined' || !window.jQuery) {
-        attempts++;
-        if (attempts >= maxAttempts && intervalId) {
-          clearInterval(intervalId);
-        }
-        return false;
-      }
-
-      if (intervalId) {
-        clearInterval(intervalId);
-      }
+      if (!window.jQuery) return;
 
       const $ = window.jQuery;
 
@@ -337,15 +326,12 @@ export function useUterpyPlugins() {
       return true;
     };
 
-    const initialTimer = setTimeout(() => {
-      if (!runInit()) {
-        intervalId = setInterval(runInit, 100);
-      }
-    }, 100);
+    loadLegacyScripts().then(() => {
+      if (active) runInit();
+    });
 
     return () => {
-      clearTimeout(initialTimer);
-      if (intervalId) clearInterval(intervalId);
+      active = false;
       if (activeMouseMove) window.removeEventListener('mousemove', activeMouseMove);
       if (activeScroll) window.removeEventListener('scroll', activeScroll);
     };
