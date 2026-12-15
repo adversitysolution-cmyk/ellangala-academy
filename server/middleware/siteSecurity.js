@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { siteConfig } from '../../src/seo/siteConfig.js';
 
 const production = process.env.NODE_ENV === 'production';
@@ -17,14 +16,13 @@ const origins = new Set([
     .filter(Boolean)
 ]);
 const localOrigin = /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/;
-const styleOnloadHash = createHash('sha256').update("this.media='all'").digest('base64');
 const policy = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'self'",
   "form-action 'self' https://*.razorpay.com",
-  `script-src 'self' 'unsafe-hashes' 'sha256-${styleOnloadHash}' https://www.googletagmanager.com https://checkout.razorpay.com https://cdn.razorpay.com`,
+  "script-src 'self' https://www.googletagmanager.com https://checkout.razorpay.com https://cdn.razorpay.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' https: data: blob:",
