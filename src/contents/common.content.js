@@ -128,13 +128,13 @@ export const commonContent = {
     recentPostsTitle: "Recent Posts",
     recentPosts: [
       {
-        image: "/assets/images/services/mind-gym.jpg",
+        image: "/assets/images/services/mind-gym.webp",
         title: "Strengthening Mental Fitness: Positive Mind Gym",
         path: "/blog-details?id=strengthening-mental-fitness-mind-gym",
         date: "Nov 15, 2024"
       },
       {
-        image: "/assets/images/books/Bagavadhgeetha for Meaningfull Life.png",
+        image: "/assets/images/books/Bagavadhgeetha for Meaningfull Life.webp",
         title: "Integrating Ancient Wisdom with Positive Psychology",
         path: "/blog-details?id=integrating-ancient-wisdom-modern-psychotherapy",
         date: "Nov 12, 2024"

@@ -12,9 +12,9 @@ import '../assets/css/founder-profile.css';
 import SEO from '../seo/SEO';
 import { generatePersonSchema, generateBreadcrumbSchema } from '../seo/schemas/schemaGenerators';
 
-import founderHeroBg from '../Images/Founder PAge Hero.png';
-import founderBooksShowcaseImg from '../Images/ChatGPT Image Sep 1, 2026, 07_43_59 PM.png';
-import founderPortraitBlueImg from '../Images/Team Members Images/Naveen Ellangala.png';
+import founderHeroBg from '../Images/Founder PAge Hero.webp';
+import founderBooksShowcaseImg from '../Images/ChatGPT Image Sep 1, 2026, 07_43_59 PM.webp';
+import founderPortraitBlueImg from '../Images/Team Members Images/Naveen Ellangala.webp';
 
 export default function FounderPage() {
   useUterpyPlugins();

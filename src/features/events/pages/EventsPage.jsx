@@ -176,7 +176,7 @@ export default function EventsPage() {
                       <CardImage
                         src={featuredEvent.image}
                         alt={featuredEvent.title}
-                        fallbackSrc="/assets/images/events/bhagavadgita-meaningful-life-series-5.jpg"
+                        fallbackSrc="/assets/images/events/bhagavadgita-meaningful-life-series-5.webp"
                         sizes="(max-width: 991px) calc(100vw - 32px), 570px"
                         loading="eager"
                       />
@@ -345,7 +345,7 @@ export default function EventsPage() {
                             <CardImage
                               src={event.image}
                               alt={event.title}
-                              fallbackSrc="/assets/images/events/bhagavadgita-meaningful-life-series-5.jpg"
+                              fallbackSrc="/assets/images/events/bhagavadgita-meaningful-life-series-5.webp"
                               sizes="(max-width: 991px) calc(100vw - 32px), 570px"
                               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                             />
@@ -495,7 +495,7 @@ export default function EventsPage() {
                           <CardImage
                             src={event.image}
                             alt={event.title}
-                            fallbackSrc="/assets/images/events/bhagavadgita-meaningful-life-series-5.jpg"
+                            fallbackSrc="/assets/images/events/bhagavadgita-meaningful-life-series-5.webp"
                             sizes="(max-width: 991px) calc(100vw - 32px), 570px"
                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                           />

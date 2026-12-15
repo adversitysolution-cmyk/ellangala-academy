@@ -85,7 +85,7 @@ export default function CommunitySidebar({
   const [quoteCard, setQuoteCard] = useState({
     quote: "A calmer mind creates a brighter life.",
     author: "DR. NAVEEN ELLANGALA",
-    imageUrl: "/assets/images/community/mountain-quote-bg.jpg"
+    imageUrl: "/assets/images/community/mountain-quote-bg.webp"
   });
 
   useEffect(() => {
@@ -337,11 +337,11 @@ export default function CommunitySidebar({
           </Link>
         )}
         <img
-          src={quoteCard.imageUrl || '/assets/images/community/mountain-quote-bg.jpg'}
+          src={quoteCard.imageUrl || '/assets/images/community/mountain-quote-bg.webp'}
           alt="Inspiration Quote Poster"
           className="community-mountain-quote-bg-img"
           onError={(e) => {
-            e.currentTarget.src = '/assets/images/community/mountain-quote-bg.jpg';
+            e.currentTarget.src = '/assets/images/community/mountain-quote-bg.webp';
           }}
         />
         <div className="community-mountain-quote-overlay">
@@ -383,11 +383,11 @@ export default function CommunitySidebar({
         >
           <div className="community-app-icon-thumb-wrap">
             <img
-              src="/assets/images/services/Positive MindGym App.png"
+              src="/assets/images/services/Positive MindGym App.webp"
               alt="Positive Mind GYM App"
               className="community-rec-thumb community-app-thumb"
               onError={(e) => {
-                e.currentTarget.src = '/assets/images/case/positive-mindgym-app.jpg';
+                e.currentTarget.src = '/assets/images/case/positive-mindgym-app.webp';
               }}
             />
           </div>

@@ -1,6 +1,6 @@
 import React from 'react';
 import '../../assets/css/about-methodology.css';
-import methodologyCenterImg from '../../Images/ChatGPT Image Aug 20, 2026, 04_05_27 PM.png';
+import methodologyCenterImg from '../../Images/ChatGPT Image Aug 20, 2026, 04_05_27 PM.webp';
 
 const AboutMethodologySection = () => {
   return (

@@ -51,7 +51,7 @@ export default function CommunityWelcomeBanner() {
   return (
     <div className="community-welcome-banner-mock" style={{ position: 'relative', isolation: 'isolate' }}>
       <CardImage
-        src={banner.imageUrl === '/assets/images/community/founder-feed-hero.png' ? defaultBannerImage : banner.imageUrl}
+        src={banner.imageUrl === '/assets/images/community/founder-feed-hero.webp' ? defaultBannerImage : banner.imageUrl}
         fallbackSrc={defaultBannerImage}
         alt=""
         sizes="(max-width: 767px) 100vw, 680px"

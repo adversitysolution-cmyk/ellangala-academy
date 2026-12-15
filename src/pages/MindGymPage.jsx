@@ -17,7 +17,7 @@ const mindGymPrograms = [
   {
     title: "POSITIVE MINDGYM APP",
     link: "/mindgym/app",
-    img: "/assets/images/case/positive-mindgym-app.jpg",
+    img: "/assets/images/case/positive-mindgym-app.webp",
     icon: "fas fa-mobile-alt",
     description: "Guided digital practices and Positive Psychology tools for building consistent everyday mental wellbeing habits.",
     btnText: "Learn More",
@@ -26,7 +26,7 @@ const mindGymPrograms = [
   {
     title: "POSITIVE MINDGYM CENTRE",
     link: "/mindgym/mind-gym",
-    img: "/assets/images/services/positive-mindgym-centre.png",
+    img: "/assets/images/services/positive-mindgym-centre.webp",
     icon: "fas fa-landmark",
     description: "Our dedicated physical mind training center with structured experiential workshops, reflexology, and wellness sessions.",
     btnText: "Learn More",
@@ -35,7 +35,7 @@ const mindGymPrograms = [
   {
     title: "POSITIVE MIND TOOLKIT",
     link: "/mindgym/toolkit",
-    img: "/assets/images/case/positive-mind-toolkit.png",
+    img: "/assets/images/case/positive-mind-toolkit.webp",
     icon: "fas fa-toolbox",
     description: "Simple practical techniques for calmness, mental clarity, focus, and handling challenging everyday emotional moments.",
     btnText: "Learn More",
@@ -93,9 +93,9 @@ export default function MindGymPage() {
                           src={item.img}
                           alt={item.title}
                           onError={(e) => {
-                            if (item.title === 'POSITIVE MINDGYM CENTRE') e.currentTarget.src = '/assets/images/services/mindgymcentre.jpeg';
-                            else if (item.title === 'POSITIVE MIND TOOLKIT') e.currentTarget.src = '/assets/images/case/positive-mind-toolkit.jpg';
-                            else e.currentTarget.src = '/assets/images/case/positive-mindgym-app.jpg';
+                            if (item.title === 'POSITIVE MINDGYM CENTRE') e.currentTarget.src = '/assets/images/services/mindgymcentre.webp';
+                            else if (item.title === 'POSITIVE MIND TOOLKIT') e.currentTarget.src = '/assets/images/case/positive-mind-toolkit.webp';
+                            else e.currentTarget.src = '/assets/images/case/positive-mindgym-app.webp';
                           }}
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                         />

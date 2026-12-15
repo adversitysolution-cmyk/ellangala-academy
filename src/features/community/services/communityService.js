@@ -145,7 +145,7 @@ export const communityService = {
     return {
       quote: "A calmer mind creates a brighter life.",
       author: "DR. NAVEEN ELLANGALA",
-      imageUrl: "/assets/images/community/mountain-quote-bg.jpg"
+      imageUrl: "/assets/images/community/mountain-quote-bg.webp"
     };
   },
 
@@ -160,7 +160,7 @@ export const communityService = {
     return {
       heading: "Welcome to the\nEllangala Feed",
       subheading: "Learn, reflect, and grow with Dr. Naveen Ellangala.",
-      imageUrl: "/assets/images/community/founder-feed-hero.png",
+      imageUrl: "/assets/images/community/founder-feed-hero.webp",
       gradientColor: "#FFFDF8",
       textColorMode: "auto"
     };

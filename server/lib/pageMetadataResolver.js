@@ -1,4 +1,5 @@
 import { siteConfig } from '../../src/seo/siteConfig.js';
+import { homeContent } from '../../src/contents/home.content.js';
 import { shopContent } from '../../src/contents/shop.content.js';
 import { programsData } from '../../src/contents/programsData.content.js';
 import { serviceDetailsContent } from '../../src/contents/serviceDetails.content.js';
@@ -37,6 +38,10 @@ export async function resolvePageMetadata(pathname = '/') {
       canonical: `${baseDomain}/`,
       image: siteConfig.defaultOgImage,
       type: 'website',
+      preloadImages: [
+        { src: homeContent.slider[0].mobileBgImage, media: '(width < 768px)' },
+        { src: homeContent.slider[0].bgImage, media: '(width >= 768px)' }
+      ],
       schemas: [generateOrganizationSchema()]
     };
   }
@@ -706,9 +711,9 @@ export function buildHeadTagsHtml(meta) {
   // alongside these for any crawler or browser that executes JavaScript.
   const schemasHtmlTagged = schemasHtml.replace(/<script type="application\/ld\+json">/g, '<script type="application/ld+json" data-ssr-seo="true">');
 
-  const preloadHtml = meta.preloadImage
-    ? `<link rel="preload" as="image" href="${escapeHtml(meta.preloadImage)}" fetchpriority="high" data-ssr-seo="true" />\n    `
-    : '';
+  const preloadHtml = (meta.preloadImages ?? []).map(({ src, media }) =>
+    `<link rel="preload" as="image" href="${escapeHtml(src)}" media="${escapeHtml(media)}" fetchpriority="high" data-ssr-seo="true" />`
+  ).join('\n    ');
 
   return `
     ${preloadHtml}<title data-ssr-seo="true">${escapeHtml(meta.title)}</title>

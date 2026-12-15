@@ -136,6 +136,10 @@
       overflow: hidden !important;
       max-width: 100% !important;
     }
+    .main-slider-one .main-slider-one__single .image-layer { background-image: var(--slide-image); }
+    @media (width < 768px) {
+      .main-slider-one .main-slider-one__single .image-layer { background-image: var(--slide-image-mobile); }
+    }
     /* Give the first slide its final layout before the carousel initializes. */
     .main-slider-one .main-slider__carousel:not(.owl-loaded) { display: block; }
     .main-slider-one .main-slider__carousel:not(.owl-loaded) > .main-slider-one__single:not(:first-child) { display: none; }

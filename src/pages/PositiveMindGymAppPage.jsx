@@ -13,15 +13,15 @@ import SEO from '../seo/SEO';
 import { generateFAQSchema, generateMobileAppSchema, generateBreadcrumbSchema } from '../seo/schemas/schemaGenerators';
 import { mindGymAppFaqs } from '../contents/mindGymAppFaq.content';
 
-import imgDailyWorkout from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.46 PM (1).jpeg';
-import imgHomeMindScore from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.46 PM.jpeg';
-import imgAllModules from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.47 PM (1).jpeg';
-import imgMorningPractice from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.47 PM.jpeg';
-import imgStudentsCornerFull from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.48 PM (1).jpeg';
-import imgStudentsCornerTools from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.48 PM (2).jpeg';
-import imgBoxBreathing from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.48 PM.jpeg';
-import imgMorningPractice2 from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.49 PM (1).jpeg';
-import imgBookSession from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.49 PM.jpeg';
+import imgDailyWorkout from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.46 PM (1).webp';
+import imgHomeMindScore from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.46 PM.webp';
+import imgAllModules from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.47 PM (1).webp';
+import imgMorningPractice from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.47 PM.webp';
+import imgStudentsCornerFull from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.48 PM (1).webp';
+import imgStudentsCornerTools from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.48 PM (2).webp';
+import imgBoxBreathing from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.48 PM.webp';
+import imgMorningPractice2 from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.49 PM (1).webp';
+import imgBookSession from '../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.49 PM.webp';
 import appVideo from '../use_my_real_images_only.mp4';
 import { EMAIL_INPUT_PATTERN, EMAIL_INPUT_TITLE } from '../shared/email';
 
