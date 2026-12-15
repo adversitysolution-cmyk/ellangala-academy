@@ -34,6 +34,7 @@ import {
 } from '../db/communityStore.js';
 import { sendMail } from '../lib/mailer.js';
 import { rateLimit } from '../lib/rateLimit.js';
+import { emailError, normalizeEmail } from '../../src/shared/email.js';
 import { createNotification } from '../db/notificationStore.js';
 
 const router = asyncRouter();
@@ -270,10 +271,14 @@ router.get('/community/posts/:id/comments', async (req, res) => {
 
 // POST /api/community/posts/:id/comments
 router.post('/community/posts/:id/comments', async (req, res) => {
-  const { authorName, authorEmail, content, visitorId } = req.body;
+  const { authorName, content, visitorId } = req.body;
   if (!authorName?.trim() || !content?.trim()) {
     return res.status(400).json({ error: 'Name and comment text are required.' });
   }
+  // Email is optional on comments, but if given it must be a real address.
+  const emailProblem = emailError(req.body.authorEmail, { required: false });
+  if (emailProblem) return res.status(400).json({ error: emailProblem });
+  const authorEmail = normalizeEmail(req.body.authorEmail);
 
   // Ensure target post exists and is published
   const post = await getCommunityPostById(req.params.id, { includeDrafts: false });

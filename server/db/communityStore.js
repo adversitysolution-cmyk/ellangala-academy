@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 import { pool } from './pool.js';
 import { getDbEvents, getDbEnrollments } from './store.js';
 import { programsData } from '../../src/contents/programsData.content.js';
+import { normalizeEmail, isValidEmail, emailError } from '../../src/shared/email.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1504,11 +1505,32 @@ function sanitizeCommunityUser(u) {
   };
 }
 
+// True when another account (not excludeUserId) already uses this email.
+async function isCommunityEmailTaken(email, excludeUserId = null) {
+  const clean = normalizeEmail(email);
+  if (!pool) {
+    return Array.from(memoryStore.users.values()).some(
+      (u) => u.id !== excludeUserId && normalizeEmail(u.email) === clean
+    );
+  }
+  const [rows] = await pool.query(
+    'SELECT id FROM community_users WHERE LOWER(TRIM(email)) = ? AND id <> ? LIMIT 1',
+    [clean, excludeUserId || '']
+  );
+  return rows.length > 0;
+}
+
+const EMAIL_TAKEN_MESSAGE = 'An account with this email already exists. Please sign in, or use "Forgot password?" to reset it.';
+
 export async function createCommunityUser({ name, phone, email, password, avatarUrl, topics = [] }) {
   if (!name?.trim()) throw new Error('Full name is required.');
+  const emailProblem = emailError(email);
+  if (emailProblem) throw new Error(emailProblem);
+  const cleanEmail = normalizeEmail(email);
   const cleanPhone = normalizePhone(phone);
   if (!cleanPhone || cleanPhone.length < 7) throw new Error('Valid mobile number is required.');
   if (!password || String(password).length < 4) throw new Error('Password must be at least 4 characters.');
+  if (await isCommunityEmailTaken(cleanEmail)) throw new Error(EMAIL_TAKEN_MESSAGE);
 
   const userId = `USR-${crypto.randomBytes(8).toString('hex')}`;
   const nowIso = new Date().toISOString();
@@ -1529,7 +1551,7 @@ export async function createCommunityUser({ name, phone, email, password, avatar
       id: userId,
       name: name.trim(),
       phone: cleanPhone,
-      email: email?.trim() || '',
+      email: cleanEmail,
       passwordHash,
       avatarUrl: avatarUrl?.trim() || null,
       status: 'active',
@@ -1571,7 +1593,7 @@ export async function createCommunityUser({ name, phone, email, password, avatar
       userId,
       name.trim(),
       cleanPhone,
-      email?.trim() || '',
+      cleanEmail,
       passwordHash,
       avatarUrl?.trim() || null,
       JSON.stringify(userTopics),
@@ -1588,7 +1610,7 @@ export async function createCommunityUser({ name, phone, email, password, avatar
     id: userId,
     name: name.trim(),
     phone: cleanPhone,
-    email: email?.trim() || '',
+    email: cleanEmail,
     avatarUrl: avatarUrl?.trim() || null,
     topics: userTopics,
     token,
@@ -1628,8 +1650,13 @@ export function buildCommunityAuthLookup(identifier) {
   };
 }
 
+const INVALID_LOGIN_MESSAGE = 'Incorrect email or password. Please check and try again, or use "Forgot password?".';
+
+// Members sign in with email + password. Accounts created before email was
+// required can still sign in with their mobile number (or name) and are then
+// asked to add an email.
 export async function authenticateCommunityUser({ identifier, password }) {
-  if (!identifier?.trim()) throw new Error('Mobile number or name is required.');
+  if (!identifier?.trim()) throw new Error('Please enter your email address.');
   if (!password) throw new Error('Password is required.');
 
   const trimmed = identifier.trim();
@@ -1637,6 +1664,30 @@ export async function authenticateCommunityUser({ identifier, password }) {
   const now = new Date();
   const newToken = crypto.randomBytes(32).toString('hex');
   const newTokenExpiresAt = new Date(Date.now() + THIRTY_DAYS_MS).toISOString();
+
+  if (trimmed.includes('@')) {
+    if (!isValidEmail(trimmed)) throw new Error(emailError(trimmed));
+    const cleanEmail = normalizeEmail(trimmed);
+    let candidates;
+    if (!pool) {
+      candidates = Array.from(memoryStore.users.values()).filter((u) => normalizeEmail(u.email) === cleanEmail);
+    } else {
+      [candidates] = await pool.query('SELECT * FROM community_users WHERE LOWER(TRIM(email)) = ?', [cleanEmail]);
+    }
+    const found = candidates.find((u) => verifyCommunityPassword(password, u.passwordHash));
+    if (!found) throw new Error(INVALID_LOGIN_MESSAGE);
+
+    if (!pool) {
+      Object.assign(found, { token: newToken, tokenExpiresAt: newTokenExpiresAt, updatedAt: now.toISOString() });
+      savePersistentUsers(memoryStore.users);
+      return sanitizeCommunityUser(found);
+    }
+    await pool.query(
+      'UPDATE community_users SET token = ?, tokenExpiresAt = ?, updatedAt = ? WHERE id = ?',
+      [newToken, toDbDatetime(newTokenExpiresAt), toDbDatetime(now.toISOString()), found.id]
+    );
+    return sanitizeCommunityUser({ ...found, token: newToken, tokenExpiresAt: newTokenExpiresAt });
+  }
 
   if (!pool) {
     const trimmedLower = trimmed.toLowerCase();
@@ -1649,7 +1700,7 @@ export async function authenticateCommunityUser({ identifier, password }) {
 
     const found = candidates.find((u) => verifyCommunityPassword(password, u.passwordHash));
     if (!found) {
-      throw new Error('Invalid mobile number/name or password. Please verify your credentials.');
+      throw new Error(INVALID_LOGIN_MESSAGE);
     }
 
     // Refresh 30-day session token
@@ -1671,7 +1722,7 @@ export async function authenticateCommunityUser({ identifier, password }) {
 
   const userRow = candidates.find((u) => verifyCommunityPassword(password, u.passwordHash));
   if (!userRow) {
-    throw new Error('Invalid mobile number/name or password. Please verify your credentials.');
+    throw new Error(INVALID_LOGIN_MESSAGE);
   }
 
   // Refresh token in DB
@@ -1724,6 +1775,17 @@ export async function updateCommunityUserProfile(token, { name, avatarUrl, topic
   const user = await getCommunityUserByToken(token);
   if (!user) throw new Error('Authentication required.');
 
+  // Email is the sign-in and password-reset address: it can be changed but
+  // not removed, and must not belong to another account.
+  if (email !== undefined) {
+    const emailProblem = emailError(email);
+    if (emailProblem) throw new Error(emailProblem);
+    email = normalizeEmail(email);
+    if (await isCommunityEmailTaken(email, user.id)) {
+      throw new Error('Another account already uses this email address.');
+    }
+  }
+
   const nowIso = new Date().toISOString();
 
   if (!pool) {
@@ -1732,8 +1794,9 @@ export async function updateCommunityUserProfile(token, { name, avatarUrl, topic
     if (name?.trim()) raw.name = name.trim();
     if (avatarUrl !== undefined) raw.avatarUrl = avatarUrl;
     if (topics !== undefined) raw.topics = Array.isArray(topics) ? topics : [];
-    if (email !== undefined) raw.email = email.trim();
+    if (email !== undefined) raw.email = email;
     raw.updatedAt = nowIso;
+    savePersistentUsers(memoryStore.users);
     return sanitizeCommunityUser(raw);
   }
 
@@ -1754,7 +1817,7 @@ export async function updateCommunityUserProfile(token, { name, avatarUrl, topic
   }
   if (email !== undefined) {
     updates.push('email = ?');
-    params.push(email.trim());
+    params.push(email);
   }
 
   if (updates.length > 0) {
@@ -1812,14 +1875,10 @@ async function findCommunityUserByPhone(phone) {
   return candidates.length === 1 ? candidates[0] : null;
 }
 
-function normalizeEmail(email) {
-  return String(email || '').trim().toLowerCase();
-}
-
 // Email isn't a unique column, so only reset when exactly one account uses it.
 async function findCommunityUserByEmail(email) {
   const clean = normalizeEmail(email);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return null;
+  if (!isValidEmail(clean)) return null;
   let matches;
   if (!pool) {
     matches = Array.from(memoryStore.users.values()).filter((u) => normalizeEmail(u.email) === clean);
@@ -1873,7 +1932,7 @@ async function setCommunityUserPassword(userId, newPassword) {
 export async function requestCommunityPasswordReset(identifier, sendCode) {
   const raw = String(identifier || '').trim();
   if (raw.includes('@')) {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) throw new Error('Please enter a valid email address.');
+    if (!isValidEmail(raw)) throw new Error(emailError(raw));
   } else if (!normalizePhone(raw)) {
     throw new Error('Please enter your registered email address.');
   }

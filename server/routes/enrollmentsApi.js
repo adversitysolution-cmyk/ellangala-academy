@@ -1,3 +1,4 @@
+import { emailError, normalizeEmail } from '../../src/shared/email.js';
 import {
   getDbEnrollments,
   getDbEnrollmentById,
@@ -34,10 +35,10 @@ router.post('/enrollments', async (req, res) => {
   if (!(fullName || name) || !phone) {
     return res.status(400).json({ error: 'Name and phone are required.' });
   }
-  if (req.body.sourceType !== 'Event' && !/^\S+@\S+\.\S+$/.test(String(req.body.email || ''))) {
-    return res.status(400).json({ error: 'A valid email is required for enrollment.' });
-  }
-  const body = { ...req.body };
+  // Every registration form (event, program, enquiry) requires an email.
+  const emailProblem = emailError(req.body.email);
+  if (emailProblem) return res.status(400).json({ error: emailProblem });
+  const body = { ...req.body, email: normalizeEmail(req.body.email) };
   // Never trust client-sent payment fields; derive them from the event.
   delete body.amount;
   delete body.paymentStatus;

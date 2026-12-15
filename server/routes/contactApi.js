@@ -1,6 +1,7 @@
 import { getDbMessages, createDbMessage } from '../db/store.js';
 import { asyncRouter } from '../lib/asyncRouter.js';
 import { createNotification } from '../db/notificationStore.js';
+import { emailError, normalizeEmail } from '../../src/shared/email.js';
 
 const router = asyncRouter();
 
@@ -10,7 +11,9 @@ router.post('/contact', async (req, res) => {
   if (!name || !email || !message) {
     return res.status(400).json({ error: 'Name, email and message are required.' });
   }
-  const record = await createDbMessage(req.body);
+  const emailProblem = emailError(email);
+  if (emailProblem) return res.status(400).json({ error: emailProblem });
+  const record = await createDbMessage({ ...req.body, email: normalizeEmail(email) });
 
   createNotification({
     type: 'contact',

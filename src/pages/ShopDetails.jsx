@@ -15,6 +15,7 @@ import { useCart } from '../context/CartContext';
 import SEO from '../seo/SEO';
 import { generateBookSchema, generateBreadcrumbSchema } from '../seo/schemas/schemaGenerators';
 import { buildSeoTitle, truncateMetaDescription } from '../seo/seoTextHelpers';
+import { EMAIL_INPUT_PATTERN, EMAIL_INPUT_TITLE } from '../shared/email';
 
 const resolveProductImg = (item) => {
   if (!item) return '/assets/images/books/Bhagavadgeetha for Meaningful Life.png';
@@ -599,7 +600,7 @@ export default function ShopDetails() {
                                   <div className="col-lg-4">
                                     <div className="input-box">
                                       <div className="field-label">Email*</div>
-                                      <input type="email" name="femail" placeholder="Your email" required />
+                                      <input type="email" name="femail" placeholder="Your email" pattern={EMAIL_INPUT_PATTERN} title={EMAIL_INPUT_TITLE} autoComplete="email" required />
                                     </div>
                                   </div>
                                   <div className="col-lg-4">

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useCommunityAuth } from '../context/CommunityAuthContext';
 import { communityService } from '../services/communityService';
+import { emailError, isValidEmail } from '../../../shared/email';
 import '../styles/communityAuthModal.css';
 
 const ACADEMY_WHATSAPP = '919986744700';
@@ -77,10 +78,13 @@ export default function CommunityAuthModal() {
     closeAuthModal,
     login,
     signup,
-    resetPassword
+    resetPassword,
+    saveEmail,
+    user: currentUser
   } = useCommunityAuth();
 
-  const [tab, setTab] = useState('login'); // 'login' | 'signup' | 'forgot'
+  const [tab, setTab] = useState('login'); // 'login' | 'signup' | 'forgot' | 'add-email'
+  const [addEmailValue, setAddEmailValue] = useState('');
   const [signupStep, setSignupStep] = useState(1); // 1: Info, 2: Photo, 3: Topics
 
   // Form states
@@ -187,8 +191,16 @@ export default function CommunityAuthModal() {
 
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
-    if (!loginIdentifier.trim()) {
-      setError('Please enter your mobile number or name.');
+    const identifier = loginIdentifier.trim();
+    if (!identifier) {
+      setError('Please enter your email address.');
+      return;
+    }
+    // Email is the sign-in ID. A bare mobile number is still accepted for
+    // accounts created before email was required.
+    const isLegacyMobile = !identifier.includes('@') && identifier.replace(/[^\d]/g, '').length >= 8;
+    if (!isLegacyMobile && !isValidEmail(identifier)) {
+      setError(emailError(identifier));
       return;
     }
     if (!loginPassword) {
@@ -206,6 +218,24 @@ export default function CommunityAuthModal() {
       });
     } catch (err) {
       setError(err.message || 'Login failed. Please check your credentials.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddEmailSubmit = async (e) => {
+    e.preventDefault();
+    const problem = emailError(addEmailValue);
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    setError('');
+    setLoading(true);
+    try {
+      await saveEmail(addEmailValue.trim());
+    } catch (err) {
+      setError(err.message || 'Could not save your email. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -230,8 +260,9 @@ export default function CommunityAuthModal() {
 
   const handleResetRequest = async (e) => {
     e?.preventDefault();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resetEmail.trim())) {
-      setError('Please enter the email address you registered with.');
+    const resetProblem = emailError(resetEmail, { label: 'registered email address' });
+    if (resetProblem) {
+      setError(resetProblem);
       return;
     }
     setError('');
@@ -292,6 +323,11 @@ export default function CommunityAuthModal() {
       setError('Please enter your full name.');
       return;
     }
+    const signupEmailProblem = emailError(email);
+    if (signupEmailProblem) {
+      setError(signupEmailProblem);
+      return;
+    }
     const cleanPhone = phone.replace(/[^\d+]/g, '');
     if (!cleanPhone || cleanPhone.length < 8) {
       setError('Please enter a valid mobile number (at least 8 digits).');
@@ -331,12 +367,14 @@ export default function CommunityAuthModal() {
       await signup({
         name: name.trim(),
         phone: phone.trim(),
-        email: email.trim() || undefined,
+        email: email.trim(),
         password,
         avatarUrl: skipPhoto ? null : finalAvatarUrl,
         topics: selectedTopics
       });
     } catch (err) {
+      // Email problems (e.g. already registered) are fixed on the first step.
+      if (/email/i.test(err.message || '')) setSignupStep(1);
       setError(err.message || 'Signup failed. Please try again.');
     } finally {
       setLoading(false);
@@ -372,15 +410,17 @@ export default function CommunityAuthModal() {
             {tab === 'login' && 'Welcome Back to Community'}
             {tab === 'signup' && 'Join Ellangala Community'}
             {tab === 'forgot' && 'Reset Your Password'}
+            {tab === 'add-email' && 'Add Your Email'}
           </h3>
           <p className="community-auth-subtitle">
             {tab === 'login' && 'Sign in to access your registered workshops, discussions, and learning journey.'}
             {tab === 'signup' && 'A mindful space for wisdom, personal growth, and reflective living.'}
             {tab === 'forgot' && "Enter the email address you registered with and we'll send you a code to set a new password."}
+            {tab === 'add-email' && `Welcome back${currentUser?.name ? `, ${currentUser.name.split(' ')[0]}` : ''}! Members now sign in with their email. Add yours so you can sign in and reset your password any time.`}
           </p>
 
           {/* Optional context notice */}
-          {authModalNotice && tab !== 'forgot' && (
+          {authModalNotice && tab !== 'forgot' && tab !== 'add-email' && (
             <div className="community-auth-context-notice">
               <AlertCircle size={15} style={{ flexShrink: 0 }} />
               <span>{authModalNotice}</span>
@@ -389,7 +429,7 @@ export default function CommunityAuthModal() {
         </div>
 
         {/* Tab Switcher */}
-        {tab !== 'forgot' && (
+        {tab !== 'forgot' && tab !== 'add-email' && (
         <div className="community-auth-tabs">
           <button
             type="button"
@@ -429,18 +469,24 @@ export default function CommunityAuthModal() {
         {tab === 'login' && (
           <form onSubmit={handleLoginSubmit} className="community-auth-form">
             <div className="community-auth-input-group">
-              <label>Mobile Number or Name <span className="req">*</span></label>
+              <label>Email Address <span className="req">*</span></label>
               <div className="community-auth-input-wrap">
-                <Phone size={17} className="input-icon" />
+                <Mail size={17} className="input-icon" />
                 <input
                   type="text"
-                  placeholder="Enter your registered mobile or name"
+                  inputMode="email"
+                  placeholder="you@gmail.com"
                   value={loginIdentifier}
                   onChange={(e) => setLoginIdentifier(e.target.value)}
                   autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   required
                 />
               </div>
+              <p className="community-auth-field-hint">
+                Joined before email sign-in? You can still use your mobile number once, then add your email.
+              </p>
             </div>
 
             <div className="community-auth-input-group">
@@ -511,6 +557,45 @@ export default function CommunityAuthModal() {
                 Create Account here
               </button>
             </div>
+          </form>
+        )}
+
+        {/* ============================================================== */}
+        {/* ADD EMAIL (older accounts created without one) */}
+        {/* ============================================================== */}
+        {tab === 'add-email' && (
+          <form onSubmit={handleAddEmailSubmit} className="community-auth-form">
+            <div className="community-auth-input-group">
+              <label>Email Address <span className="req">*</span></label>
+              <div className="community-auth-input-wrap">
+                <Mail size={17} className="input-icon" />
+                <input
+                  type="email"
+                  inputMode="email"
+                  placeholder="you@gmail.com"
+                  value={addEmailValue}
+                  onChange={(e) => setAddEmailValue(e.target.value)}
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  required
+                />
+              </div>
+            </div>
+
+            <button type="submit" className="community-auth-submit-btn" disabled={loading}>
+              {loading ? (
+                <span className="btn-spinner-wrap">
+                  <span className="btn-spinner" />
+                  <span>Saving...</span>
+                </span>
+              ) : (
+                <>
+                  <span>Save Email &amp; Continue</span>
+                  <ArrowRight size={17} />
+                </>
+              )}
+            </button>
           </form>
         )}
 
@@ -732,7 +817,25 @@ export default function CommunityAuthModal() {
                 </div>
 
                 <div className="community-auth-input-group">
-                  <label>Mobile Number <span className="req">* (Used for Login)</span></label>
+                  <label>Email Address <span className="req">* (Used for Login)</span></label>
+                  <div className="community-auth-input-wrap">
+                    <Mail size={17} className="input-icon" />
+                    <input
+                      type="email"
+                      inputMode="email"
+                      placeholder="e.g. arjun@gmail.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="community-auth-input-group">
+                  <label>Mobile Number <span className="req">*</span></label>
                   <div className="community-auth-input-wrap">
                     <Phone size={17} className="input-icon" />
                     <input
@@ -745,18 +848,6 @@ export default function CommunityAuthModal() {
                   </div>
                 </div>
 
-                <div className="community-auth-input-group">
-                  <label>Email Address <span className="optional">(Optional)</span></label>
-                  <div className="community-auth-input-wrap">
-                    <Mail size={17} className="input-icon" />
-                    <input
-                      type="email"
-                      placeholder="e.g. arjun@example.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                    />
-                  </div>
-                </div>
 
                 <div className="community-auth-input-group">
                   <label>Password <span className="req">*</span></label>

@@ -644,3 +644,11 @@ a.community-auth-whatsapp-btn svg {
   opacity: 0.6;
   cursor: default;
 }
+
+.community-auth-field-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #64748B;
+  text-align: left;
+}

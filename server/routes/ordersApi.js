@@ -1,3 +1,4 @@
+import { emailError, normalizeEmail } from '../../src/shared/email.js';
 import {
   getDbOrders,
   getDbOrderById,
@@ -38,10 +39,13 @@ router.post('/orders', async (req, res) => {
   if (!firstName || !phone || !streetAddress) {
     return res.status(400).json({ error: 'Name, phone and delivery address are required.' });
   }
+  // The order confirmation and tracking both rely on the checkout email.
+  const emailProblem = emailError(req.body.email);
+  if (emailProblem) return res.status(400).json({ error: emailProblem });
   // Re-check any coupon server-side — never trust the browser's discount amount.
   // ponytail: subtotal still comes from the client; recompute it from DB product
   // prices if order-total tampering becomes a real concern.
-  const payload = { ...req.body };
+  const payload = { ...req.body, email: normalizeEmail(req.body.email) };
   if (payload.couponCode) {
     const subtotal = Number(payload.subtotal) || 0;
     const check = await validateDbCoupon(payload.couponCode, subtotal);
