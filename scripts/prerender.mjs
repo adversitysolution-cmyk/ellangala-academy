@@ -44,13 +44,16 @@ async function getRoutes() {
 }
 
 async function snapshot(page, route) {
-  const response = await page.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
-  if (!response?.ok()) throw new Error(`Page returned HTTP ${response?.status()}`);
+  const url = `${baseUrl}${route}`;
+  const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw new Error(`Page returned HTTP ${response.status}`);
   const initialHtml = await response.text();
-  if (!contentRegion.test(initialHtml) || response.url() !== `${baseUrl}${route}`) {
+  if (!contentRegion.test(initialHtml) || response.url !== url) {
     throw new Error('Expected a canonical page with a snapshot insertion point.');
   }
 
+  const renderedResponse = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 15000 });
+  if (!renderedResponse?.ok()) throw new Error(`Browser received HTTP ${renderedResponse?.status()}`);
   const main = page.locator('#root .page-wrapper');
   await main.waitFor({ state: 'attached', timeout: 10000 });
   if (asyncLists.has(route)) {
