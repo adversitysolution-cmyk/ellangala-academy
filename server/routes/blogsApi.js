@@ -13,8 +13,7 @@ import { asyncRouter } from '../lib/asyncRouter.js';
 const router = asyncRouter();
 
 // Public: GET /api/blogs (Returns published blogs by default)
-router.get('/blogs', async (req, res) => {
-  const { status, all } = req.query;
+router.get(['/blogs', '/admin/blogs'], async (req, res) => {
   let dbBlogs = [];
   try {
     dbBlogs = await getDbBlogs();
@@ -52,16 +51,11 @@ router.get('/blogs', async (req, res) => {
     }
   }
 
-  if (all === 'true' || status === 'all') {
-    return res.json(allMerged);
-  }
-  const statusFilter = status || 'published';
-  const blogs = allMerged.filter(b => (b.status || 'published') === statusFilter);
-  res.json(blogs);
+  res.json(req.adminEmail ? allMerged : allMerged.filter((record) => (record.status || 'published') === 'published'));
 });
 
 // Public: GET /api/blogs/:slug
-router.get('/blogs/:slug', async (req, res) => {
+router.get(['/blogs/:slug', '/admin/blogs/:slug'], async (req, res) => {
   const { slug } = req.params;
   let blog = null;
   try {
@@ -94,7 +88,7 @@ router.get('/blogs/:slug', async (req, res) => {
     return res.status(404).json({ error: 'Blog post not found' });
   }
 
-  if (blog.status !== 'published' && req.query.admin !== 'true') {
+  if (blog.status !== 'published' && !req.adminEmail) {
     return res.status(404).json({ error: 'Blog post not found' });
   }
 

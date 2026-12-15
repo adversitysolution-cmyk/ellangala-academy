@@ -9,10 +9,10 @@ export const enrollmentService = {
     return adminFetch(`/admin/enrollments/${id}`);
   },
 
-  async addEnrollment(formData) {
+  async addEnrollment(formData, token) {
     const res = await fetch('/api/enrollments', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify(formData)
     });
     if (!res.ok) {

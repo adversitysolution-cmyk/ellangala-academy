@@ -1,5 +1,14 @@
 const API_BASE = '/api';
 
+function memberHeaders() {
+  try {
+    const token = JSON.parse(localStorage.getItem('ellangala_community_session'))?.token;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
+
 export const communityService = {
   getVisitorId() {
     try {
@@ -59,44 +68,37 @@ export const communityService = {
   },
 
   async getPosts({ category, filter = 'latest', page = 1, limit = 10, search = '' } = {}) {
-    const visitorId = this.getVisitorId();
     const params = new URLSearchParams();
     if (category && category !== 'all') params.append('category', category);
     if (filter && filter !== 'all') params.append('filter', filter);
     if (search) params.append('search', search);
     params.append('page', String(page));
     params.append('limit', String(limit));
-    params.append('visitorId', visitorId);
 
-    const res = await fetch(`${API_BASE}/community/posts?${params.toString()}`);
+    const res = await fetch(`${API_BASE}/community/posts?${params.toString()}`, { headers: memberHeaders() });
     if (!res.ok) throw new Error('Could not load community posts.');
     return res.json();
   },
 
   async getPostById(id) {
-    const visitorId = this.getVisitorId();
-    const res = await fetch(`${API_BASE}/community/posts/${encodeURIComponent(id)}?visitorId=${encodeURIComponent(visitorId)}`);
+    const res = await fetch(`${API_BASE}/community/posts/${encodeURIComponent(id)}`, { headers: memberHeaders() });
     if (!res.ok) throw new Error('Could not load post details.');
     return res.json();
   },
 
   async toggleLike(postId) {
-    const visitorId = this.getVisitorId();
     const res = await fetch(`${API_BASE}/community/posts/${encodeURIComponent(postId)}/like`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ visitorId })
+      headers: memberHeaders()
     });
     if (!res.ok) throw new Error('Could not update like.');
     return res.json();
   },
 
   async toggleSave(postId) {
-    const visitorId = this.getVisitorId();
     const res = await fetch(`${API_BASE}/community/posts/${encodeURIComponent(postId)}/save`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ visitorId })
+      headers: memberHeaders()
     });
     if (!res.ok) throw new Error('Could not save post.');
     return res.json();
@@ -108,17 +110,11 @@ export const communityService = {
     return res.json();
   },
 
-  async postComment(postId, { authorName, authorEmail, content }) {
-    const visitorId = this.getVisitorId();
+  async postComment(postId, { content }) {
     const res = await fetch(`${API_BASE}/community/posts/${encodeURIComponent(postId)}/comments`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        authorName,
-        authorEmail,
-        content,
-        visitorId
-      })
+      headers: { ...memberHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content })
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));

@@ -5,11 +5,7 @@ const API_BASE = '/api';
 
 export const eventService = {
   async getEvents() {
-    try {
-      const res = await fetch(`${API_BASE}/events?all=true`);
-      if (res.ok) return res.json();
-    } catch (_) {}
-    return initialEvents;
+    return adminFetch('/admin/events');
   },
 
   async getPublishedEvents() {
@@ -37,15 +33,12 @@ export const eventService = {
       const res = await fetch(`${API_BASE}/events/${encodeURIComponent(slug)}`);
       if (res.ok) return res.json();
     } catch (_) {}
-    return initialEvents.find(e => e.slug === slug || e.id === slug) || null;
+    return initialEvents.find(e => ['published', 'cancelled', 'completed'].includes(e.status)
+      && (e.slug === slug || e.id === slug)) || null;
   },
 
   async getEventById(id) {
-    try {
-      const res = await fetch(`${API_BASE}/events/${encodeURIComponent(id)}?admin=true`);
-      if (res.ok) return res.json();
-    } catch (_) {}
-    return initialEvents.find(e => e.id === id || e.slug === id) || null;
+    return adminFetch(`/admin/events/${encodeURIComponent(id)}`).catch(() => null);
   },
 
   async createEvent(data) {

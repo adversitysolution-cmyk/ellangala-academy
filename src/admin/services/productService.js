@@ -4,9 +4,7 @@ const API_BASE = '/api';
 
 export const productService = {
   async getProducts() {
-    const res = await fetch(`${API_BASE}/products?all=true`);
-    if (!res.ok) throw new Error('Could not load products.');
-    return res.json();
+    return adminFetch('/admin/products');
   },
 
   async getPublishedProducts() {
@@ -16,8 +14,8 @@ export const productService = {
   },
 
   async getProductById(id, { admin = true } = {}) {
-    const qs = admin ? '?admin=true' : '';
-    const res = await fetch(`${API_BASE}/products/${encodeURIComponent(id)}${qs}`);
+    if (admin) return adminFetch(`/admin/products/${encodeURIComponent(id)}`).catch(() => null);
+    const res = await fetch(`${API_BASE}/products/${encodeURIComponent(id)}`);
     if (!res.ok) return null;
     return res.json();
   },

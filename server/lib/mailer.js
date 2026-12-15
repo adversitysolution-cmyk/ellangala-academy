@@ -10,6 +10,9 @@ const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || 'localhost',
   port,
   secure: port === 465,
+  requireTLS: hasAuth && port !== 465,
+  disableFileAccess: true,
+  disableUrlAccess: true,
   ignoreTLS: !hasAuth,
   auth: hasAuth ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined
 });
@@ -24,7 +27,7 @@ export async function sendMail({ to, subject, text, html }) {
     await transporter.sendMail({ from: MAIL_FROM, to, subject, text, html });
     return true;
   } catch (err) {
-    console.error(`Failed to send email to ${to}:`, err.message);
+    console.error('Email delivery failed:', err.code || err.name);
     return false;
   }
 }

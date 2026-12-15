@@ -1,6 +1,10 @@
+import { checkoutShipping } from '../../src/shared/checkoutShipping.js';
+import { shopContent } from '../../src/contents/shop.content.js';
+import { createCheckoutProof } from '../lib/checkoutProof.js';
 import { emailError, normalizeEmail } from '../../src/shared/email.js';
 import {
   getDbOrders,
+  getDbProducts,
   getDbOrderById,
   createDbOrder,
   updateDbOrderStatus,
@@ -26,8 +30,7 @@ function sendOrderStatusEmail(order) {
   return sendMail({
     to: order.email,
     subject: `Your order ${order.id} ${statusPhrase}`,
-    text: `Hi ${order.customerName || ''},\n\nYour order ${order.id} ${statusPhrase}.\n\nTrack your order: ${trackUrl}\n\n— Ellangala’s Academy`,
-    html: `<p>Hi ${order.customerName || ''},</p><p>Your order <strong>${order.id}</strong> ${statusPhrase}.</p><p><a href="${trackUrl}">Track your order</a></p><p>— Ellangala’s Academy</p>`
+    text: `Hi ${order.customerName || ''},\n\nYour order ${order.id} ${statusPhrase}.\n\nTrack your order: ${trackUrl}\n\n— Ellangala’s Academy`
   });
 }
 
@@ -35,30 +38,71 @@ const router = asyncRouter();
 
 // Public: POST /api/orders (checkout submission)
 router.post('/orders', async (req, res) => {
-  const { firstName, phone, streetAddress } = req.body || {};
+  const limits = { firstName: 100, lastName: 100, phone: 40, streetAddress: 500,
+    email: 254, state: 100, city: 100, zipcode: 30, country: 100, orderNotes: 2000 };
+  const address = {};
+  for (const [key, max] of Object.entries(limits)) {
+    const value = req.body?.[key] ?? '';
+    if (typeof value !== 'string' || value.length > max) {
+      return res.status(400).json({ error: 'A checkout field is invalid or too long.' });
+    }
+    address[key] = value.trim();
+  }
+  const { firstName, phone, streetAddress } = address;
   if (!firstName || !phone || !streetAddress) {
     return res.status(400).json({ error: 'Name, phone and delivery address are required.' });
   }
   // The order confirmation and tracking both rely on the checkout email.
-  const emailProblem = emailError(req.body.email);
+  const emailProblem = emailError(address.email);
   if (emailProblem) return res.status(400).json({ error: emailProblem });
-  // Re-check any coupon server-side — never trust the browser's discount amount.
-  // ponytail: subtotal still comes from the client; recompute it from DB product
-  // prices if order-total tampering becomes a real concern.
-  const payload = { ...req.body, email: normalizeEmail(req.body.email) };
-  if (payload.couponCode) {
-    const subtotal = Number(payload.subtotal) || 0;
-    const check = await validateDbCoupon(payload.couponCode, subtotal);
-    if (!check.ok) {
-      return res.status(400).json({ error: check.error, couponRejected: true });
-    }
-    payload.discountAmount = check.discount;
-    payload.total = Math.max(0, subtotal - check.discount + (Number(payload.shipping) || 0));
-    payload.couponCode = check.coupon.code;
-  } else {
-    payload.couponCode = null;
-    payload.discountAmount = 0;
+  const { cartItems } = req.body;
+  if (!Array.isArray(cartItems) || cartItems.length === 0 || cartItems.length > 40) {
+    return res.status(400).json({ error: 'Your order must include between 1 and 40 items.' });
   }
+
+  const catalog = new Map(shopContent.shop.products.map((product) => [product.id, product]));
+  for (const product of await getDbProducts()) catalog.set(product.id, product);
+  const quantities = new Map();
+  for (const item of cartItems) {
+    const quantity = item?.quantity;
+    if (typeof item?.id !== 'string' || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+      return res.status(400).json({ error: 'Check the item quantities in your cart.' });
+    }
+    quantities.set(item.id, (quantities.get(item.id) || 0) + quantity);
+  }
+  const products = [];
+  for (const [id, quantity] of quantities) {
+    const product = catalog.get(id);
+    const price = product?.numericPrice ?? Number(String(product?.price || '').replace(/[₹,\s]/g, ''));
+    if (!product || (product.status && product.status !== 'published') || product.inStock === false
+      || quantity > 99 || (product.stock != null && quantity > product.stock)
+      || !Number.isFinite(price) || price <= 0) {
+      return res.status(400).json({ error: 'An item or quantity in your cart is unavailable.' });
+    }
+    products.push({ id, quantity, price, title: product.title, img: product.image || product.img, link: `/shop/${id}` });
+  }
+
+  const { state, country } = address;
+  const subtotal = products.reduce((total, item) => total + item.price * item.quantity, 0);
+  const shipping = checkoutShipping(subtotal, state, country);
+  const payload = {
+    ...address,
+    email: normalizeEmail(address.email),
+    cartItems: products,
+    subtotal,
+    shipping,
+    couponCode: null,
+    discountAmount: 0,
+    paymentMethod: req.body.paymentMethod === 'online' ? 'online' : 'cod'
+  };
+  if (req.body.couponCode) {
+    if (typeof req.body.couponCode !== 'string') return res.status(400).json({ error: 'Invalid coupon.' });
+    const check = await validateDbCoupon(req.body.couponCode, subtotal);
+    if (!check.ok) return res.status(400).json({ error: check.error, couponRejected: true });
+    payload.discountAmount = check.discount;
+    payload.couponCode = check.coupon.code;
+  }
+  payload.total = Math.max(0, subtotal - payload.discountAmount + shipping);
 
   const order = await createDbOrder(payload);
 
@@ -72,7 +116,7 @@ router.post('/orders', async (req, res) => {
     metadata: { orderId: order.id }
   }).catch?.(() => {});
 
-  res.status(201).json(order);
+  res.status(201).json({ ...order, checkoutProof: createCheckoutProof('order', order.id) });
 
   // ponytail: counts usage at order-placement, so an abandoned online payment
   // still consumes one. Move to the payment-verify step if that matters.
@@ -86,7 +130,7 @@ router.post('/orders', async (req, res) => {
 // Public: POST /api/orders/track (order ID + email/phone lookup)
 router.post('/orders/track', async (req, res) => {
   const { orderId, contact } = req.body || {};
-  if (!orderId || !contact) {
+  if (typeof orderId !== 'string' || typeof contact !== 'string' || !orderId.trim() || !contact.trim()) {
     return res.status(400).json({ error: 'Order ID and the email or phone used at checkout are required.' });
   }
 

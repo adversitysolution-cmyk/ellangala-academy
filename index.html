@@ -2,15 +2,6 @@
 <html lang="en">
 
 <head>
-  <!-- Google Tag Manager -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KWG628JN"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-  </script>
-  <!-- End Google Tag Manager -->
-
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- favicons Icons -->
@@ -47,27 +38,7 @@
   <meta name="twitter:image" content="https://ellangala.com/assets/images/og-share-card.jpg" data-ssr-seo="true" />
   <!-- /SEO_HEAD_INJECTION -->
 
-  <!-- Google Fonts (Non-Render-Blocking) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style"
-    href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Great+Vibes&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Kumbh+Sans:wght@200;300;400;500;600;700;800;900&family=Manrope:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" />
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Great+Vibes&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Kumbh+Sans:wght@200;300;400;500;600;700;800;900&family=Manrope:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
-    media="print" onload="this.media='all'" />
-  <noscript>
-    <link rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Great+Vibes&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Kumbh+Sans:wght@200;300;400;500;600;700;800;900&family=Manrope:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" />
-  </noscript>
-
-  <!-- Google Analytics / GA4 Tracking Setup -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-D88P4F0878"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-D88P4F0878', { send_page_view: true });
-  </script>
+  <script defer src="/assets/js/analytics.js"></script>
 
   <!-- Core Layout & CLS Prevention Styles -->
   <style>
@@ -181,21 +152,30 @@
 
   <!-- Core Layout & Typography CSS (Render Critical) -->
   <link rel="stylesheet" href="/assets/vendors/bootstrap/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="/assets/vendors/swiper/swiper.min.css" />
-  <link rel="stylesheet" href="/assets/vendors/owl-carousel/owl.carousel.min.css" />
-  <link rel="stylesheet" href="/assets/vendors/owl-carousel/owl.theme.default.min.css" />
   <link rel="stylesheet" href="/assets/css/uterpy.css" />
   <link rel="stylesheet" href="/assets/css/uterpy-responsive.css" />
 
-  <!-- Non-Render-Blocking Interactive Widget CSS -->
-  <!-- Icon fonts & scroll-in animations: never part of the LCP element,
-       so they're deferred like the widget CSS below instead of blocking
-       first paint on every page (was previously ~150KB of render-blocking
-       CSS across these 4 files alone). -->
-  <link rel="stylesheet" href="/assets/vendors/animate/animate.min.css" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="/assets/vendors/animate/custom-animate.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="/assets/vendors/fontawesome/css/all.min.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="/assets/vendors/flaticon/style.css" media="print" onload="this.media='all'" />
+  <template id="legacy-page-styles">
+  <!-- Google Fonts (Non-Render-Blocking) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Great+Vibes&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Kumbh+Sans:wght@200;300;400;500;600;700;800;900&family=Manrope:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Great+Vibes&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Kumbh+Sans:wght@200;300;400;500;600;700;800;900&family=Manrope:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+    media="print" onload="this.media='all'" />
+  <noscript>
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Great+Vibes&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Kumbh+Sans:wght@200;300;400;500;600;700;800;900&family=Manrope:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" />
+  </noscript>
+
+  <link rel="stylesheet" href="/assets/vendors/swiper/swiper.min.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/assets/vendors/owl-carousel/owl.carousel.min.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/assets/vendors/owl-carousel/owl.theme.default.min.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/assets/vendors/animate/animate.min.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/assets/vendors/animate/custom-animate.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="/assets/vendors/jarallax/jarallax.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="/assets/vendors/jquery-magnific-popup/jquery.magnific-popup.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="/assets/vendors/nouislider/nouislider.min.css" media="print" onload="this.media='all'" />
@@ -210,6 +190,7 @@
   <link rel="stylesheet" href="/assets/vendors/jquery-ui/jquery-ui.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="/assets/vendors/timepicker/timePicker.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="/assets/vendors/polyglot-language-switcher/polyglot-language-switcher.css" media="print" onload="this.media='all'" />
+  </template>
 </head>
 
 <body class="custom-cursor">
@@ -223,34 +204,6 @@
     <!-- /PAGE_CONTENT -->
   </div>
 
-  <!-- Vendor Scripts (Deferred for Performance) -->
-  <script defer src="/assets/vendors/jquery/jquery-3.6.0.min.js"></script>
-  <script defer src="/assets/vendors/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script defer src="/assets/vendors/jarallax/jarallax.min.js"></script>
-  <script defer src="/assets/vendors/jquery-ajaxchimp/jquery.ajaxchimp.min.js"></script>
-  <script defer src="/assets/vendors/jquery-appear/jquery.appear.min.js"></script>
-  <script defer src="/assets/vendors/jquery-circle-progress/jquery.circle-progress.min.js"></script>
-  <script defer src="/assets/vendors/jquery-magnific-popup/jquery.magnific-popup.min.js"></script>
-  <script defer src="/assets/vendors/jquery-validate/jquery.validate.min.js"></script>
-  <script defer src="/assets/vendors/nouislider/nouislider.min.js"></script>
-  <script defer src="/assets/vendors/odometer/odometer.min.js"></script>
-  <script defer src="/assets/vendors/swiper/swiper.min.js"></script>
-  <script defer src="/assets/vendors/tiny-slider/tiny-slider.min.js"></script>
-  <script defer src="/assets/vendors/wnumb/wNumb.min.js"></script>
-  <script defer src="/assets/vendors/wow/wow.js"></script>
-  <script defer src="/assets/vendors/isotope/isotope.js"></script>
-  <script defer src="/assets/vendors/countdown/countdown.min.js"></script>
-  <script defer src="/assets/vendors/owl-carousel/owl.carousel.min.js"></script>
-  <script defer src="/assets/vendors/bxslider/jquery.bxslider.min.js"></script>
-  <script defer src="/assets/vendors/bootstrap-select/js/bootstrap-select.min.js"></script>
-  <script defer src="/assets/vendors/vegas/vegas.min.js"></script>
-  <script defer src="/assets/vendors/jquery-ui/jquery-ui.js"></script>
-  <script defer src="/assets/vendors/timepicker/timePicker.js"></script>
-  <script defer src="/assets/vendors/circleType/jquery.circleType.js"></script>
-  <script defer src="/assets/vendors/circleType/jquery.lettering.min.js"></script>
-  <script defer src="/assets/vendors/polyglot-language-switcher/jquery.polyglot.language.switcher.js"></script>
-
-  <!-- React Main Entry Point -->
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

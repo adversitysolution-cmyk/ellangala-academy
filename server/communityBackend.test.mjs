@@ -118,23 +118,23 @@ async function runTests() {
     // TEST C: Social Preview & Open Graph Metadata for Published Post
     // ------------------------------------------------------------------------
     const pubMeta = await resolvePageMetadata(`/community/posts/${publishedPost.id}`);
-    assert.equal(pubMeta.title, `${publishedPost.title} | Ellangala Community`);
+    assert.equal(pubMeta.title, `${publishedPost.title} | Ellangala Feed`);
     assert.ok(pubMeta.description.includes('Gratitude is an evidence-based cognitive practice'));
-    assert.equal(pubMeta.canonical, `https://ellangala.com/community/posts/${publishedPost.id}`);
+    assert.equal(pubMeta.canonical, `https://ellangala.com/feed/posts/${publishedPost.id}`);
     assert.equal(pubMeta.type, 'article');
     assert.ok(pubMeta.image.includes('/uploads/gratitude-reflection.jpg'));
     console.log('✅ C. OpenGraph social preview metadata verified (og:title, og:description, og:image, og:url, og:type).');
 
     // Root Community Feed Metadata
     const rootCommunityMeta = await resolvePageMetadata('/community');
-    assert.equal(rootCommunityMeta.title, 'Community Feed & Mind Training Discussions | Ellangala’s Academy');
-    assert.equal(rootCommunityMeta.canonical, 'https://ellangala.com/community');
+    assert.equal(rootCommunityMeta.title, 'Ellangala Feed | Daily Mind Training & Wisdom');
+    assert.equal(rootCommunityMeta.canonical, 'https://ellangala.com/feed');
     console.log('✅ D. Root community feed metadata verified.');
 
     // ------------------------------------------------------------------------
     // TEST D: WhatsApp Link Formatting Verification
     // ------------------------------------------------------------------------
-    const shareUrl = `https://ellangala.com/community/posts/${publishedPost.id}`;
+    const shareUrl = `https://ellangala.com/feed/posts/${publishedPost.id}`;
     const formattedWhatsAppText = `*${publishedPost.title}*\n\nRead this positive psychology reflection by Dr. Naveen Ellangala on Ellangala's Academy Community:\n${shareUrl}`;
     const encodedWhatsAppUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(formattedWhatsAppText)}`;
 

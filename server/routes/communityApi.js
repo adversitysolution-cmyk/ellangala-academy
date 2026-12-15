@@ -33,8 +33,8 @@ import {
   resetCommunityPasswordWithCode
 } from '../db/communityStore.js';
 import { sendMail } from '../lib/mailer.js';
+import { validateUpload, removeInvalidUploads } from '../lib/uploadValidation.js';
 import { rateLimit } from '../lib/rateLimit.js';
-import { emailError, normalizeEmail } from '../../src/shared/email.js';
 import { createNotification } from '../db/notificationStore.js';
 
 const router = asyncRouter();
@@ -70,19 +70,21 @@ const communityUpload = multer({
 });
 
 function extractBearerToken(req) {
-  const auth = req.headers.authorization || '';
-  if (auth.startsWith('Bearer ')) {
-    return auth.slice(7).trim();
-  }
-  return req.query.token || req.body?.token || null;
+  return req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1] || null;
 }
 
-// ============================================================================
-// COMMUNITY AUTHENTICATION & SESSIONS (30-Day Persistence)
-// ============================================================================
+async function requireMember(req, res, next) {
+  const user = await getCommunityUserByToken(extractBearerToken(req));
+  if (!user) return res.status(401).json({ error: 'Please sign in to continue.' });
+  req.member = user;
+  next();
+}
+
+const signInLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20 });
+const signUpLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10 });
 
 // POST /api/community/auth/signup
-router.post('/community/auth/signup', async (req, res) => {
+router.post('/community/auth/signup', signUpLimiter, async (req, res) => {
   const { name, phone, email, password, avatarUrl, topics } = req.body;
   try {
     const user = await createCommunityUser({ name, phone, email, password, avatarUrl, topics });
@@ -110,7 +112,7 @@ router.post('/community/auth/signup', async (req, res) => {
 });
 
 // POST /api/community/auth/login
-router.post('/community/auth/login', async (req, res) => {
+router.post('/community/auth/login', signInLimiter, async (req, res) => {
   const { identifier, password } = req.body;
   try {
     const user = await authenticateCommunityUser({ identifier, password });
@@ -205,25 +207,27 @@ router.patch('/community/auth/profile', async (req, res) => {
 });
 
 // POST /api/community/auth/upload-avatar
-router.post('/community/auth/upload-avatar', (req, res) => {
-  communityUpload.single('avatar')(req, res, (err) => {
+router.post('/community/auth/upload-avatar', signUpLimiter, (req, res) => {
+  communityUpload.single('avatar')(req, res, async (err) => {
     if (err) return res.status(400).json({ error: err.message });
     if (!req.file) return res.status(400).json({ error: 'No avatar image uploaded.' });
+    if (!await validateUpload(req.file, { imageOnly: true }).catch(() => false)) {
+      await removeInvalidUploads([req.file]);
+      return res.status(400).json({ error: 'File contents do not match an accepted image format.' });
+    }
     res.json({ avatarUrl: `/uploads/${req.file.filename}` });
   });
 });
 
 // GET /api/community/user/learning
-router.get('/community/user/learning', async (req, res) => {
-  const token = extractBearerToken(req);
-  const data = await getCommunityUserLearning(token);
+router.get('/community/user/learning', requireMember, async (req, res) => {
+  const data = await getCommunityUserLearning(req.member);
   res.json(data);
 });
 
 // GET /api/community/user/workshops
-router.get('/community/user/workshops', async (req, res) => {
-  const token = extractBearerToken(req);
-  const data = await getCommunityUserWorkshops(token);
+router.get('/community/user/workshops', requireMember, async (req, res) => {
+  const data = await getCommunityUserWorkshops(req.member);
   res.json(data);
 });
 
@@ -239,7 +243,9 @@ router.get('/community/categories', async (req, res) => {
 
 // GET /api/community/posts
 router.get('/community/posts', async (req, res) => {
-  const { category, filter, page, limit, search, visitorId } = req.query;
+  const { category, filter, page, limit, search } = req.query;
+  const visitorId = (await getCommunityUserByToken(extractBearerToken(req)))?.id;
+  if (filter === 'saved' && !visitorId) return res.status(401).json({ error: 'Please sign in to see saved posts.' });
   const result = await getCommunityPosts({
     category,
     filter,
@@ -254,7 +260,7 @@ router.get('/community/posts', async (req, res) => {
 
 // GET /api/community/posts/:id
 router.get('/community/posts/:id', async (req, res) => {
-  const { visitorId } = req.query;
+  const visitorId = (await getCommunityUserByToken(extractBearerToken(req)))?.id;
   const post = await getCommunityPostById(req.params.id, { includeDrafts: false, visitorId });
   if (!post) {
     return res.status(404).json({ error: 'Post not found or not published.' });
@@ -265,20 +271,23 @@ router.get('/community/posts/:id', async (req, res) => {
 // GET /api/community/posts/:id/comments
 router.get('/community/posts/:id/comments', async (req, res) => {
   const { page, limit } = req.query;
-  const result = await getCommunityComments(req.params.id, { page, limit, includeHidden: false });
-  res.json(result);
+  const post = await getCommunityPostById(req.params.id, { includeDrafts: false });
+  if (!post) return res.status(404).json({ error: 'Post not found.' });
+  const result = await getCommunityComments(post.id, { page, limit, includeHidden: false });
+  res.json({ ...result, comments: result.comments.map(publicComment) });
 });
 
+function publicComment({ authorEmail, visitorId, ...comment }) {
+  return comment;
+}
+
 // POST /api/community/posts/:id/comments
-router.post('/community/posts/:id/comments', async (req, res) => {
-  const { authorName, content, visitorId } = req.body;
-  if (!authorName?.trim() || !content?.trim()) {
-    return res.status(400).json({ error: 'Name and comment text are required.' });
+router.post('/community/posts/:id/comments', requireMember, async (req, res) => {
+  const { name: authorName, email: authorEmail, id: visitorId } = req.member;
+  const { content } = req.body || {};
+  if (typeof content !== 'string' || !content.trim() || content.length > 2000) {
+    return res.status(400).json({ error: 'Enter a comment of up to 2,000 characters.' });
   }
-  // Email is optional on comments, but if given it must be a real address.
-  const emailProblem = emailError(req.body.authorEmail, { required: false });
-  if (emailProblem) return res.status(400).json({ error: emailProblem });
-  const authorEmail = normalizeEmail(req.body.authorEmail);
 
   // Ensure target post exists and is published
   const post = await getCommunityPostById(req.params.id, { includeDrafts: false });
@@ -287,7 +296,7 @@ router.post('/community/posts/:id/comments', async (req, res) => {
   }
 
   const comment = await createCommunityComment({
-    postId: req.params.id,
+    postId: post.id,
     authorName,
     authorEmail,
     content,
@@ -304,28 +313,25 @@ router.post('/community/posts/:id/comments', async (req, res) => {
     metadata: { postId: req.params.id, commentId: comment.id }
   }).catch?.(() => {});
 
-  res.status(201).json(comment);
+  res.status(201).json(publicComment(comment));
 });
 
 // POST /api/community/posts/:id/like
-router.post('/community/posts/:id/like', async (req, res) => {
-  const { visitorId } = req.body;
-  if (!visitorId?.trim()) {
-    return res.status(400).json({ error: 'visitorId is required to record like.' });
-  }
+router.post('/community/posts/:id/like', requireMember, async (req, res) => {
+  const post = await getCommunityPostById(req.params.id, { includeDrafts: false });
+  if (!post) return res.status(404).json({ error: 'Post not found.' });
+  const visitorId = req.member.id;
 
   try {
-    const result = await toggleCommunityLike(req.params.id, visitorId.trim());
+    const result = await toggleCommunityLike(post.id, visitorId);
     if (result.liked) {
-      getCommunityPostById(req.params.id, { includeDrafts: true }).then(targetPost => {
-        createNotification({
-          type: 'like',
-          title: 'New Post Like',
-          message: `A member liked '${targetPost?.title || 'Feed Post'}' (Total: ${result.likesCount} likes)`,
-          targetUrl: '/admin/feed',
-          metadata: { postId: req.params.id }
-        }).catch?.(() => {});
-      }).catch?.(() => {});
+      createNotification({
+        type: 'like',
+        title: 'New Post Like',
+        message: `A member liked '${post.title || 'Feed Post'}' (Total: ${result.likesCount} likes)`,
+        targetUrl: '/admin/feed',
+        metadata: { postId: post.id }
+      }).catch(() => {});
     }
     res.json(result);
   } catch (err) {
@@ -334,14 +340,13 @@ router.post('/community/posts/:id/like', async (req, res) => {
 });
 
 // POST /api/community/posts/:id/save
-router.post('/community/posts/:id/save', async (req, res) => {
-  const { visitorId } = req.body;
-  if (!visitorId?.trim()) {
-    return res.status(400).json({ error: 'visitorId is required to save post.' });
-  }
+router.post('/community/posts/:id/save', requireMember, async (req, res) => {
+  const post = await getCommunityPostById(req.params.id, { includeDrafts: false });
+  if (!post) return res.status(404).json({ error: 'Post not found.' });
+  const visitorId = req.member.id;
 
   try {
-    const result = await toggleCommunitySave(req.params.id, visitorId.trim());
+    const result = await toggleCommunitySave(post.id, visitorId);
     res.json(result);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -507,7 +512,7 @@ router.delete('/admin/community/comments/:id', async (req, res) => {
 
 // POST /api/admin/community/upload-media (supports single or multiple file uploads)
 router.post('/admin/community/upload-media', (req, res) => {
-  communityUpload.array('media', 10)(req, res, (err) => {
+  communityUpload.array('media', 10)(req, res, async (err) => {
     if (err) {
       if (err.code === 'LIMIT_FILE_SIZE') {
         return res.status(400).json({ error: 'File size exceeds 5MB maximum limit. Please upload files under 5MB.' });
@@ -516,6 +521,12 @@ router.post('/admin/community/upload-media', (req, res) => {
     }
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ error: 'No media files uploaded.' });
+    }
+
+    const valid = await Promise.all(req.files.map((file) => validateUpload(file))).catch(() => []);
+    if (valid.length !== req.files.length || valid.some((result) => !result)) {
+      await removeInvalidUploads(req.files);
+      return res.status(400).json({ error: 'File contents do not match the selected format.' });
     }
 
     const uploaded = req.files.map((file, idx) => {

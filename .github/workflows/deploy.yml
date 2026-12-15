@@ -33,6 +33,13 @@ jobs:
             # unauthenticated rate limit (the cause of the flaky "could not read
             # Username" failures). The token is not persisted in .git/config.
             git fetch "https://x-access-token:${GH_TOKEN}@github.com/adversitysolution-cmyk/ellangala-academy.git" main
+            # Preserve file-backed account and notification data before removing it from the checkout.
+            mkdir -p -m 700 server/db/private
+            for data_file in community-users.json notifications.json; do
+              if [ -f "server/db/$data_file" ] && [ ! -e "server/db/private/$data_file" ]; then
+                install -m 600 "server/db/$data_file" "server/db/private/$data_file"
+              fi
+            done
             git reset --hard FETCH_HEAD
             npm ci
             release="$(mktemp -d "$PWD/.release.XXXXXX")"
@@ -50,9 +57,9 @@ jobs:
               if [ -d "$release/previous-dist" ]; then mv "$release/previous-dist" dist; fi
               exit 1
             fi
-            if ! pm2 restart mindgym-academy --update-env; then
+            if ! NODE_ENV=production pm2 restart mindgym-academy --update-env; then
               mv dist "$release/dist"
               if [ -d "$release/previous-dist" ]; then mv "$release/previous-dist" dist; fi
-              pm2 restart mindgym-academy --update-env || true
+              NODE_ENV=production pm2 restart mindgym-academy --update-env || true
               exit 1
             fi

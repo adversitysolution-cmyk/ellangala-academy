@@ -11,8 +11,7 @@ import { asyncRouter } from '../lib/asyncRouter.js';
 const router = asyncRouter();
 
 // Public: GET /api/products (Returns published products by default)
-router.get('/products', async (req, res) => {
-  const { status, all } = req.query;
+router.get(['/products', '/admin/products'], async (req, res) => {
   let dbProducts = [];
   try {
     dbProducts = await getDbProducts();
@@ -56,16 +55,11 @@ router.get('/products', async (req, res) => {
     }
   }
 
-  if (all === 'true' || status === 'all') {
-    return res.json(allMerged);
-  }
-  const statusFilter = status || 'published';
-  const filtered = allMerged.filter(p => (p.status || 'published') === statusFilter);
-  res.json(filtered);
+  res.json(req.adminEmail ? allMerged : allMerged.filter((record) => (record.status || 'published') === 'published'));
 });
 
 // Public: GET /api/products/:id
-router.get('/products/:id', async (req, res) => {
+router.get(['/products/:id', '/admin/products/:id'], async (req, res) => {
   let product = null;
   try {
     product = await getDbProductById(req.params.id);
@@ -79,7 +73,7 @@ router.get('/products/:id', async (req, res) => {
 
   if (!product) return res.status(404).json({ error: 'Product not found' });
 
-  if (product.status && product.status !== 'published' && req.query.admin !== 'true') {
+  if (product.status && product.status !== 'published' && !req.adminEmail) {
     return res.status(404).json({ error: 'Product not found' });
   }
   res.json(product);

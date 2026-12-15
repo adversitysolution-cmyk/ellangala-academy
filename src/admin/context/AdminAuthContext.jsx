@@ -11,7 +11,13 @@ export function AdminAuthProvider({ children }) {
     if (isAuthenticated) {
       adminAuthService.getProfile().then(p => {
         if (p) setCurrentUser(p);
-      }).catch(() => {});
+      }).catch((error) => {
+        if (error.status === 401) {
+          adminAuthService.logout();
+          setIsAuthenticated(false);
+          setCurrentUser(null);
+        }
+      });
     }
   }, [isAuthenticated]);
 
