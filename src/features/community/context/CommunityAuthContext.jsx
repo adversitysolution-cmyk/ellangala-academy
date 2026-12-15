@@ -119,8 +119,16 @@ export function CommunityAuthProvider({ children }) {
     throw new Error('Could not create account.');
   };
 
-  const login = async ({ identifier, password }) => {
-    const res = await communityService.login({ identifier, password });
+  const login = async ({ identifier, password }) => completeAuth(
+    await communityService.login({ identifier, password })
+  );
+
+  // Reset with an emailed code, then sign the member straight in.
+  const resetPassword = async ({ phone, code, newPassword }) => completeAuth(
+    await communityService.resetPassword({ phone, code, newPassword })
+  );
+
+  const completeAuth = (res) => {
     if (res.user && res.token) {
       setUser(res.user);
       setToken(res.token);
@@ -186,6 +194,7 @@ export function CommunityAuthProvider({ children }) {
         requireAuth,
         signup,
         login,
+        resetPassword,
         logout,
         updateUserProfile
       }}

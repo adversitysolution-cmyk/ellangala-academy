@@ -1768,6 +1768,132 @@ export async function updateCommunityUserProfile(token, { name, avatarUrl, topic
   return getCommunityUserByToken(token);
 }
 
+// ============================================================================
+// PASSWORD RESET
+// Self-service: a 6-digit code emailed to the address on the account.
+// Admin-assisted: an admin sets a new password (for members with no email).
+// Codes live in memory (single pm2 instance); a restart just means asking
+// for a new code. Setting a password replaces the session token, which signs
+// the member out everywhere else.
+// ============================================================================
+
+const RESET_CODE_TTL_MS = 15 * 60 * 1000;
+const RESET_CODE_MAX_ATTEMPTS = 5;
+const RESET_CODE_RESEND_MS = 60 * 1000;
+const passwordResetCodes = new Map(); // userId -> { codeHash, expiresAt, attempts, sentAt }
+
+function hashResetCode(code) {
+  return crypto.createHash('sha256').update(String(code)).digest('hex');
+}
+
+export function maskEmail(email) {
+  const [local, domain] = String(email || '').split('@');
+  if (!local || !domain) return '';
+  const visible = local.length <= 2 ? local[0] : local.slice(0, 2);
+  return `${visible}${'*'.repeat(Math.max(3, local.length - visible.length))}@${domain}`;
+}
+
+// Phone-only lookup: names aren't unique enough to reset a password by.
+async function findCommunityUserByPhone(phone) {
+  const cleanPhone = normalizePhone(phone);
+  if (cleanPhone.length < 7) return null;
+
+  let candidates;
+  if (!pool) {
+    candidates = Array.from(memoryStore.users.values()).filter((u) => phonesMatch(u.phone, cleanPhone));
+  } else {
+    const [rows] = cleanPhone.length >= 8
+      ? await pool.query('SELECT * FROM community_users WHERE phone = ? OR phone LIKE ?', [cleanPhone, `%${cleanPhone.slice(-8)}`])
+      : await pool.query('SELECT * FROM community_users WHERE phone = ?', [cleanPhone]);
+    candidates = rows.filter((u) => phonesMatch(u.phone, cleanPhone));
+  }
+  const exact = candidates.filter((u) => normalizePhone(u.phone) === cleanPhone);
+  if (exact.length === 1) return exact[0];
+  return candidates.length === 1 ? candidates[0] : null;
+}
+
+function validateNewPassword(password) {
+  if (!password || String(password).length < 4) {
+    throw new Error('Password must be at least 4 characters.');
+  }
+}
+
+async function setCommunityUserPassword(userId, newPassword) {
+  validateNewPassword(newPassword);
+  const passwordHash = hashCommunityPassword(newPassword);
+  const token = crypto.randomBytes(32).toString('hex');
+  const tokenExpiresAt = new Date(Date.now() + THIRTY_DAYS_MS).toISOString();
+  const nowIso = new Date().toISOString();
+
+  if (!pool) {
+    const raw = memoryStore.users.get(userId);
+    if (!raw) throw new Error('User not found.');
+    Object.assign(raw, { passwordHash, token, tokenExpiresAt, updatedAt: nowIso });
+    savePersistentUsers(memoryStore.users);
+    return sanitizeCommunityUser(raw);
+  }
+
+  await pool.query(
+    'UPDATE community_users SET passwordHash = ?, token = ?, tokenExpiresAt = ?, updatedAt = ? WHERE id = ?',
+    [passwordHash, token, toDbDatetime(tokenExpiresAt), toDbDatetime(nowIso), userId]
+  );
+  const [rows] = await pool.query('SELECT * FROM community_users WHERE id = ? LIMIT 1', [userId]);
+  if (rows.length === 0) throw new Error('User not found.');
+  return sanitizeCommunityUser({ ...rows[0], tokenExpiresAt });
+}
+
+// Returns { channel: 'email', maskedEmail } when a code was sent,
+// { channel: 'none' } when the account has no email (or no account matches).
+// sendCode is injected so this stays testable without SMTP.
+export async function requestCommunityPasswordReset(phone, sendCode) {
+  if (!normalizePhone(phone)) throw new Error('Please enter your registered mobile number.');
+  const user = await findCommunityUserByPhone(phone);
+  const email = String(user?.email || '').trim();
+  if (!user || !email.includes('@')) return { channel: 'none' };
+
+  const existing = passwordResetCodes.get(user.id);
+  if (existing && Date.now() - existing.sentAt < RESET_CODE_RESEND_MS) {
+    return { channel: 'email', maskedEmail: maskEmail(email), alreadySent: true };
+  }
+
+  const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+  const sent = await sendCode({ to: email, name: user.name, code });
+  if (!sent) throw new Error('We could not send the reset email right now. Please try again or contact us.');
+
+  passwordResetCodes.set(user.id, {
+    codeHash: hashResetCode(code),
+    expiresAt: Date.now() + RESET_CODE_TTL_MS,
+    attempts: 0,
+    sentAt: Date.now()
+  });
+  return { channel: 'email', maskedEmail: maskEmail(email) };
+}
+
+export async function resetCommunityPasswordWithCode({ phone, code, newPassword }) {
+  validateNewPassword(newPassword);
+  const invalid = 'That code is incorrect or has expired. Please request a new one.';
+  const user = await findCommunityUserByPhone(phone);
+  const entry = user && passwordResetCodes.get(user.id);
+  if (!entry || entry.expiresAt < Date.now()) {
+    if (user) passwordResetCodes.delete(user.id);
+    throw new Error(invalid);
+  }
+  entry.attempts += 1;
+  const given = Buffer.from(hashResetCode(String(code || '').trim()));
+  const expected = Buffer.from(entry.codeHash);
+  if (!crypto.timingSafeEqual(given, expected)) {
+    if (entry.attempts >= RESET_CODE_MAX_ATTEMPTS) passwordResetCodes.delete(user.id);
+    throw new Error(invalid);
+  }
+  passwordResetCodes.delete(user.id);
+  return setCommunityUserPassword(user.id, newPassword);
+}
+
+export async function adminSetCommunityUserPassword(userId, newPassword) {
+  passwordResetCodes.delete(userId);
+  return setCommunityUserPassword(userId, newPassword);
+}
+
 export async function logoutCommunityUser(token) {
   if (!token) return true;
   if (!pool) {

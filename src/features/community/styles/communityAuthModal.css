@@ -579,3 +579,68 @@
     font-size: 16px;
   }
 }
+
+/* Forgot password */
+.community-auth-forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.community-auth-forgot-link {
+  background: none;
+  border: none;
+  padding: 4px 0;
+  color: #CA8A38;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.community-auth-reset-info {
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  color: #92400E;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+}
+
+.community-auth-reset-info svg {
+  margin-top: 2px;
+}
+
+a.community-auth-whatsapp-btn,
+a.community-auth-whatsapp-btn:hover,
+a.community-auth-whatsapp-btn:focus,
+a.community-auth-whatsapp-btn:visited {
+  color: #FFFFFF !important;
+  opacity: 1;
+  text-decoration: none;
+  gap: 8px;
+}
+
+a.community-auth-whatsapp-btn span,
+a.community-auth-whatsapp-btn svg {
+  color: #FFFFFF !important;
+  opacity: 1;
+}
+
+.community-auth-reset-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 6px;
+}
+
+.community-auth-footer-prompt .link-switch:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

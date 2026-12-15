@@ -28,8 +28,12 @@ import {
   updateCommunityUserProfile,
   logoutCommunityUser,
   getCommunityUserLearning,
-  getCommunityUserWorkshops
+  getCommunityUserWorkshops,
+  requestCommunityPasswordReset,
+  resetCommunityPasswordWithCode
 } from '../db/communityStore.js';
+import { sendMail } from '../lib/mailer.js';
+import { rateLimit } from '../lib/rateLimit.js';
 import { createNotification } from '../db/notificationStore.js';
 
 const router = asyncRouter();
@@ -118,6 +122,48 @@ router.post('/community/auth/login', async (req, res) => {
     });
   } catch (err) {
     res.status(401).json({ error: err.message });
+  }
+});
+
+// POST /api/community/auth/forgot-password  { phone }
+// Emails a 6-digit code if the account has an email; otherwise tells the
+// client to fall back to contacting the academy.
+const resetRequestLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 5 });
+const resetVerifyLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10 });
+
+function sendResetCodeEmail({ to, name, code }) {
+  const firstName = String(name || '').trim().split(/\s+/)[0] || 'there';
+  return sendMail({
+    to,
+    subject: `${code} is your Ellangala Community password reset code`,
+    text: `Hi ${firstName},\n\nYour password reset code is ${code}. It expires in 15 minutes.\n\nIf you didn't ask to reset your password, you can ignore this email.\n\nEllangala's Academy`,
+    html: `<p>Hi ${firstName.replace(/[<>&"]/g, '')},</p><p>Your password reset code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${code}</p><p>It expires in 15 minutes.</p><p>If you didn't ask to reset your password, you can ignore this email.</p><p>Ellangala's Academy</p>`
+  });
+}
+
+router.post('/community/auth/forgot-password', resetRequestLimiter, async (req, res) => {
+  try {
+    const result = await requestCommunityPasswordReset(req.body?.phone, sendResetCodeEmail);
+    res.json({ success: true, ...result });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// POST /api/community/auth/reset-password  { phone, code, newPassword }
+router.post('/community/auth/reset-password', resetVerifyLimiter, async (req, res) => {
+  const { phone, code, newPassword } = req.body || {};
+  try {
+    const user = await resetCommunityPasswordWithCode({ phone, code, newPassword });
+    res.json({
+      success: true,
+      user,
+      token: user.token,
+      tokenExpiresAt: user.tokenExpiresAt,
+      message: 'Password updated. You are now signed in.'
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 });
 

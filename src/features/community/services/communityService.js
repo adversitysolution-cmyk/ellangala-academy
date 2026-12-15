@@ -197,6 +197,32 @@ export const communityService = {
     return data;
   },
 
+  async requestPasswordReset(phone) {
+    const res = await fetch(`${API_BASE}/community/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'Could not start password reset.');
+    }
+    return data;
+  },
+
+  async resetPassword({ phone, code, newPassword }) {
+    const res = await fetch(`${API_BASE}/community/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone, code, newPassword })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'Could not reset password.');
+    }
+    return data;
+  },
+
   async getMe(token) {
     if (!token) return null;
     const res = await fetch(`${API_BASE}/community/auth/me`, {
