@@ -1196,6 +1196,8 @@ export function updateCommunityQuoteCard({ quote, author, imageUrl }) {
 }
 
 const HERO_BANNER_FILE = path.join(__dirname, 'community-hero-banner.json');
+// Same folder uploadApi.js serves at /uploads (server/uploads).
+const uploadsDir = path.join(__dirname, '..', 'uploads');
 
 const DEFAULT_HERO_BANNER = {
   heading: "Welcome to the\nEllangala Feed",
