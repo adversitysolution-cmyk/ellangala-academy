@@ -120,10 +120,8 @@ export const communityService = {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || 'Failed to submit comment.');
     }
-    // Update local profile name
-    if (authorName) {
-      this.setVisitorProfile({ name: authorName, email: authorEmail || '' });
-    }
+    // The server takes the author's name and email from the signed-in
+    // member's account, so there's nothing to send or cache here.
     return res.json();
   },
 
