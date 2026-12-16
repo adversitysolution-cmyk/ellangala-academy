@@ -18,14 +18,14 @@ import { buildSeoTitle, truncateMetaDescription } from '../seo/seoTextHelpers';
 import { EMAIL_INPUT_PATTERN, EMAIL_INPUT_TITLE } from '../shared/email';
 
 const resolveProductImg = (item) => {
-  if (!item) return '/assets/images/books/Bhagavadgeetha for Meaningful Life.png';
+  if (!item) return '/assets/images/books/Bhagavadgeetha for Meaningful Life.webp';
   const match = shopContent.shop.products.find(
     (p) => p.id === item.id || (p.title && item.title && p.title.trim().toLowerCase() === item.title.trim().toLowerCase())
   );
   if (match && (match.image || match.img)) return match.image || match.img;
   if (item.image && typeof item.image === 'string' && item.image.trim()) return item.image;
   if (item.img && typeof item.img === 'string' && item.img.trim()) return item.img;
-  return '/assets/images/books/Bhagavadgeetha for Meaningful Life.png';
+  return '/assets/images/books/Bhagavadgeetha for Meaningful Life.webp';
 };
 
 export default function ShopDetails() {

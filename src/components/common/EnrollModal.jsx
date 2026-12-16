@@ -287,7 +287,7 @@ export default function EnrollModal() {
             <div
               className="enroll-modal__left"
               style={{
-                backgroundImage: 'linear-gradient(135deg, rgba(253, 248, 240, 0.92) 0%, rgba(247, 237, 222, 0.94) 100%), url("/assets/images/slider/sidebanner bg.png")',
+                backgroundImage: 'linear-gradient(135deg, rgba(253, 248, 240, 0.92) 0%, rgba(247, 237, 222, 0.94) 100%), url("/assets/images/slider/sidebanner bg.webp")',
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
                 backgroundRepeat: 'no-repeat',

@@ -94,7 +94,10 @@ export default function HomeOne() {
                 <div key={idx} className="main-slider-one__single">
                   <div
                     className="image-layer"
-                    style={{ backgroundImage: `url(${slide.bgImage})` }}
+                    style={{
+                      '--slide-image': `url("${slide.bgImage}")`,
+                      '--slide-image-mobile': `url("${slide.mobileBgImage}")`,
+                    }}
                   ></div>
                   <div className="shape1">
                     <img src="/assets/images/shapes/slider-v1-shape1.png" alt="" />
@@ -645,11 +648,11 @@ export default function HomeOne() {
         <section className="blog-one">
           <div
             className="blog-one__pattern1"
-            style={{ backgroundImage: 'url(/assets/images/pattern/blog-v1-pattern1.png)' }}
+            style={{ backgroundImage: 'url(/assets/images/pattern/blog-v1-pattern1.webp)' }}
           ></div>
           <div
             className="blog-one__pattern2"
-            style={{ backgroundImage: 'url(/assets/images/pattern/blog-v1-pattern2.png)' }}
+            style={{ backgroundImage: 'url(/assets/images/pattern/blog-v1-pattern2.webp)' }}
           ></div>
           <div className="container">
             <div className="sec-title text-center">

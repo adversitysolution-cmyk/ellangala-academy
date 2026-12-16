@@ -7,7 +7,8 @@ export const homeContent = {
   // =========================================================
   slider: [
     {
-      bgImage: "/assets/images/slider/slider1.jpeg",
+      bgImage: "/assets/images/slider/slider1.webp",
+      mobileBgImage: "/assets/images/slider/slider1-mobile.webp",
       title: "Train your mind. \nLive with greater \nmeaning",
       subtitle: "Welcome to Ellangala’s Academy",
       primaryBtn: {
@@ -20,7 +21,8 @@ export const homeContent = {
       },
     },
     {
-      bgImage: "/assets/images/slider/slider2.jpeg",
+      bgImage: "/assets/images/slider/slider2.webp",
+      mobileBgImage: "/assets/images/slider/slider2-mobile.webp",
       title: "Build awareness. \nStrengthen focus and \neveryday balance",
       subtitle: "Practical Mind Training for Everyday Life",
       primaryBtn: {
@@ -34,6 +36,7 @@ export const homeContent = {
     },
     {
       bgImage: "/assets/images/slider/slider-v1-img3.webp",
+      mobileBgImage: "/assets/images/slider/slider-v1-img3-mobile.webp",
       title: "Learn. Reflect. \nGrow with purpose \nevery day",
       subtitle: "Programs Designed for Meaningful Growth",
       primaryBtn: {
@@ -96,7 +99,7 @@ export const homeContent = {
     title: "Practical ways to \ntrain the mind",
     items: [
       {
-        image: "/assets/images/services/Positive Workshop.png",
+        image: "/assets/images/services/Positive Workshop.webp",
         icon: "fas fa-chalkboard-teacher",
         title: "Positive Workshop",
         link: "/positive-workshops",
@@ -106,7 +109,7 @@ export const homeContent = {
         delay: "0.1s",
       },
       {
-        image: "/assets/images/services/Positive Mentoring.png",
+        image: "/assets/images/services/Positive Mentoring.webp",
         icon: "fas fa-user-friends",
         title: "Positive Mentoring",
         link: "/positive-mentoring",
@@ -116,7 +119,7 @@ export const homeContent = {
         delay: "0.2s",
       },
       {
-        image: "/assets/images/services/Positive MindGym App.png",
+        image: "/assets/images/services/Positive MindGym App.webp",
         icon: "fas fa-brain",
         title: "Positive MindGym",
         link: "/mindgym",
@@ -186,7 +189,7 @@ export const homeContent = {
       {
         category: "Workshops",
         categoryLabel: "Positive Workshop",
-        image: "/assets/images/programs/positive-psychology-meaningful-life.png",
+        image: "/assets/images/programs/positive-psychology-meaningful-life.webp",
         icon: "icon-brain",
         title: "Positive Psychology for a Meaningful Life",
         link: "/programs/positive-psychology-meaningful-life",
@@ -195,7 +198,7 @@ export const homeContent = {
       {
         category: "Workshops",
         categoryLabel: "Positive Workshop",
-        image: "/assets/images/programs/spiritual-psychology-purposeful-life.png",
+        image: "/assets/images/programs/spiritual-psychology-purposeful-life.webp",
         icon: "icon-brain",
         title: "Spiritual Psychology for Daily Life",
         link: "/programs/spiritual-psychology-purposeful-life",
@@ -204,7 +207,7 @@ export const homeContent = {
       {
         category: "Workshops",
         categoryLabel: "Positive Workshop",
-        image: "/assets/images/programs/positive-parenting.png",
+        image: "/assets/images/programs/positive-parenting.webp",
         icon: "icon-brain",
         title: "Positive Parenting",
         link: "/programs/positive-parenting",
@@ -213,7 +216,7 @@ export const homeContent = {
       {
         category: "Workshops",
         categoryLabel: "Positive Workshop",
-        image: "/assets/images/programs/positive-teaching.png",
+        image: "/assets/images/programs/positive-teaching.webp",
         icon: "icon-brain",
         title: "Positive Teaching",
         link: "/programs/positive-teaching",
@@ -222,7 +225,7 @@ export const homeContent = {
       {
         category: "Workshops",
         categoryLabel: "Positive Workshop",
-        image: "/assets/images/programs/student-success-mindset.png",
+        image: "/assets/images/programs/student-success-mindset.webp",
         icon: "icon-brain",
         title: "Student Success Mindset",
         link: "/programs/student-success-mindset",
@@ -231,7 +234,7 @@ export const homeContent = {
       {
         category: "Workshops",
         categoryLabel: "Positive Workshop",
-        image: "/assets/images/programs/the-art-of-mind-training.png",
+        image: "/assets/images/programs/the-art-of-mind-training.webp",
         icon: "icon-brain",
         title: "The Art of Mind Training",
         link: "/programs/the-art-of-mind-training",
@@ -240,7 +243,7 @@ export const homeContent = {
       {
         category: "Workshops",
         categoryLabel: "Positive Workshop",
-        image: "/assets/images/programs/positive-psychology-at-the-workplace.png",
+        image: "/assets/images/programs/positive-psychology-at-the-workplace.webp",
         icon: "icon-brain",
         title: "Positive Psychology at the Workplace",
         link: "/programs/positive-psychology-at-the-workplace",
@@ -249,7 +252,7 @@ export const homeContent = {
       {
         category: "Workshops",
         categoryLabel: "Positive Workshop",
-        image: "/assets/images/programs/bhagavadgita-for-daily-life.png",
+        image: "/assets/images/programs/bhagavadgita-for-daily-life.webp",
         icon: "icon-brain",
         title: "Bhagavad Gita for a Meaningful Life",
         link: "/programs/bhagavadgita-for-daily-life",
@@ -258,7 +261,7 @@ export const homeContent = {
       {
         category: "Workshops",
         categoryLabel: "Positive Workshop",
-        image: "/assets/images/programs/mind-and-emotional-wellness.png",
+        image: "/assets/images/programs/mind-and-emotional-wellness.webp",
         icon: "icon-brain",
         title: "Mind & Emotional Wellness",
         link: "/programs/mind-and-emotional-wellness",
@@ -269,7 +272,7 @@ export const homeContent = {
       {
         category: "Mentoring",
         categoryLabel: "Positive Mentoring",
-        image: "/assets/images/programs/student-mentoring.png",
+        image: "/assets/images/programs/student-mentoring.webp",
         icon: "icon-brain",
         title: "Student Mentoring",
         link: "/mentoring/student-mentoring",
@@ -278,7 +281,7 @@ export const homeContent = {
       {
         category: "Mentoring",
         categoryLabel: "Positive Mentoring",
-        image: "/assets/images/programs/parent-mentoring.png",
+        image: "/assets/images/programs/parent-mentoring.webp",
         icon: "icon-brain",
         title: "Parent Mentoring",
         link: "/mentoring/parent-mentoring",
@@ -287,7 +290,7 @@ export const homeContent = {
       {
         category: "Mentoring",
         categoryLabel: "Positive Mentoring",
-        image: "/assets/images/programs/teacher-mentoring.png",
+        image: "/assets/images/programs/teacher-mentoring.webp",
         icon: "icon-brain",
         title: "Teacher Mentoring",
         link: "/mentoring/teacher-mentoring",
@@ -296,7 +299,7 @@ export const homeContent = {
       {
         category: "Mentoring",
         categoryLabel: "Positive Mentoring",
-        image: "/assets/images/programs/personal-mentoring.png",
+        image: "/assets/images/programs/personal-mentoring.webp",
         icon: "icon-brain",
         title: "Personal Mentoring",
         link: "/mentoring/personal-mentoring",
@@ -305,7 +308,7 @@ export const homeContent = {
       {
         category: "Mentoring",
         categoryLabel: "Positive Mentoring",
-        image: "/assets/images/programs/life-mentoring.png",
+        image: "/assets/images/programs/life-mentoring.webp",
         icon: "icon-brain",
         title: "Life Mentoring",
         link: "/mentoring/life-mentoring",
@@ -314,7 +317,7 @@ export const homeContent = {
       {
         category: "Mentoring",
         categoryLabel: "Positive Mentoring",
-        image: "/assets/images/programs/career-mentoring.png",
+        image: "/assets/images/programs/career-mentoring.webp",
         icon: "icon-brain",
         title: "Career Mentoring",
         link: "/mentoring/career-mentoring",
@@ -323,7 +326,7 @@ export const homeContent = {
       {
         category: "Mentoring",
         categoryLabel: "Positive Mentoring",
-        image: "/assets/images/programs/purpose-mentoring.png",
+        image: "/assets/images/programs/purpose-mentoring.webp",
         icon: "icon-brain",
         title: "Purpose Mentoring",
         link: "/mentoring/purpose-mentoring",
@@ -332,7 +335,7 @@ export const homeContent = {
       {
         category: "Mentoring",
         categoryLabel: "Positive Mentoring",
-        image: "/assets/images/programs/mindset-mentoring.png",
+        image: "/assets/images/programs/mindset-mentoring.webp",
         icon: "icon-brain",
         title: "Mindset Mentoring",
         link: "/mentoring/mindset-mentoring",
@@ -341,7 +344,7 @@ export const homeContent = {
       {
         category: "Mentoring",
         categoryLabel: "Positive Mentoring",
-        image: "/assets/images/programs/spiritual-mentoring.png",
+        image: "/assets/images/programs/spiritual-mentoring.webp",
         icon: "icon-brain",
         title: "Spiritual Mentoring",
         link: "/mentoring/spiritual-mentoring",
@@ -352,7 +355,7 @@ export const homeContent = {
       {
         category: "MindGym",
         categoryLabel: "Positive MindGym",
-        image: "/assets/images/case/positive-mindgym-app.jpg",
+        image: "/assets/images/case/positive-mindgym-app.webp",
         icon: "icon-brain",
         title: "Positive MindGym App",
         link: "/mindgym/app",
@@ -361,7 +364,7 @@ export const homeContent = {
       {
         category: "MindGym",
         categoryLabel: "Positive MindGym",
-        image: "/assets/images/services/positive-mindgym-centre.png",
+        image: "/assets/images/services/positive-mindgym-centre.webp",
         icon: "icon-brain",
         title: "Positive MindGym Centre",
         link: "/mindgym/mind-gym",
@@ -370,7 +373,7 @@ export const homeContent = {
       {
         category: "MindGym",
         categoryLabel: "Positive MindGym",
-        image: "/assets/images/case/positive-mind-toolkit.png",
+        image: "/assets/images/case/positive-mind-toolkit.webp",
         icon: "icon-brain",
         title: "Positive Mind Toolkit",
         link: "/mindgym/toolkit",
@@ -528,7 +531,7 @@ export const homeContent = {
         animation: "fadeInUp",
       },
       {
-        image: "/assets/images/team/dr-vidya-naveen.jpg",
+        image: "/assets/images/team/dr-vidya-naveen.webp",
         name: "Dr. Vidya Naveen",
         designation: "Life Coach",
         qualification: "Bachelor of Ayurvedic Medicine and Surgery, MSc Yoga Therapy, Qualified UGC NET, Yoga Instructor Course",
@@ -536,7 +539,7 @@ export const homeContent = {
         animation: "fadeInDown",
       },
       {
-        image: "/assets/images/team/reshma-divakar-hegde.jpg",
+        image: "/assets/images/team/reshma-divakar-hegde.webp",
         name: "Reshma Divakar Hegde",
         designation: "Life Coach",
         qualification: "17+ years experience in Pharma/OTC Global Marketing, Alumni IIM-C, Pursuing MSc in Clinical Psychology at Jain University",
@@ -544,7 +547,7 @@ export const homeContent = {
         animation: "fadeInUp",
       },
       {
-        image: "/assets/images/team/ranjith-shetty.jpg",
+        image: "/assets/images/team/ranjith-shetty.webp",
         name: "Ranjith Shetty",
         designation: "Admin",
         qualification: "12+ years of experience in administration, strong organizational skills and operational support",
@@ -552,7 +555,7 @@ export const homeContent = {
         animation: "fadeInDown",
       },
       {
-        image: "/assets/images/team/b-poornima-pai.jpg",
+        image: "/assets/images/team/b-poornima-pai.webp",
         name: "B Poornima Pai",
         designation: "Life Coach",
         qualification: "M.Com, Y.I.C & Face Yoga (S Vyasa Institute, Bangalore), 3+ years experience as Yoga Instructor",
@@ -560,7 +563,7 @@ export const homeContent = {
         animation: "fadeInUp",
       },
       {
-        image: "/assets/images/team/madhumitha-k.jpg",
+        image: "/assets/images/team/madhumitha-k.webp",
         name: "Madhumitha K",
         designation: "Life Coach",
         qualification: "BSc (Criminology), Cyber Law, Forensic Science",
@@ -568,7 +571,7 @@ export const homeContent = {
         animation: "fadeInDown",
       },
       {
-        image: "/assets/images/team/deepthi-s.jpg",
+        image: "/assets/images/team/deepthi-s.webp",
         name: "Deepthi S",
         designation: "Life Coach",
         qualification: "BSc (Criminology), Cyber Law, Forensic Science",
@@ -576,7 +579,7 @@ export const homeContent = {
         animation: "fadeInUp",
       },
       {
-        image: "/assets/images/team/mrs-shreelakshmi-halambi.png",
+        image: "/assets/images/team/mrs-shreelakshmi-halambi.webp",
         name: "Mrs. Shreelakshmi Halambi",
         designation: "Positive Mentor",
         qualification: "M.Sc., B.Ed., Yoga Instructor Course (YIC), Certificate in Bhagavad Gita, Certification in Art Therapy, Beyond Academics – Positive Psychology (Ellangala's Academy), 16+ Years Teaching Experience",
@@ -602,7 +605,7 @@ export const homeContent = {
 
     posts: [
       {
-        image: "/assets/images/blog/blog-mind-gym.jpg",
+        image: "/assets/images/blog/blog-mind-gym.webp",
         category: "Positive Psychology",
         day: "15",
         monthYear: "Nov 24",
@@ -616,7 +619,7 @@ export const homeContent = {
         animation: "fadeInLeft",
       },
       {
-        image: "/assets/images/blog/blog-ancient-wisdom.jpg",
+        image: "/assets/images/blog/blog-ancient-wisdom.webp",
         category: "Ancient Wisdom",
         day: "12",
         monthYear: "Nov 24",

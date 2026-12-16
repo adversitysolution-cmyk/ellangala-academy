@@ -33,7 +33,7 @@ function getDateParts(dateStr) {
 }
 
 export const resolveBlogImg = (item) => {
-  if (!item) return '/assets/images/blog/blog-mind-gym.jpg';
+  if (!item) return '/assets/images/blog/blog-mind-gym.webp';
   const match = (blogContent.list?.posts || []).find(
     (b) => b.id === item.id || b.slug === item.slug || (b.title && item.title && b.title.trim().toLowerCase() === item.title.trim().toLowerCase())
   );
@@ -42,7 +42,7 @@ export const resolveBlogImg = (item) => {
   }
   if (item.image && typeof item.image === 'string' && item.image.trim()) return item.image;
   if (item.img && typeof item.img === 'string' && item.img.trim()) return item.img;
-  return '/assets/images/blog/blog-mind-gym.jpg';
+  return '/assets/images/blog/blog-mind-gym.webp';
 };
 
 export default function BlogList() {
@@ -114,7 +114,7 @@ export default function BlogList() {
                             alt={item.title}
                             className="blog-list-cover-img"
                             onError={(e) => {
-                              e.currentTarget.src = '/assets/images/blog/blog-mind-gym.jpg';
+                              e.currentTarget.src = '/assets/images/blog/blog-mind-gym.webp';
                             }}
                           />
                         </div>

@@ -19,25 +19,25 @@ const resourceCategories = [
     id: 'books',
     label: 'Books',
     subtitle: 'Physical Workbooks',
-    img: '/assets/images/books/Bhagavadgeetha for Meaningful Life.png'
+    img: '/assets/images/books/Bhagavadgeetha for Meaningful Life.webp'
   },
   {
     id: 'affirmation-cards',
     label: 'Affirmation Cards',
     subtitle: 'Daily Mind Decks',
-    img: '/assets/images/books/affirmation cards.jpeg'
+    img: '/assets/images/books/affirmation cards.webp'
   }
 ];
 
 export const resolveProductImg = (item) => {
-  if (!item) return '/assets/images/books/Bhagavadgeetha for Meaningful Life.png';
+  if (!item) return '/assets/images/books/Bhagavadgeetha for Meaningful Life.webp';
   const match = shopContent.shop.products.find(
     (p) => p.id === item.id || (p.title && item.title && p.title.trim().toLowerCase() === item.title.trim().toLowerCase())
   );
   if (match && (match.image || match.img)) return match.image || match.img;
   if (item.image && typeof item.image === 'string' && item.image.trim()) return item.image;
   if (item.img && typeof item.img === 'string' && item.img.trim()) return item.img;
-  return '/assets/images/books/Bhagavadgeetha for Meaningful Life.png';
+  return '/assets/images/books/Bhagavadgeetha for Meaningful Life.webp';
 };
 
 export default function Shop() {

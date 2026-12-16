@@ -85,7 +85,7 @@ export default function ServiceSidebar({ currentProgram, category }) {
           className="sidebar__single sidebar__contact-redesigned wow animated fadeInUp"
           data-wow-delay="0.3s"
           style={{
-            backgroundImage: 'linear-gradient(rgba(35, 25, 20, 0.4), rgba(35, 25, 20, 0.4)), url("/assets/images/slider/sidebanner bg.png")',
+            backgroundImage: 'linear-gradient(rgba(35, 25, 20, 0.4), rgba(35, 25, 20, 0.4)), url("/assets/images/slider/sidebanner bg.webp")',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',
