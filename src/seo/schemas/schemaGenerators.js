@@ -375,19 +375,43 @@ export function generateEventSchema(event) {
   };
 }
 
+// ISO date (YYYY-MM-DD…) for schema.org, from whatever date the post carries:
+// DB posts have publishedAt/createdAt timestamps, built-in posts a display
+// string like "Nov 15, 2024". Returns undefined rather than inventing one.
+function toSchemaDate(...candidates) {
+  for (const value of candidates) {
+    if (!value) continue;
+    const d = new Date(value);
+    if (!Number.isNaN(d.getTime())) return d.toISOString();
+  }
+  return undefined;
+}
+
 export function generateArticleSchema(article) {
   if (!article) return null;
+  const url = `${siteConfig.url}/blog/${article.slug || article.id}`;
+  const rawImage = article.image || article.img || siteConfig.defaultOgImage || '';
+  const authorName = String(
+    (typeof article.author === 'object' ? article.author?.name : article.author) || siteConfig.founder.name
+  ).replace(/^By\s+/i, '');
+  const datePublished = toSchemaDate(article.publishedAt, article.details?.publishedAt, article.createdAt, article.date, article.details?.date);
+  const dateModified = toSchemaDate(article.updatedAt, article.details?.updatedAt) || datePublished;
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
-    "@id": `${siteConfig.url}/blog-details/${article.id}/#article`,
+    "@id": `${url}#article`,
+    "url": url,
     "headline": article.title,
     "description": article.excerpt || article.title,
-    "image": article.image?.startsWith('http') ? article.image : `${siteConfig.url}${article.image}`,
+    "image": rawImage.startsWith('http') ? rawImage : `${siteConfig.url}${rawImage.startsWith('/') ? '' : '/'}${rawImage}`,
+    "inLanguage": "en-IN",
+    ...(article.category ? { "articleSection": article.category } : {}),
+    ...(Array.isArray(article.keywords) && article.keywords.length ? { "keywords": article.keywords.join(', ') } : {}),
     "author": {
       "@type": "Person",
       "@id": `${siteConfig.url}/founder/#person`,
-      "name": article.author || siteConfig.founder.name
+      "name": authorName,
+      "url": `${siteConfig.url}/founder`
     },
     "publisher": {
       "@type": "Organization",
@@ -398,10 +422,10 @@ export function generateArticleSchema(article) {
         "url": `${siteConfig.url}/assets/images/resources/logo-1.png`
       }
     },
-    "datePublished": article.date || "2026-08-01",
+    ...(datePublished ? { "datePublished": datePublished, "dateModified": dateModified } : {}),
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": `${siteConfig.url}/blog-details/${article.id}`
+      "@id": url
     }
   };
 }

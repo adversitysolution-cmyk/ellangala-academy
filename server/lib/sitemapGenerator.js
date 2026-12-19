@@ -178,13 +178,19 @@ export async function getDynamicSitemapXml() {
     console.warn('⚠️ Sitemap generator community posts fallback:', err.message);
   }
 
-  // 5. Fallback Static Blogs if DB has no blogs
-  if (blogUrls.length === 0 && blogContent?.list?.posts) {
-    blogUrls = blogContent.list.posts.map(post => ({
-      loc: `${baseDomain}/blog/${post.slug || post.id}`,
+  // 5. Built-in blog posts (src/contents/blog.content.js). The blog merges
+  // these with DB posts, so any not already in the DB must be listed too.
+  const listedBlogUrls = new Set(blogUrls.map((u) => u.loc));
+  for (const post of blogContent?.list?.posts || []) {
+    const loc = `${baseDomain}/blog/${post.slug || post.id}`;
+    if (listedBlogUrls.has(loc)) continue;
+    listedBlogUrls.add(loc);
+    blogUrls.push({
+      loc,
+      lastmod: post.updatedAt || post.publishedAt,
       changefreq: 'weekly',
       priority: '0.85'
-    }));
+    });
   }
 
   const allUrls = [

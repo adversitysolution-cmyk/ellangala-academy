@@ -5,6 +5,42 @@ export const blogContent = {
       breadcrumb: "Blog"
     },
     posts: [
+    {
+      // Article by Dr. Naveen Ellangala, published Dec 19, 2026. Text is his,
+      // verbatim; only paragraph breaks, the section heading (one of his own
+      // lines) and internal links on existing words were added.
+      id: "positive-psychology-for-a-positive-life",
+      slug: "positive-psychology-for-a-positive-life",
+      title: "Positive Psychology for a Positive Life",
+      img: "/assets/images/blog/blog-positive-psychology.webp",
+      image: "/assets/images/blog/blog-positive-psychology.webp",
+      category: "Positive Psychology",
+      date: "Dec 19, 2026",
+      publishedAt: "2026-12-19T09:00:00+05:30",
+      updatedAt: "2026-12-19T09:00:00+05:30",
+      author: "By Dr. Naveen Ellangala",
+      comments: "0 Comments",
+      readTime: "3 Mins Read",
+      excerpt: "A positive life begins with a positive mind. Dr. Naveen Ellangala explains why what we repeatedly feed our mind shapes our thoughts, feelings and actions, and how to build positivity instead of fighting negativity.",
+      keywords: ["positive psychology", "positive life", "positive mind", "positive thinking", "mind training", "mental and emotional health", "Dr. Naveen Ellangala"],
+      details: {
+        headerTitle: "Positive Psychology for a Positive Life",
+        category: "Positive Psychology",
+        date: "Dec 19, 2026",
+        comments: "0 Comments",
+        title: "Positive Psychology for a Positive Life",
+        text1: "<p>A positive life begins with a positive mind. Whenever we wish to experience happiness, peace, confidence or positivity in our lives, we must first learn to develop these qualities within ourselves. Because everything begins in the mind, <a href='/mindgym'>training our mind towards positivity</a> is an important step towards creating a positive life.</p><p>Most of the time, we unknowingly feed our minds with negative information. We think about negative experiences, listen to negative conversations and constantly expose ourselves to negative news and situations. Gradually, these experiences influence our thoughts, emotions and behaviour.</p><p>Remember, what we repeatedly feed our mind is what eventually comes out through our thoughts, feelings and actions.</p><p>Just as we carefully choose the food we eat to maintain our physical health, we must consciously choose what we allow into our minds to maintain our mental and emotional health.</p><p>Positive thinking does not mean ignoring problems or pretending that everything is perfect. It means consciously developing the ability to focus on possibilities, appreciate what is good, learn from challenges and respond to life with a healthier mindset.</p>",
+        heading2: "Build Positivity Instead of Fighting Negativity",
+        text2: "<p>Consider a simple example. If a jar is filled with dirty water and you want to make it clean, keep pouring pure water into it continuously. Gradually, the dirty water will flow out, and the jar will become filled with clean water.</p><p>The same principle applies to our minds. If negativity has occupied our thoughts for a long time, we do not have to fight every negative thought. Instead, we can gradually fill our minds with positive thoughts, meaningful experiences, gratitude, encouraging words and constructive actions.</p><p>Similarly, if you want to remove darkness from a room, you do not need to fight the darkness. You simply have to bring in the light.</p><p><strong>Build positivity instead of fighting negativity.</strong></p><p>Make a conscious effort every day to choose what you think, what you listen to, what you read and what you practise. Give your mind the right nourishment.</p>",
+        quote: "What we repeatedly feed our mind is what eventually comes out through our thoughts, feelings and actions.",
+        text3: "<p><a href='/programs/positive-psychology-meaningful-life'>Positive psychology</a> reminds us that we can actively develop positive emotions, healthy relationships, meaningful experiences and personal strengths.</p><p>Remember, a positive life does not happen by chance. It begins with the conscious effort to <a href='/programs/the-art-of-mind-training'>train our minds</a>.</p><p><strong>Nourish your mind with positivity. Build positivity within. Create a positive life.</strong></p>",
+        author: {
+          image: "/assets/images/team/naveen-ellangala.jpg",
+          name: "Dr. Naveen Ellangala",
+          bio: "Founder and Chief Mentor at Ellangala Academy, Author of 'Mind your Mind' and 'Be Positive'."
+        }
+      }
+    },
       {
         id: "strengthening-mental-fitness-mind-gym",
         slug: "strengthening-mental-fitness-mind-gym",

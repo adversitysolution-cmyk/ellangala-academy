@@ -12,6 +12,40 @@ import { asyncRouter } from '../lib/asyncRouter.js';
 
 const router = asyncRouter();
 
+// Built-in posts (src/contents/blog.content.js) shaped like DB rows, keeping
+// their real dates and keywords so lists sort correctly and schema/sitemap
+// get proper dates.
+function staticBlogRecord(b) {
+  const image = b.image || b.img || '/assets/images/blog/blog-mind-gym.png';
+  return {
+    id: b.id,
+    slug: b.slug || b.id,
+    title: b.title,
+    excerpt: b.excerpt || '',
+    content: b.details?.text1 ? `${b.details.text1}\n\n${b.details.text2 || ''}\n\n${b.details.text3 || ''}` : b.excerpt,
+    category: b.category || 'Positive Psychology',
+    image,
+    author: b.author ? b.author.replace(/^By\s+/, '') : 'Dr. Naveen Ellangala',
+    status: 'published',
+    readTime: b.readTime || '8 Mins Read',
+    date: b.date,
+    publishedAt: b.publishedAt || null,
+    updatedAt: b.updatedAt || b.publishedAt || null,
+    keywords: b.keywords || [],
+    details: b.details || null,
+    seo: { title: `${b.title} | Ellangala’s Academy`, description: b.excerpt, image, noindex: false }
+  };
+}
+
+// Newest first, whether a post came from the DB or the built-in list.
+function blogTimestamp(b) {
+  for (const v of [b.publishedAt, b.createdAt, b.details?.date, b.date]) {
+    const t = v ? new Date(v).getTime() : NaN;
+    if (!Number.isNaN(t)) return t;
+  }
+  return 0;
+}
+
 // Public: GET /api/blogs (Returns published blogs by default)
 router.get(['/blogs', '/admin/blogs'], async (req, res) => {
   let dbBlogs = [];
@@ -19,20 +53,7 @@ router.get(['/blogs', '/admin/blogs'], async (req, res) => {
     dbBlogs = await getDbBlogs();
   } catch (_) {}
 
-  const staticBlogs = (blogContent.list?.posts || []).map((b) => ({
-    id: b.id,
-    slug: b.slug || b.id,
-    title: b.title,
-    excerpt: b.excerpt || '',
-    content: b.details?.text1 ? `${b.details.text1}\n\n${b.details.text2 || ''}\n\n${b.details.text3 || ''}` : b.excerpt,
-    category: b.category || 'Positive Psychology',
-    image: b.image || b.img || '/assets/images/blog/blog-mind-gym.png',
-    author: b.author ? b.author.replace(/^By\s+/, '') : 'Dr. Naveen Ellangala',
-    status: 'published',
-    readTime: b.readTime || '8 Mins Read',
-    details: b.details || null,
-    seo: { title: `${b.title} | Ellangala’s Academy`, description: b.excerpt, image: b.image || b.img || '/assets/images/blog/blog-mind-gym.png', noindex: false }
-  }));
+  const staticBlogs = (blogContent.list?.posts || []).map(staticBlogRecord);
 
   const allMerged = [];
   const seen = new Set();
@@ -51,6 +72,7 @@ router.get(['/blogs', '/admin/blogs'], async (req, res) => {
     }
   }
 
+  allMerged.sort((a, b) => blogTimestamp(b) - blogTimestamp(a));
   res.json(req.adminEmail ? allMerged : allMerged.filter((record) => (record.status || 'published') === 'published'));
 });
 
@@ -67,20 +89,7 @@ router.get(['/blogs/:slug', '/admin/blogs/:slug'], async (req, res) => {
       (b) => b.slug === slug || b.id === slug || String(b.id) === String(slug)
     );
     if (match) {
-      blog = {
-        id: match.id,
-        slug: match.slug || match.id,
-        title: match.title,
-        excerpt: match.excerpt || '',
-        content: match.details?.text1 ? `${match.details.text1}\n\n${match.details.text2 || ''}\n\n${match.details.text3 || ''}` : match.excerpt,
-        category: match.category || 'Positive Psychology',
-        image: match.image || match.img || '/assets/images/blog/blog-mind-gym.png',
-        author: match.author ? match.author.replace(/^By\s+/, '') : 'Dr. Naveen Ellangala',
-        status: 'published',
-        readTime: match.readTime || '8 Mins Read',
-        details: match.details || null,
-        seo: { title: `${match.title} | Ellangala’s Academy`, description: match.excerpt, image: match.image || match.img || '/assets/images/blog/blog-mind-gym.png', noindex: false }
-      };
+      blog = staticBlogRecord(match);
     }
   }
 
