@@ -1867,3 +1867,18 @@ iframe {
 .rich-text-content .ql-align-justify {
   text-align: justify;
 }
+
+/* Blog article body: the theme zeroes every <p> margin, so posts written as
+   separate paragraphs (built-in and admin-editor posts alike) ran together
+   as one block. Restore spacing between paragraphs inside the article only. */
+.blog-details__content-text1 .text1 p,
+.blog-details__content-text1 .text2 p,
+.blog-details__content-text4 .text1 p {
+  margin: 0 0 16px;
+}
+
+.blog-details__content-text1 .text1 p:last-child,
+.blog-details__content-text1 .text2 p:last-child,
+.blog-details__content-text4 .text1 p:last-child {
+  margin-bottom: 0;
+}
