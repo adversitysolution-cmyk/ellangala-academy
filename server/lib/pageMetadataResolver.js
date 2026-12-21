@@ -409,7 +409,13 @@ export async function resolvePageMetadata(pathname = '/') {
     }
     if (blog && (!blog.status || blog.status === 'published')) {
       const blogImg = blog.image || blog.img || siteConfig.defaultOgImage;
+      const coverImg = blogCoverImage(blog);
       return {
+        // The article's cover photo is its Largest Contentful Paint element
+        // (15 s on mobile in Lighthouse) but is only discovered after the app
+        // renders: preload it from the server HTML. Listed before the shared
+        // banner so it is requested first.
+        preloadImages: coverImg ? [{ src: coverImg, media: 'all' }] : [],
         title: buildSeoTitle(blog.title),
         description: truncateMetaDescription(blog.excerpt || blog.details?.text1) || siteConfig.defaultDescription,
         canonical: `${baseDomain}/blog/${blog.slug || blog.id}`,
@@ -676,6 +682,22 @@ export async function resolvePageMetadata(pathname = '/') {
     noindex: true,
     schemas: [generateOrganizationSchema()]
   };
+}
+
+// Same image the article page shows as its cover (resolveBlogImg in
+// src/pages/BlogDetails.jsx): a built-in post's image wins over the record's
+// own, then the record's image, then the default. Keep the two in step, or
+// the preload fetches an image the page never uses.
+const DEFAULT_BLOG_COVER = '/assets/images/blog/blog-mind-gym.webp';
+function blogCoverImage(item) {
+  const posts = blogContent?.list?.posts || [];
+  const title = (item.title || '').trim().toLowerCase();
+  const match = posts.find((b) => b.id === item.id || b.slug === item.slug || (b.title && title && b.title.trim().toLowerCase() === title));
+  const src = (match && (match.image || match.img))
+    || (typeof item.image === 'string' && item.image.trim())
+    || (typeof item.img === 'string' && item.img.trim())
+    || DEFAULT_BLOG_COVER;
+  return src.startsWith('/') ? src : null;
 }
 
 const PAGE_HEADER_BANNER = '/assets/images/backgrounds/page-header-hero-bg.webp';
