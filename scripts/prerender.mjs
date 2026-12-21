@@ -79,6 +79,13 @@ async function snapshot(page, route) {
   if (asyncLists.has(route)) {
     await main.locator('[data-prerender-ready="true"]').waitFor({ state: 'attached', timeout: 10000 });
   }
+  // Blog posts: wait for the suggested-posts sidebar to load the full post
+  // list, so the snapshot links to every current post (it already renders the
+  // built-in ones, so a timeout here still leaves useful links).
+  if (route.startsWith('/blog/')) {
+    await main.locator('.sidebar__post-list[data-prerender-ready="true"]')
+      .waitFor({ state: 'attached', timeout: 10000 }).catch(() => {});
+  }
   const cardDirectory = resizedCardDirectories.get(route);
   if (cardDirectory) {
     await main.locator(`img[srcset*="/assets/card-images/${cardDirectory}/"]`).first()
