@@ -22,13 +22,15 @@ const policy = [
   "object-src 'none'",
   "frame-ancestors 'self'",
   "form-action 'self' https://*.razorpay.com",
-  "script-src 'self' https://www.googletagmanager.com https://checkout.razorpay.com https://cdn.razorpay.com",
+  // Microsoft Clarity: tag from www.clarity.ms, recorder from scripts.clarity.ms,
+  // data sent to *.clarity.ms (see src/analytics/clarity.js).
+  "script-src 'self' https://www.googletagmanager.com https://checkout.razorpay.com https://cdn.razorpay.com https://www.clarity.ms https://scripts.clarity.ms",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' https: data: blob:",
   "media-src 'self' https: blob:",
   "frame-src 'self' https://*.razorpay.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com https://maps.google.com https://www.googletagmanager.com",
-  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.razorpay.com"
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.razorpay.com https://*.clarity.ms"
 ].join('; ');
 
 export function isAllowedOrigin(origin) {
