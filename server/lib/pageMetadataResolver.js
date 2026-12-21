@@ -678,6 +678,17 @@ export async function resolvePageMetadata(pathname = '/') {
   };
 }
 
+const PAGE_HEADER_BANNER = '/assets/images/backgrounds/page-header-hero-bg.webp';
+const NO_BANNER_PATHS = /^\/(?:$|founder$|mindgym\/app$|feed(?:\/|$)|community(?:\/|$)|admin(?:\/|$)|login$)/;
+
+function usesPageHeaderBanner(canonical) {
+  try {
+    return !NO_BANNER_PATHS.test(new URL(canonical).pathname);
+  } catch {
+    return false;
+  }
+}
+
 export function buildHeadTagsHtml(meta) {
   const allSchemas = [...(meta.schemas || [])];
   // A page that already supplies its own FAQPage schema (e.g. an event with
@@ -712,7 +723,16 @@ export function buildHeadTagsHtml(meta) {
   // alongside these for any crawler or browser that executes JavaScript.
   const schemasHtmlTagged = schemasHtml.replace(/<script type="application\/ld\+json">/g, '<script type="application/ld+json" data-ssr-seo="true">');
 
-  const preloadHtml = (meta.preloadImages ?? []).map(({ src, media }) =>
+  // Inner pages open with the shared PageHeader banner, which is a CSS
+  // background the browser only discovers after the app renders; it was the
+  // Largest Contentful Paint element (9-10 s on mobile in Lighthouse).
+  // Preloading it from the server HTML starts the download immediately.
+  // Pages without the banner (home, founder, MindGym app, feed, admin) skip it.
+  const preloadImages = [...(meta.preloadImages ?? [])];
+  if (usesPageHeaderBanner(meta.canonical) && !preloadImages.some((img) => img.src === PAGE_HEADER_BANNER)) {
+    preloadImages.push({ src: PAGE_HEADER_BANNER, media: 'all' });
+  }
+  const preloadHtml = preloadImages.map(({ src, media }) =>
     `<link rel="preload" as="image" href="${escapeHtml(src)}" media="${escapeHtml(media)}" fetchpriority="high" data-ssr-seo="true" />`
   ).join('\n    ');
 

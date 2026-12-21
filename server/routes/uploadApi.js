@@ -6,6 +6,7 @@ import multer from 'multer';
 import { writeCardImages } from '../lib/cardImageFiles.js';
 import { validateUpload, removeInvalidUploads } from '../lib/uploadValidation.js';
 import { asyncRouter } from '../lib/asyncRouter.js';
+import { ensureOptimizedVariant } from '../lib/optimizedImages.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -61,6 +62,10 @@ router.post('/admin/upload', async (req, res) => {
     await writeCardImages(req.file.path, path.join(uploadsDir, 'card-images'));
   } catch (error) {
     console.warn('Could not prepare uploaded image variants:', error.message);
+  }
+  // Warm the WebP variant now so the first visitor doesn't wait for it.
+  if (/\.(png|jpe?g)$/i.test(req.file.filename)) {
+    ensureOptimizedVariant(uploadsDir, req.file.filename).catch(() => {});
   }
   res.status(201).json({ url: `/uploads/${req.file.filename}` });
 });

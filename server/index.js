@@ -13,6 +13,7 @@ import couponsApi from './routes/couponsApi.js';
 import contactApi from './routes/contactApi.js';
 import adminAuthApi from './routes/adminAuthApi.js';
 import uploadApi, { uploadsDir } from './routes/uploadApi.js';
+import { optimizedUploadImages } from './lib/optimizedImages.js';
 import certificatesApi from './routes/certificatesApi.js';
 import communityApi from './routes/communityApi.js';
 import notificationsApi from './routes/notificationsApi.js';
@@ -287,12 +288,17 @@ app.use('/uploads', (req, res, next) => {
   next();
 });
 
+// Uploaded PNG/JPG: same URL, smaller WebP for browsers that accept it.
+app.use('/uploads', optimizedUploadImages(uploadsDir));
+
+// Upload filenames are unique (timestamp + random), so a URL's content never
+// changes: let browsers keep them for 30 days instead of revalidating each view.
 app.use('/uploads', express.static(uploadsDir, {
   etag: true,
   lastModified: true,
   maxAge: 0,
   setHeaders: (res) => {
-    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    res.setHeader('Cache-Control', 'public, max-age=2592000');
   }
 }));
 // NOTE: certificate PDFs in certificatesDir are deliberately NOT served statically —
