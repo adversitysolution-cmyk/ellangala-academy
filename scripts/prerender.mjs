@@ -49,6 +49,20 @@ async function getRoutes() {
   return [...new Set([...requiredRoutes, ...details])];
 }
 
+// The server already puts each page's JSON-LD in <head>; React renders the
+// same blocks again inside the page, so snapshots carried every schema twice.
+// Drop a body block only when an identical one is in the server head, so
+// schema that only the client adds is kept.
+const jsonLdBlock = /<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g;
+function canonicalJson(text) {
+  try { return JSON.stringify(JSON.parse(text)); } catch { return null; }
+}
+function dropDuplicateJsonLd(initialHtml, content) {
+  const head = initialHtml.split(/<\/head>/i)[0];
+  const inHead = new Set([...head.matchAll(jsonLdBlock)].map((m) => canonicalJson(m[1])).filter(Boolean));
+  return content.replace(jsonLdBlock, (block, json) => (inHead.has(canonicalJson(json)) ? '' : block));
+}
+
 async function snapshot(page, route) {
   const url = `${baseUrl}${route}`;
   const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
@@ -85,7 +99,7 @@ async function snapshot(page, route) {
 
   const output = path.join(distDir, 'prerendered', route, 'index.html');
   await fs.mkdir(path.dirname(output), { recursive: true });
-  await fs.writeFile(output, initialHtml.replace(contentRegion, () => rendered.content), 'utf8');
+  await fs.writeFile(output, initialHtml.replace(contentRegion, () => dropDuplicateJsonLd(initialHtml, rendered.content)), 'utf8');
 }
 
 async function launchBrowser() {

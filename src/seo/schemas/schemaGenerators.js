@@ -69,7 +69,7 @@ export function generateOrganizationSchema() {
       "areaServed": ["Bengaluru", "Karnataka", "Kerala", "IN"],
       "availableLanguage": ["English", "Kannada"]
     },
-    "sameAs": siteConfig.socialLinks
+    ...(siteConfig.organizationSocialLinks?.length ? { "sameAs": siteConfig.organizationSocialLinks } : {})
   };
 }
 

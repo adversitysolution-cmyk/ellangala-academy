@@ -6,7 +6,7 @@ import { serviceDetailsContent } from '../../src/contents/serviceDetails.content
 import { blogContent } from '../../src/contents/blog.content.js';
 import { mindGymAppFaqs } from '../../src/contents/mindGymAppFaq.content.js';
 import { videos as videoList } from '../../src/contents/videos.content.js';
-import { buildSeoTitle, truncateMetaDescription } from '../../src/seo/seoTextHelpers.js';
+import { buildSeoTitle, truncateMetaDescription, eventSeo, feedPostSeo } from '../../src/seo/seoTextHelpers.js';
 import { getStore, getDbProductById, getDbProducts } from '../db/store.js';
 import { getCommunityPostById } from '../db/communityStore.js';
 import {
@@ -331,11 +331,10 @@ export async function resolvePageMetadata(pathname = '/') {
       const event = (store?.events || []).find(e => e.slug === eventSlug || e.id === eventSlug);
       if (event && ['published', 'completed', 'cancelled'].includes(event.status)) {
         const eventImg = event.seo?.image || event.image || siteConfig.defaultOgImage;
+        const eventMeta = eventSeo(event, { register: isRegister });
         return {
-          title: isRegister
-            ? `Register: ${event.title} | Events | Ellangala’s Academy`
-            : (event.seo?.title || `${event.title} | Events | Ellangala’s Academy`),
-          description: event.seo?.description || truncateMetaDescription(event.shortDescription || event.description) || siteConfig.defaultDescription,
+          title: eventMeta.title,
+          description: eventMeta.description || siteConfig.defaultDescription,
           canonical: `${baseDomain}/events/${event.id}${isRegister ? '/register' : ''}`,
           image: eventImg.startsWith('http') ? eventImg : `${baseDomain}${eventImg.startsWith('/') ? eventImg : '/' + eventImg}`,
           type: 'event',
@@ -545,12 +544,14 @@ export async function resolvePageMetadata(pathname = '/') {
         ? (rawImg.startsWith('http') ? rawImg : `${baseDomain}${rawImg.startsWith('/') ? rawImg : '/' + rawImg}`)
         : `${baseDomain}/assets/images/og-share-card.jpg`;
 
+      const postMeta = feedPostSeo(post);
       return {
-        title: `${post.title || 'Daily Wisdom Reflection'} | Ellangala Feed`,
-        description: post.content ? post.content.slice(0, 160) : 'Explore daily positive psychology wisdom, mind training reflections, and mental fitness insights by Dr. Naveen Ellangala.',
+        title: postMeta.title,
+        description: postMeta.description || 'Explore daily positive psychology wisdom, mind training reflections, and mental fitness insights by Dr. Naveen Ellangala.',
         canonical: `${baseDomain}/feed/posts/${postSlug}`,
         image: postImg,
         type: 'article',
+        noindex: postMeta.noindex,
         schemas: [
           generateCommunityPostSchema(post),
           generateBreadcrumbSchema([
