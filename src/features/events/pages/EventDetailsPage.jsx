@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import SEO from '../../../seo/SEO';
 import { generateEventSchema, generateBreadcrumbSchema, generateFAQSchema } from '../../../seo/schemas/schemaGenerators';
+import { eventSeo } from '../../../seo/seoTextHelpers';
 
 function formatDate(dateStr) {
   if (!dateStr) return '';
@@ -127,8 +128,9 @@ export default function EventDetailsPage() {
   const isCompleted = event.status === 'completed' || (!isCancelled && isEventClosed(event));
   const registrationClosed = isCancelled || isCompleted;
 
-  const seoTitle = event.seo?.title || `${event.title} | Ellangala’s Academy`;
-  const seoDesc = event.seo?.description || event.shortDescription || event.description || `Join ${event.title} conducted by ${event.speaker || 'Dr. Naveen Ellangala'}.`;
+  const eventMeta = eventSeo(event);
+  const seoTitle = eventMeta.title;
+  const seoDesc = eventMeta.description || `Join ${event.title} conducted by ${event.speaker || 'Dr. Naveen Ellangala'}.`;
   const seoImg = event.seo?.image || event.image;
   const isNoindex = Boolean(event.seo?.noindex);
 

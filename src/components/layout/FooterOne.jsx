@@ -155,6 +155,12 @@ export default function FooterOne({ hideSubscribe = false, hideCommunity = false
                       <Link to="/videos">Videos</Link>
                     </li>
                     <li>
+                      <Link to="/blog">Blog</Link>
+                    </li>
+                    <li>
+                      <Link to="/faq">FAQ</Link>
+                    </li>
+                    <li>
                       <Link to="/contact">Contact</Link>
                     </li>
                     <li>

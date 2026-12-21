@@ -612,7 +612,7 @@ export const homeContent = {
         author: "Dr. Naveen Ellangala",
         comments: "3 Comments",
         title: "Strengthening Mental Fitness: The Science of Positive Mind Gym & Emotional Hygiene",
-        link: "/insights/strengthening-mental-fitness-mind-gym",
+        link: "/blog/strengthening-mental-fitness-mind-gym",
         btnText: "Read More",
         description:
           "Just as regular physical workouts build bodily stamina, proactive mental fitness conditioning transforms how we process daily stress, emotional turbulence, and personal challenges.",
@@ -626,7 +626,7 @@ export const homeContent = {
         author: "Dr. Naveen Ellangala",
         comments: "5 Comments",
         title: "Integrating Ancient Indian Wisdom with Modern Positive Psychology for Meaningful Living",
-        link: "/insights/integrating-ancient-wisdom-modern-psychotherapy",
+        link: "/blog/integrating-ancient-wisdom-modern-psychotherapy",
         btnText: "Read More",
         description:
           "Discover how the profound principles of the Bhagavad Gita and Indian psychological traditions harmonize seamlessly with contemporary cognitive-behavioral science to guide purposeful living.",

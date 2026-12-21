@@ -4,6 +4,7 @@ import { shopContent } from '../../src/contents/shop.content.js';
 import { programsData } from '../../src/contents/programsData.content.js';
 import { blogContent } from '../../src/contents/blog.content.js';
 import { getCommunityPosts } from '../db/communityStore.js';
+import { feedPostSeo } from '../../src/seo/seoTextHelpers.js';
 
 let cachedXml = null;
 let lastCacheTime = 0;
@@ -167,7 +168,9 @@ export async function getDynamicSitemapXml() {
   // 4b. Dynamic Community Posts from DB / Store
   try {
     const commData = await getCommunityPosts({ limit: 100, status: 'published' });
-    const posts = commData?.posts || [];
+    // Short status-style posts are noindex (feedPostSeo), so keep them out
+    // of the sitemap too: listing a noindex URL sends crawlers mixed signals.
+    const posts = (commData?.posts || []).filter((p) => !feedPostSeo(p).noindex);
     communityUrls = posts.map(p => ({
       loc: `${baseDomain}/feed/posts/${p.slug || p.id}`,
       lastmod: p.updatedAt || p.publishedAt || p.createdAt,

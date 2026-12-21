@@ -301,6 +301,19 @@ export default function Shop() {
                 </div>
               ))}
             </div>
+            {/* The decks live on the second tab, which crawlers never open:
+                link them from the default view so they aren't orphaned. */}
+            {activeCategory !== 'affirmation-cards' && products.some((p) => p.category === 'AFFIRMATION CARDS') && (
+              <p style={{ textAlign: 'center', marginTop: '40px', color: '#475569', fontSize: '16px' }}>
+                Also available:{' '}
+                {products.filter((p) => p.category === 'AFFIRMATION CARDS').map((deck, i) => (
+                  <React.Fragment key={deck.id}>
+                    {i > 0 && ' · '}
+                    <Link to={`/shop/${deck.id}`}>{deck.title}</Link>
+                  </React.Fragment>
+                ))}
+              </p>
+            )}
           </div>
         </section>
         {/* End Resources Section */}

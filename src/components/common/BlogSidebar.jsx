@@ -84,7 +84,7 @@ export default function BlogSidebar({ currentSlug, currentId, currentCategory })
           </div>
           <ul className="sidebar__post-list list-unstyled">
             {suggestions.map((post, idx) => {
-              const detailUrl = `/insights/${post.slug || post.id}`;
+              const detailUrl = `/blog/${post.slug || post.id}`;
               const postImg = resolveBlogImg(post);
               const postDate = formatDate(post.publishedAt || post.date || post.createdAt);
 
