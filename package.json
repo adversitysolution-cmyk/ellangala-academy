@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "seo:generate-sitemap": "node scripts/generate-sitemap.mjs",
     "seo:validate": "node scripts/validate-seo.mjs",
-    "prerender": "node scripts/prerender.mjs"
+    "prerender": "node scripts/prerender.mjs",
+    "seo:regression": "node scripts/seo-regression.mjs"
   },
   "dependencies": {
     "@microsoft/clarity": "^1.0.2",

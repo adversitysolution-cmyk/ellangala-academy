@@ -21,6 +21,7 @@ import adminUsersApi from './routes/adminUsersApi.js';
 import qrLinksApi from './routes/qrLinksApi.js';
 import qrRedirectRoute from './routes/qrRedirectRoute.js';
 import sitemapRoute from './routes/sitemapRoute.js';
+import { canonicalRedirects } from './lib/canonicalRedirects.js';
 import { requireAdminAuth } from './middleware/adminAuth.js';
 import { applySecurityHeaders, isAllowedOrigin, requireSameOriginWrite } from './middleware/siteSecurity.js';
 import { rateLimit } from './lib/rateLimit.js';
@@ -178,6 +179,11 @@ app.use(async (req, res, next) => {
   }
   next();
 });
+
+// 3b-3. Alias URLs that render another page's content: one-hop 301 to the
+// canonical URL (see server/lib/canonicalRedirects.js). Runs before the
+// trailing-slash rule so "/workshops/" is one hop, not two.
+app.use(canonicalRedirects());
 
 // 3c. Trailing-slash normalization (301): /founder/ -> /founder, /blog-details/x/ -> /blog-details/x
 // Keeps one canonical URL per page instead of Google indexing both forms.

@@ -6,7 +6,8 @@ import { serviceDetailsContent } from '../../src/contents/serviceDetails.content
 import { blogContent } from '../../src/contents/blog.content.js';
 import { mindGymAppFaqs } from '../../src/contents/mindGymAppFaq.content.js';
 import { videos as videoList } from '../../src/contents/videos.content.js';
-import { buildSeoTitle, truncateMetaDescription, eventSeo, feedPostSeo } from '../../src/seo/seoTextHelpers.js';
+import { buildSeoTitle, truncateMetaDescription, eventSeo, feedPostSeo, blogSeo } from '../../src/seo/seoTextHelpers.js';
+import { blogSeoOverrides } from '../../src/seo/seoOverrides.js';
 import { getStore, getDbProductById, getDbProducts } from '../db/store.js';
 import { getCommunityPostById } from '../db/communityStore.js';
 import {
@@ -25,6 +26,7 @@ import {
   generateVideoCollectionSchema
 } from '../../src/seo/schemas/schemaGenerators.js';
 import { getPageFaqData } from '../../src/contents/faq.content.js';
+import { canonicalProgramPath } from './canonicalRedirects.js';
 
 export async function resolvePageMetadata(pathname = '/') {
   const cleanPath = pathname.split('?')[0].replace(/\/+$/, '') || '/';
@@ -270,17 +272,20 @@ export async function resolvePageMetadata(pathname = '/') {
     const program = programsData?.[slug];
     if (program) {
       const heroImg = program.heroImage || siteConfig.defaultOgImage;
+      // One canonical per program regardless of which prefix was requested
+      // (the other prefixes 301 to it; see canonicalRedirects.js).
+      const programPath = canonicalProgramPath(slug) || cleanPath;
       return {
         title: buildSeoTitle(program.title),
         description: truncateMetaDescription(program.shortPositioning || program.whatIs?.content) || siteConfig.defaultDescription,
-        canonical: `${baseDomain}${cleanPath}`,
+        canonical: `${baseDomain}${programPath}`,
         image: heroImg.startsWith('http') ? heroImg : `${baseDomain}${heroImg.startsWith('/') ? heroImg : '/' + heroImg}`,
         type: 'website',
         schemas: [
           generateBreadcrumbSchema([
             { name: 'Home', path: '/' },
             { name: 'Programs', path: '/positive-workshops' },
-            { name: program.title, path: cleanPath }
+            { name: program.title, path: programPath }
           ])
         ]
       };
@@ -416,8 +421,8 @@ export async function resolvePageMetadata(pathname = '/') {
         // renders: preload it from the server HTML. Listed before the shared
         // banner so it is requested first.
         preloadImages: coverImg ? [{ src: coverImg, media: 'all' }] : [],
-        title: buildSeoTitle(blog.title),
-        description: truncateMetaDescription(blog.excerpt || blog.details?.text1) || siteConfig.defaultDescription,
+        title: blogSeo(blog, blogSeoOverrides).title,
+        description: blogSeo(blog, blogSeoOverrides).description || siteConfig.defaultDescription,
         canonical: `${baseDomain}/blog/${blog.slug || blog.id}`,
         image: blogImg.startsWith('http') ? blogImg : `${baseDomain}${blogImg.startsWith('/') ? blogImg : '/' + blogImg}`,
         type: 'article',

@@ -78,3 +78,19 @@ export function feedPostSeo(post) {
     words
   };
 }
+
+// One source of truth for blog article titles/descriptions, used by the
+// server-rendered head and the client <SEO> so they always match (they did
+// not: the server ignored the admin SEO fields the page itself used).
+// Precedence: reviewed override → admin SEO field (if it fits) → article.
+export function blogSeo(post, overrides = {}) {
+  const override = overrides[post?.slug] || overrides[post?.id] || {};
+  const adminTitle = plainTextFromHtml(post?.seo?.title);
+  const title = override.title
+    ? fitSeoTitle(override.title, ' | Ellangala’s Academy')
+    : (adminTitle && adminTitle.length <= 60 ? adminTitle : fitSeoTitle(post?.title || '', ' | Ellangala’s Academy'));
+  const description = truncateMetaDescription(plainTextFromHtml(
+    override.description || post?.seo?.description || post?.excerpt || post?.details?.text1 || ''
+  ), 160);
+  return { title, description };
+}

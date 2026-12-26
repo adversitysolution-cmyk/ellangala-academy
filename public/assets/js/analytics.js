@@ -20,11 +20,11 @@ if (!window.__PRERENDER__) {
       document.head.append(script);
     }
   }
-  if (location.pathname === '/') {
-    window.addEventListener('pointerdown', startAnalytics, { once: true, passive: true });
-    window.addEventListener('keydown', startAnalytics, { once: true });
-    window.addEventListener('load', () => { timer = setTimeout(startAnalytics, 1800); }, { once: true });
-  } else {
-    startAnalytics();
-  }
+  // Every page (not only the homepage) loads Tag Manager after the first
+  // interaction or shortly after load: GTM's ~0.5 MB of script was the largest
+  // main-thread cost on mobile (Lighthouse TBT, Search Console INP). The
+  // config above is queued immediately, so the page view is still recorded.
+  window.addEventListener('pointerdown', startAnalytics, { once: true, passive: true });
+  window.addEventListener('keydown', startAnalytics, { once: true });
+  window.addEventListener('load', () => { timer = setTimeout(startAnalytics, 1800); }, { once: true });
 }

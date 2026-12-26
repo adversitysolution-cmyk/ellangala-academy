@@ -15,6 +15,7 @@ import { useCommunityAuth } from '../../community/context/CommunityAuthContext';
 import { Calendar, Clock, MapPin, User, CheckCircle2, ArrowLeft, Users, Send, LogIn, Sparkles } from 'lucide-react';
 import SEO from '../../../seo/SEO';
 import { emailError, EMAIL_INPUT_PATTERN, EMAIL_INPUT_TITLE } from '../../../shared/email';
+import { trackEvent } from '../../../analytics/events';
 
 function formatDate(dateStr) {
   if (!dateStr) return '';
@@ -139,6 +140,8 @@ export default function EventRegisterPage() {
           return;
         }
       }
+      // Server-confirmed (and, for paid events, payment-verified) only.
+      trackEvent('registration_complete', { form: 'event', event_id: event.id, paid: enrollment.paymentStatus === 'Pending' });
       setIsSubmitted(true);
     } catch (err) {
       setSubmitError(err.message || 'Could not submit your registration. Please try again.');
