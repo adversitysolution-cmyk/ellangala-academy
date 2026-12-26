@@ -1,4 +1,5 @@
 import { siteConfig } from '../siteConfig.js';
+import { plainTextFromHtml, truncateMetaDescription } from '../seoTextHelpers.js';
 
 export function generateOrganizationSchema() {
   return {
@@ -318,6 +319,12 @@ export function generateBookSchema(book) {
   };
 }
 
+function eventEndDate(event) {
+  const start = `${event.date}T${event.startTime || '10:00'}:00+05:30`;
+  const end = `${event.endDate || event.date}T${event.endTime || '13:00'}:00+05:30`;
+  return new Date(end) > new Date(start) ? end : start;
+}
+
 export function generateEventSchema(event) {
   if (!event) return null;
   const isOnline = event.mode === 'Online';
@@ -326,12 +333,15 @@ export function generateEventSchema(event) {
     "@type": "EducationEvent",
     "@id": `${siteConfig.url}/events/${event.id}/#event`,
     "name": event.title,
-    "description": event.shortDescription || event.description,
+    // Plain text: the admin editor stores rich HTML (<p>, <strong>, &nbsp;),
+    // which was being emitted verbatim (~6 KB per event).
+    "description": truncateMetaDescription(plainTextFromHtml(event.shortDescription || event.description), 500),
     "image": (event.image || siteConfig.defaultOgImage).startsWith('http')
       ? (event.image || siteConfig.defaultOgImage)
       : `${siteConfig.url}${(event.image || siteConfig.defaultOgImage).startsWith('/') ? (event.image || siteConfig.defaultOgImage) : '/' + (event.image || siteConfig.defaultOgImage)}`,
     "startDate": `${event.date}T${event.startTime || '10:00'}:00+05:30`,
-    "endDate": `${event.date}T${event.endTime || '13:00'}:00+05:30`,
+    // Multi-day series end on their own endDate (it was always the start day).
+    "endDate": eventEndDate(event),
     "eventStatus": event.status === 'cancelled'
       ? "https://schema.org/EventCancelled"
       : "https://schema.org/EventScheduled",

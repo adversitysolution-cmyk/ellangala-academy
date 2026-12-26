@@ -16,6 +16,8 @@ import { blogContent } from '../contents/blog.content';
 import SEO from '../seo/SEO';
 import { generateArticleSchema, generateBreadcrumbSchema } from '../seo/schemas/schemaGenerators';
 import { EMAIL_INPUT_PATTERN, EMAIL_INPUT_TITLE } from '../shared/email';
+import { blogSeo } from '../seo/seoTextHelpers';
+import { blogSeoOverrides } from '../seo/seoOverrides';
 
 // Maps each blog category to the most relevant program page, so every post
 // links to real, related content instead of ending as a dead end.
@@ -132,8 +134,8 @@ export default function BlogDetails() {
     setCommentSubmitted(true);
   };
 
-  const seoTitle = post.seo?.title || `${post.title} | Ellangala’s Academy`;
-  const seoDesc = post.seo?.description || post.excerpt || post.title;
+  const { title: seoTitle, description: blogSeoDesc } = blogSeo(post, blogSeoOverrides);
+  const seoDesc = blogSeoDesc || post.title;
   const seoImg = post.seo?.image || articleCoverImg;
   const isNoindex = Boolean(post.seo?.noindex);
 

@@ -24,7 +24,7 @@ const resizedCardDirectories = new Map([
   ['/positive-mentoring', 'programs'],
   ['/positive-workshops', 'programs']
 ]);
-const detailRoute = /^\/(programs|mentoring|blog|events|shop)\/[A-Za-z0-9_-]+$/;
+const detailRoute = /^\/(programs|mentoring|mindgym|blog|events|shop)\/[A-Za-z0-9_-]+$/;
 
 async function waitForServer(server) {
   for (let attempt = 0; attempt < 60; attempt++) {

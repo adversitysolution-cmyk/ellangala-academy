@@ -4,6 +4,7 @@ import { useCommunityAuth } from '../../features/community/context/CommunityAuth
 import { enrollmentService } from '../../admin/services/enrollmentService';
 import { paymentService, preloadRazorpay } from '../../admin/services/paymentService';
 import { emailError, EMAIL_INPUT_PATTERN, EMAIL_INPUT_TITLE } from '../../shared/email';
+import { trackEvent } from '../../analytics/events';
 
 const PROGRAM_OPTIONS = [
   "Positive Psychology for a Meaningful Life",
@@ -145,6 +146,12 @@ export default function EnrollModal() {
           setSubmitError(`${err.message} Your seat is not confirmed until payment completes — press the button to try again.`);
           return;
         }
+      }
+      // Server-confirmed (and, for paid events, payment-verified) only.
+      if (eventMeta?.eventId) {
+        trackEvent('registration_complete', { form: 'event', event_id: eventMeta.eventId, paid: enrollment.paymentStatus === 'Pending' });
+      } else {
+        trackEvent('generate_lead', { form: 'enrollment', program });
       }
       setIsSubmitted(true);
     } catch (err) {

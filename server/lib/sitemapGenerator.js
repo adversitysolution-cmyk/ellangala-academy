@@ -79,10 +79,18 @@ export async function getDynamicSitemapXml() {
     { loc: `${baseDomain}/positive-mentoring`, priority: '0.9', changefreq: 'weekly' },
     { loc: `${baseDomain}/mindgym`, priority: '0.9', changefreq: 'weekly' },
     { loc: `${baseDomain}/mindgym/app`, priority: '0.85', changefreq: 'monthly' },
+    // Real MindGym service pages linked from the main menu; they were missing
+    // here, so they were never prerendered and crawlers got an empty shell.
+    { loc: `${baseDomain}/mindgym/mind-gym`, priority: '0.8', changefreq: 'monthly' },
+    { loc: `${baseDomain}/mindgym/toolkit`, priority: '0.8', changefreq: 'monthly' },
     { loc: `${baseDomain}/resources`, priority: '0.9', changefreq: 'weekly' },
     { loc: `${baseDomain}/videos`, priority: '0.8', changefreq: 'weekly' },
     { loc: `${baseDomain}/meditation`, priority: '0.8', changefreq: 'weekly' },
     { loc: `${baseDomain}/free-resources`, priority: '0.8', changefreq: 'weekly' },
+    // The two free workbook PDFs are the site's top search landing pages
+    // (Search Console, Dec 2026); list them so recrawls stay prompt.
+    { loc: `${baseDomain}/assets/pdfs/bhagavad-gita-for-meaningful-life-english.pdf`, priority: '0.7', changefreq: 'yearly' },
+    { loc: `${baseDomain}/assets/pdfs/bhagavad-gita-for-meaningful-life-kannada.pdf`, priority: '0.7', changefreq: 'yearly' },
     { loc: `${baseDomain}/events`, priority: '0.9', changefreq: 'daily' },
     { loc: `${baseDomain}/feed`, priority: '0.9', changefreq: 'daily' },
     { loc: `${baseDomain}/blog`, priority: '0.85', changefreq: 'weekly' },
