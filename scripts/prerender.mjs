@@ -1,148 +1,200 @@
-// Pre-rendering rollout (task #20 of the SEO/AEO/GEO audit): captures a
-// static HTML snapshot of every public route so crawlers that don't
-// execute JS (or cap JS execution) see full page content, not just an
-// empty SPA shell. Events (the one DB-backed, admin-editable content type)
-// are fetched live from the running server rather than a static content
-// file, and are additionally invalidated on-demand by eventsApi.js's admin
-// save/delete/publish handlers — see the comment there — so an edit is
-// never served as a stale snapshot; it just falls back to the normal
-// dynamic path until the next time this script runs.
-//
-// Snapshots are captured with window.__PRERENDER__ set, which makes
-// useUterpyPlugins skip jQuery plugin init (see that file for why) so the
-// captured HTML is pure React/Helmet output and hydrates cleanly.
 import { chromium } from 'playwright';
-import { spawn } from 'child_process';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import { programsData } from '../src/contents/programsData.content.js';
-import { blogContent } from '../src/contents/blog.content.js';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { setTimeout as delay } from 'node:timers/promises';
+import { prepareUploadedCardImages } from './prepare-card-images.mjs';
+import { siteConfig } from '../src/seo/siteConfig.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, '..');
-const distDir = path.join(rootDir, 'dist');
-const PORT = process.env.PRERENDER_PORT || 8099;
-const BASE_URL = `http://localhost:${PORT}`;
-
-const STATIC_ROUTES = [
-  '/', '/about', '/founder', '/research',
-  '/positive-workshops', '/positive-mentoring',
-  '/mindgym', '/mindgym/app',
-  // /resources is the canonical shop listing (nav-linked, sitemap-listed);
-  // /shop is a legacy alias that self-canonicalizes to /resources, so it's
-  // not worth a separate prerendered snapshot.
-  '/resources', '/free-resources', '/videos', '/faq', '/contact',
-  '/privacy-policy', '/terms', '/refund-policy',
+const rootDir = path.resolve(import.meta.dirname, '..');
+const distDir = path.resolve(rootDir, process.env.ACADEMY_DIST_DIR || 'dist');
+const port = process.env.PRERENDER_PORT || '8099';
+const baseUrl = `http://127.0.0.1:${port}`;
+const contentRegion = /(?<=<!-- PAGE_CONTENT -->)[\s\S]*?(?=<!-- \/PAGE_CONTENT -->)/;
+const requiredRoutes = [
+  '/', '/about', '/founder', '/research', '/positive-workshops', '/positive-mentoring',
+  '/mindgym', '/mindgym/app', '/resources', '/free-resources', '/videos', '/meditation',
+  '/events', '/blog', '/faq', '/contact', '/privacy-policy', '/terms', '/refund-policy',
+  '/shipping-policy'
 ];
+const asyncLists = new Set(['/events', '/blog', '/resources']);
+const resizedCardDirectories = new Map([
+  ['/resources', 'books'],
+  ['/positive-mentoring', 'programs'],
+  ['/positive-workshops', 'programs']
+]);
+const detailRoute = /^\/(programs|mentoring|mindgym|blog|events|shop)\/[A-Za-z0-9_-]+$/;
 
-function getStaticRoutes() {
-  const programRoutes = Object.values(programsData).map((p) =>
-    p.type === 'workshop' ? `/programs/${p.slug}` : `/mentoring/${p.slug}`
+async function waitForServer(server) {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    if (server.exitCode !== null || server.signalCode !== null) {
+      throw new Error('Prerender server exited during startup.');
+    }
+    const response = await fetch(`${baseUrl}/robots.txt`, { signal: AbortSignal.timeout(1000) }).catch(() => null);
+    if (response?.ok) return;
+    await delay(300);
+  }
+  throw new Error('Prerender server did not start.');
+}
+
+async function getRoutes() {
+  const response = await fetch(`${baseUrl}/sitemap.xml`, { signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw new Error(`Sitemap returned HTTP ${response.status}`);
+  const xml = await response.text();
+  const details = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
+    .map((match) => new URL(match[1]))
+    .filter((url) => url.origin === siteConfig.url && detailRoute.test(url.pathname))
+    .map((url) => url.pathname);
+  return [...new Set([...requiredRoutes, ...details])];
+}
+
+// The server already puts each page's JSON-LD in <head>; React renders the
+// same blocks again inside the page, so snapshots carried every schema twice.
+// Drop a body block only when an identical one is in the server head, so
+// schema that only the client adds is kept.
+const jsonLdBlock = /<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g;
+function canonicalJson(text) {
+  try { return JSON.stringify(JSON.parse(text)); } catch { return null; }
+}
+function dropDuplicateJsonLd(initialHtml, content) {
+  const head = initialHtml.split(/<\/head>/i)[0];
+  const inHead = new Set([...head.matchAll(jsonLdBlock)].map((m) => canonicalJson(m[1])).filter(Boolean));
+  return content.replace(jsonLdBlock, (block, json) => (inHead.has(canonicalJson(json)) ? '' : block));
+}
+
+async function snapshot(page, route) {
+  const url = `${baseUrl}${route}`;
+  const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw new Error(`Page returned HTTP ${response.status}`);
+  const initialHtml = await response.text();
+  if (!contentRegion.test(initialHtml) || response.url !== url) {
+    throw new Error('Expected a canonical page with a snapshot insertion point.');
+  }
+
+  const renderedResponse = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 15000 });
+  if (!renderedResponse?.ok()) throw new Error(`Browser received HTTP ${renderedResponse?.status()}`);
+  const main = page.locator('#root .page-wrapper');
+  await main.waitFor({ state: 'attached', timeout: 10000 });
+  if (asyncLists.has(route)) {
+    await main.locator('[data-prerender-ready="true"]').waitFor({ state: 'attached', timeout: 10000 });
+  }
+  // Blog posts: wait for the suggested-posts sidebar to load the full post
+  // list, so the snapshot links to every current post (it already renders the
+  // built-in ones, so a timeout here still leaves useful links).
+  if (route.startsWith('/blog/')) {
+    await main.locator('.sidebar__post-list[data-prerender-ready="true"]')
+      .waitFor({ state: 'attached', timeout: 10000 }).catch(() => {});
+  }
+  const cardDirectory = resizedCardDirectories.get(route);
+  if (cardDirectory) {
+    await main.locator(`img[srcset*="/assets/card-images/${cardDirectory}/"]`).first()
+      .waitFor({ state: 'attached', timeout: 10000 });
+  }
+
+  const rendered = await page.evaluate(() => ({
+    content: document.getElementById('root').innerHTML,
+    canonical: document.querySelector('link[rel="canonical"]')?.href,
+    robots: document.querySelector('meta[name="robots"]')?.content,
+    headings: [...document.querySelectorAll('#root h1, #root h2')].map((element) => element.textContent.trim())
+  }));
+
+  if (rendered.canonical !== `${siteConfig.url}${route}` || rendered.robots?.includes('noindex')
+      || !rendered.headings.some(Boolean) || rendered.content.includes('class="page-summary"')) {
+    throw new Error('Missing page content or the expected indexable canonical.');
+  }
+
+  const output = path.join(distDir, 'prerendered', route, 'index.html');
+  await fs.mkdir(path.dirname(output), { recursive: true });
+  await fs.writeFile(output, initialHtml.replace(contentRegion, () => dropDuplicateJsonLd(initialHtml, rendered.content)), 'utf8');
+}
+
+async function launchBrowser() {
+  const executablePath = process.env.PRERENDER_CHROMIUM_PATH || undefined;
+  const args = ['--no-sandbox'];
+  if (executablePath || process.env.PRERENDER_BUNDLED_CHROMIUM !== '1') {
+    return chromium.launch({ executablePath, args });
+  }
+
+  // Use the headless shell and its packaged NSS libraries on the deployment host.
+  const { inflate } = await import('@sparticuz/chromium');
+  const entry = fileURLToPath(import.meta.resolve('@sparticuz/chromium'));
+  const bin = path.resolve(path.dirname(entry), '..', 'bin');
+  const [shell, libraries, fonts] = await Promise.all(
+    ['chromium.br', 'al2023.tar.br', 'fonts.tar.br'].map((name) => inflate(path.join(bin, name)))
   );
-  const blogRoutes = ['/blog', ...(blogContent?.list?.posts || []).map((p) => `/blog/${p.slug || p.id}`)];
-  return [...STATIC_ROUTES, ...programRoutes, ...blogRoutes];
-}
-
-async function getEventRoutes(baseUrl) {
-  try {
-    const res = await fetch(`${baseUrl}/api/events`); // published events only (default filter)
-    const events = await res.json();
-    return ['/events', ...events.map((e) => `/events/${e.id}`)];
-  } catch (err) {
-    console.warn('Could not fetch events for prerendering, skipping:', err.message);
-    return ['/events'];
-  }
-}
-
-// Products are DB-backed (admin product editor writes to the `products`
-// table — see productsApi.js), so this fetches the live, merged catalog
-// (DB + static seed fallback) via the same endpoint the Shop page uses,
-// instead of reading only the static seed file and missing admin-added books.
-async function getProductRoutes(baseUrl) {
-  try {
-    const res = await fetch(`${baseUrl}/api/products`);
-    const products = await res.json();
-    return products.map((p) => `/shop/${p.id}`);
-  } catch (err) {
-    console.warn('Could not fetch products for prerendering, skipping:', err.message);
-    return [];
-  }
-}
-
-function waitForServer(url, timeoutMs = 20000) {
-  return new Promise((resolve, reject) => {
-    const start = Date.now();
-    const tryOnce = () => {
-      fetch(url)
-        .then(() => resolve())
-        .catch(() => {
-          if (Date.now() - start > timeoutMs) {
-            reject(new Error(`Server did not become ready within ${timeoutMs}ms`));
-          } else {
-            setTimeout(tryOnce, 300);
-          }
-        });
-    };
-    tryOnce();
+  // The packaged fonts.conf points at /tmp/fonts. Deploys extract to a release-specific directory.
+  await fs.writeFile(path.join(fonts, 'fonts.conf'), `<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+<fontconfig>
+  <dir prefix="relative">fonts</dir>
+  <cachedir prefix="xdg">fontconfig</cachedir>
+</fontconfig>
+`);
+  return chromium.launch({
+    executablePath: shell,
+    args: [...args, '--disable-gpu', '--disable-webgl', '--disable-software-rasterizer'],
+    env: {
+      ...process.env,
+      FONTCONFIG_PATH: fonts,
+      XDG_CACHE_HOME: path.join(fonts, 'cache'),
+      LD_LIBRARY_PATH: [path.join(libraries, 'lib'), process.env.LD_LIBRARY_PATH].filter(Boolean).join(':')
+    }
   });
 }
 
 async function main() {
-  if (!fs.existsSync(distDir)) {
-    console.error('dist/ not found — run `npm run build` first.');
-    process.exit(1);
-  }
-
-  const server = spawn('node', ['server/index.js'], {
+  await fs.access(path.join(distDir, 'index.html'));
+  await prepareUploadedCardImages(path.join(rootDir, 'server', 'uploads'));
+  const hasEnvFile = await fs.access(path.join(rootDir, '.env')).then(() => true, () => false);
+  const nodeArgs = hasEnvFile ? ['--env-file=.env'] : [];
+  const server = spawn(process.execPath, [...nodeArgs, 'server/index.js'], {
     cwd: rootDir,
-    env: { ...process.env, PORT: String(PORT) },
-    stdio: 'pipe',
+    env: { ...process.env, PORT: port, ACADEMY_DIST_DIR: distDir, ACADEMY_PRERENDER: '1' },
+    stdio: ['ignore', 'ignore', 'inherit']
   });
-  server.stdout.on('data', () => {});
-  server.stderr.on('data', (d) => process.stderr.write(d));
 
   let browser;
   try {
-    await waitForServer(BASE_URL);
-
-    const routes = [...getStaticRoutes(), ...(await getEventRoutes(BASE_URL)), ...(await getProductRoutes(BASE_URL))];
-    console.log(`Prerendering ${routes.length} route(s)...`);
-
-    // Reuses a pre-installed Chromium if the environment provides one
-    // (avoids requiring a `playwright install` step in every environment);
-    // otherwise falls back to Playwright's own managed browser, which must
-    // be installed separately via `npx playwright install chromium`.
-    const prebuiltChromium = '/opt/pw-browsers/chromium';
-    const launchOptions = { headless: true, args: ['--no-sandbox'] };
-    if (fs.existsSync(prebuiltChromium)) {
-      launchOptions.executablePath = prebuiltChromium;
-    }
-    browser = await chromium.launch(launchOptions);
+    await waitForServer(server);
+    const routes = await getRoutes();
+    browser = await launchBrowser();
     const page = await browser.newPage();
-    await page.addInitScript(() => {
-      window.__PRERENDER__ = true;
+    await page.addInitScript(() => { window.__PRERENDER__ = true; });
+    await page.route('**/*', async (requestRoute) => {
+      const request = requestRoute.request();
+      // Avoid image downloads without triggering onError handlers that replace responsive sources.
+      if (request.resourceType() === 'image') {
+        await requestRoute.fulfill({
+          contentType: 'image/svg+xml',
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'
+        });
+      } else if (new URL(request.url()).origin !== baseUrl || ['font', 'media'].includes(request.resourceType())) {
+        await requestRoute.abort();
+      } else {
+        await requestRoute.continue();
+      }
     });
 
+    const failures = [];
     for (const route of routes) {
-      await page.goto(`${BASE_URL}${route}`, { waitUntil: 'networkidle' });
-      const html = await page.evaluate(() => '<!doctype html>\n' + document.documentElement.outerHTML);
-
-      const outPath = path.join(distDir, 'prerendered', route, 'index.html');
-      fs.mkdirSync(path.dirname(outPath), { recursive: true });
-      fs.writeFileSync(outPath, html, 'utf-8');
-      console.log(`  ✓ ${route}`);
+      try {
+        await snapshot(page, route);
+        console.log(`Prerendered ${route}`);
+      } catch (error) {
+        if (!browser.isConnected()) throw error;
+        console.warn(`Could not prerender ${route}: ${error.message}`);
+        if (requiredRoutes.includes(route)) failures.push(route);
+      }
     }
-
-    console.log(`Done. Snapshots written to dist/prerendered/`);
+    if (failures.length) throw new Error(`Required snapshots failed: ${failures.join(', ')}`);
   } finally {
     if (browser) await browser.close();
     server.kill();
   }
 }
 
-main().catch((err) => {
-  console.error('Prerender failed:', err);
-  process.exit(1);
+main().catch((error) => {
+  console.error('Prerender failed:', error);
+  process.exitCode = 1;
 });

@@ -210,7 +210,7 @@ export default function CommunityRightSidebar({ sidebarData, selectedCategory = 
                   alt={book.title}
                   className="community-book-sq-thumb"
                   onError={(e) => {
-                    e.currentTarget.src = '/assets/images/books/Bhagavadgeetha for Meaningful Life.png';
+                    e.currentTarget.src = '/assets/images/books/Bhagavadgeetha for Meaningful Life.webp';
                   }}
                 />
               </div>
@@ -250,7 +250,7 @@ export default function CommunityRightSidebar({ sidebarData, selectedCategory = 
                 alt={ws.title}
                 className="community-rec-thumb"
                 onError={(e) => {
-                  e.currentTarget.src = '/assets/images/programs/the-art-of-mind-training.png';
+                  e.currentTarget.src = '/assets/images/programs/the-art-of-mind-training.webp';
                 }}
               />
               <div className="community-rec-info">

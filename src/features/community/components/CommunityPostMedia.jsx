@@ -1,3 +1,4 @@
+import CardImage from '../../../components/common/CardImage';
 import React, { useState, useRef, useEffect } from 'react';
 import { Play, Pause, Volume2, VolumeX, MoreVertical, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -130,12 +131,12 @@ function GalleryCarousel({ mediaUrls, aspectRatio, onOpenLightbox }) {
             onClick={() => onOpenLightbox(idx)}
             title="Click to view full screen"
           >
-            <img
+            <CardImage
               src={item.mediaUrl}
+              sizes="(max-width: 767px) 100vw, 640px"
               alt={item.caption || `Poster ${idx + 1}`}
               className="community-gallery-slide-img"
               loading="lazy"
-              decoding="async"
               style={{
                 objectFit: effectiveRatio === 'auto' ? 'contain' : 'cover'
               }}
@@ -413,12 +414,12 @@ export default function CommunityPostMedia({ postType, mediaUrls = [], aspectRat
   return (
     <>
       <div className="community-post-media-wrap" style={{ ...imgRatioStyle }}>
-        <img
+        <CardImage
           src={singleItem.mediaUrl}
+          sizes="(max-width: 767px) 100vw, 640px"
           alt={singleItem.caption || 'Community Post'}
           className="community-post-single-image"
           loading="lazy"
-          decoding="async"
           onClick={() => setLightboxIndex(0)}
           style={{
             cursor: 'pointer',

@@ -4,9 +4,7 @@ const API_BASE = '/api';
 
 export const blogService = {
   async getBlogs() {
-    const res = await fetch(`${API_BASE}/blogs?all=true`);
-    if (!res.ok) throw new Error('Could not load blog posts.');
-    return res.json();
+    return adminFetch('/admin/blogs');
   },
 
   async getBlogsAsync() {
@@ -20,8 +18,8 @@ export const blogService = {
   },
 
   async getBlogBySlug(slug, { admin = false } = {}) {
-    const query = admin ? '?admin=true' : '';
-    const res = await fetch(`${API_BASE}/blogs/${encodeURIComponent(slug)}${query}`);
+    if (admin) return adminFetch(`/admin/blogs/${encodeURIComponent(slug)}`).catch(() => null);
+    const res = await fetch(`${API_BASE}/blogs/${encodeURIComponent(slug)}`);
     if (!res.ok) return null;
     return res.json();
   },

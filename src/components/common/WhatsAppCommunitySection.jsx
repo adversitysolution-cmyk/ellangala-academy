@@ -1,7 +1,7 @@
 import React from 'react';
 import { Calendar, BookOpen, Users, Bell, ArrowRight } from 'lucide-react';
-import communityLogo from '../../Images/Positive MindGym Community Logo.png';
-import qrBanner from '../../Images/WhatsApp Community Join Banner.png';
+import communityLogo from '../../Images/Positive MindGym Community Logo.webp';
+import qrBanner from '../../Images/WhatsApp Community Join Banner.lossless.webp';
 import '../../assets/css/whatsapp-community-section.css';
 
 const DEFAULT_WHATSAPP_LINK = 'https://chat.whatsapp.com/EWn8a9MoP7iGMFg5caCQHi?s=cl&p=i&iam=2';

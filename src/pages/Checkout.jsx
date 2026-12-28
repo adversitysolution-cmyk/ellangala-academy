@@ -12,13 +12,14 @@ import { useCart } from '../context/CartContext';
 import { orderService } from '../admin/services/orderService';
 import { paymentService } from '../admin/services/paymentService';
 import SEO from '../seo/SEO';
+import { checkoutShipping } from '../shared/checkoutShipping';
 import { emailError, EMAIL_INPUT_PATTERN, EMAIL_INPUT_TITLE } from '../shared/email';
 
 export default function Checkout() {
   useUterpyPlugins();
   const navigate = useNavigate();
   const {
-    cartItems, subtotal, shipping, discountAmount, total, shippingLocation, clearCart,
+    cartItems, subtotal, discountAmount, shippingLocation, clearCart,
     couponCode, couponError, couponSuccess, couponLoading, applyCoupon, removeCoupon
   } = useCart();
   const [inputCoupon, setInputCoupon] = useState('');
@@ -26,7 +27,7 @@ export default function Checkout() {
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
-    country: 'India',
+    country: shippingLocation.country === 'Worldwide' ? 'Worldwide' : 'India',
     streetAddress: '',
     city: '',
     state: shippingLocation.state || 'Karnataka',
@@ -36,6 +37,9 @@ export default function Checkout() {
     orderNotes: '',
     paymentMethod: 'cod'
   });
+
+  const shipping = cartItems.length ? checkoutShipping(subtotal, formData.state, formData.country) : 0;
+  const total = Math.max(0, subtotal + shipping - discountAmount);
 
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [placedOrder, setPlacedOrder] = useState(null);
@@ -84,7 +88,7 @@ export default function Checkout() {
       });
 
       if (formData.paymentMethod === 'online') {
-        await paymentService.payForOrder(created.id);
+        await paymentService.payForOrder(created, { name: created.customerName, email: formData.email, contact: formData.phone });
       }
 
       setPlacedOrder(created);
@@ -350,7 +354,7 @@ export default function Checkout() {
                         <li className="bg">
                           <div className="text-box">
                             <div className="title-box">
-                              <p>Shipping ({shippingLocation.state})</p>
+                              <p>Shipping ({formData.state || 'Karnataka'})</p>
                             </div>
                           </div>
                           <div className="price">

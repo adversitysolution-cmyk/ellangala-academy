@@ -33,7 +33,7 @@ function getDateParts(dateStr) {
 }
 
 export const resolveBlogImg = (item) => {
-  if (!item) return '/assets/images/blog/blog-mind-gym.jpg';
+  if (!item) return '/assets/images/blog/blog-mind-gym.webp';
   const match = (blogContent.list?.posts || []).find(
     (b) => b.id === item.id || b.slug === item.slug || (b.title && item.title && b.title.trim().toLowerCase() === item.title.trim().toLowerCase())
   );
@@ -42,11 +42,12 @@ export const resolveBlogImg = (item) => {
   }
   if (item.image && typeof item.image === 'string' && item.image.trim()) return item.image;
   if (item.img && typeof item.img === 'string' && item.img.trim()) return item.img;
-  return '/assets/images/blog/blog-mind-gym.jpg';
+  return '/assets/images/blog/blog-mind-gym.webp';
 };
 
 export default function BlogList() {
   useUterpyPlugins();
+  const [postsLoaded, setPostsLoaded] = useState(false);
   const [publishedPosts, setPublishedPosts] = useState(blogContent.list?.posts || []);
   const header = blogContent.list?.header || { title: 'Our Blog & Insights', breadcrumb: 'Blog' };
 
@@ -69,7 +70,8 @@ export default function BlogList() {
       })
       .catch(() => {
         setPublishedPosts(blogContent.list?.posts || []);
-      });
+      })
+      .finally(() => setPostsLoaded(true));
   }, []);
 
   return (
@@ -94,11 +96,11 @@ export default function BlogList() {
         <PageHeader title={header.title} breadcrumb={header.breadcrumb} />
 
         {/* Start Blog One / Blog List */}
-        <section className="blog-one blog-one--blog-list" style={{ paddingTop: '90px', paddingBottom: '90px' }}>
+        <section className="blog-one blog-one--blog-list" data-prerender-ready={postsLoaded} style={{ paddingTop: '90px', paddingBottom: '90px' }}>
           <div className="container">
             <div className="row gy-5">
               {publishedPosts.map((item, index) => {
-                const detailUrl = `/insights/${item.slug || item.id}`;
+                const detailUrl = `/blog/${item.slug || item.id}`;
                 const dateParts = getDateParts(item.publishedAt || item.createdAt || item.date);
                 const blogImg = resolveBlogImg(item);
 
@@ -112,7 +114,7 @@ export default function BlogList() {
                             alt={item.title}
                             className="blog-list-cover-img"
                             onError={(e) => {
-                              e.currentTarget.src = '/assets/images/blog/blog-mind-gym.jpg';
+                              e.currentTarget.src = '/assets/images/blog/blog-mind-gym.webp';
                             }}
                           />
                         </div>

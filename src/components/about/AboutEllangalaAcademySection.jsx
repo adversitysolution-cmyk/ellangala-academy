@@ -1,6 +1,6 @@
 import React from 'react';
 import academyVideo from '../../this_vidio_have_tumbnail_at_th.mp4';
-import decorativeBgImg from '../../Images/ChatGPT Image Aug 20, 2026, 06_21_43 PM.png';
+import decorativeBgImg from '../../Images/ChatGPT Image Aug 20, 2026, 06_21_43 PM.webp';
 
 export default function AboutEllangalaAcademySection() {
   const points = [

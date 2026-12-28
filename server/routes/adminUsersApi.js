@@ -8,6 +8,8 @@ import {
 
 const router = asyncRouter();
 
+const profileWithoutSession = ({ token, tokenExpiresAt, ...profile }) => profile;
+
 // GET /api/admin/users
 // Supports query params: status (all|active|inactive|new), search, sort (newest|oldest|name-asc|name-desc), fromDate, toDate
 router.get('/admin/users', async (req, res) => {
@@ -15,7 +17,7 @@ router.get('/admin/users', async (req, res) => {
   const result = await getCommunityUsers({ status, search, sort, fromDate, toDate });
   res.json({
     success: true,
-    users: result.users,
+    users: result.users.map(profileWithoutSession),
     stats: result.stats
   });
 });
@@ -24,14 +26,14 @@ router.get('/admin/users', async (req, res) => {
 router.patch('/admin/users/:id/status', async (req, res) => {
   const { id } = req.params;
   const { status } = req.body || {};
-  if (!status) {
+  if (!['active', 'inactive'].includes(status)) {
     return res.status(400).json({ error: 'Status is required (active or inactive).' });
   }
 
   const updated = await updateCommunityUserStatus(id, status);
   res.json({
     success: true,
-    user: updated,
+    user: profileWithoutSession(updated),
     message: `User status changed to ${updated.status}.`
   });
 });

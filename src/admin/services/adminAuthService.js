@@ -1,6 +1,5 @@
 // Admin Authentication Service for Ellangala's Academy Admin Portal
-// Talks to POST /api/admin/login; the server verifies credentials and issues
-// a bearer token that adminFetch (apiClient.js) attaches to admin API calls.
+// The server sets an HttpOnly cookie. Browser storage contains profile data only.
 
 const SESSION_KEY = 'ellangala_admin_session';
 
@@ -10,7 +9,7 @@ export const adminAuthService = {
       const res = await fetch('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email, password, remember })
       });
 
       const body = await res.json().catch(() => ({}));
@@ -19,7 +18,6 @@ export const adminAuthService = {
       }
 
       const sessionData = {
-        token: body.token,
         user: body.user,
         loginTime: new Date().toISOString()
       };
@@ -35,6 +33,7 @@ export const adminAuthService = {
   },
 
   logout() {
+    fetch('/api/admin/logout', { method: 'POST', keepalive: true }).catch(() => {});
     localStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_KEY);
   },
@@ -43,18 +42,21 @@ export const adminAuthService = {
     const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     try {
-      return JSON.parse(raw);
+      const session = JSON.parse(raw);
+      if (session?.token) {
+        // Sessions issued before the cookie migration are revoked server-side.
+        localStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(SESSION_KEY);
+        return null;
+      }
+      return session;
     } catch {
       return null;
     }
   },
 
-  getToken() {
-    return this.getSession()?.token || null;
-  },
-
   isLoggedIn() {
-    return !!this.getToken();
+    return Boolean(this.getSession()?.user);
   },
 
   getCurrentUser() {
@@ -71,15 +73,10 @@ export const adminAuthService = {
   },
 
   async getProfile() {
-    const token = this.getToken();
-    const res = await fetch('/api/admin/profile', {
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {})
-      }
-    });
+    const res = await fetch('/api/admin/profile');
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || 'Failed to fetch admin profile.');
+      throw Object.assign(new Error(err.error || 'Failed to fetch admin profile.'), { status: res.status });
     }
     const data = await res.json();
     if (data.profile) {
@@ -89,12 +86,10 @@ export const adminAuthService = {
   },
 
   async updateProfile(profileData) {
-    const token = this.getToken();
     const res = await fetch('/api/admin/profile', {
       method: 'PATCH',
       headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {})
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify(profileData)
     });
@@ -116,20 +111,16 @@ export const adminAuthService = {
       throw new Error(`Profile photo exceeds 2MB limit (${(file.size / (1024 * 1024)).toFixed(1)}MB). Please choose a file up to 2MB.`);
     }
 
-    const token = this.getToken();
     const formData = new FormData();
     formData.append('avatar', file);
 
     const res = await fetch('/api/admin/profile/avatar', {
       method: 'POST',
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {})
-      },
       body: formData
     });
 
     if (res.status === 401) {
-      throw new Error('Admin session expired or token missing. Please sign in again.');
+      throw new Error('Admin session expired. Please sign in again.');
     }
 
     if (!res.ok) {
@@ -145,16 +136,12 @@ export const adminAuthService = {
   },
 
   async deleteAvatar() {
-    const token = this.getToken();
     const res = await fetch('/api/admin/profile/avatar', {
-      method: 'DELETE',
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {})
-      }
+      method: 'DELETE'
     });
 
     if (res.status === 401) {
-      throw new Error('Admin session expired or token missing. Please sign in again.');
+      throw new Error('Admin session expired. Please sign in again.');
     }
 
     if (!res.ok) {

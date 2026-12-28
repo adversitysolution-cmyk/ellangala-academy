@@ -20,7 +20,7 @@ export const COMMUNITY_BOOKS = [
     badge: 'Bhagavad Gita',
     author: 'Dr. Naveen Ellangala',
     price: '₹280.00',
-    image: '/assets/images/books/Bhagavadgeetha for Meaningful Life.png',
+    image: '/assets/images/books/Bhagavadgeetha for Meaningful Life.webp',
     priority: 1
   },
   {
@@ -39,7 +39,7 @@ export const COMMUNITY_BOOKS = [
     badge: 'Mind Training',
     author: 'Dr. Naveen Ellangala',
     price: '₹300.00',
-    image: '/assets/images/books/Manas Sadhana – A Journey Towards a Meaningful Life.png',
+    image: '/assets/images/books/Manas Sadhana – A Journey Towards a Meaningful Life.webp',
     priority: 2
   },
   {
@@ -57,7 +57,7 @@ export const COMMUNITY_BOOKS = [
     badge: 'Positive Psychology',
     author: 'Dr. Naveen Ellangala',
     price: '₹150.00',
-    image: '/assets/images/books/Positive Psychology.png',
+    image: '/assets/images/books/Positive Psychology.webp',
     priority: 3
   },
   {
@@ -76,7 +76,7 @@ export const COMMUNITY_BOOKS = [
     badge: 'Mental Hygiene',
     author: 'Dr. Naveen Ellangala',
     price: '₹300.00',
-    image: '/assets/images/books/Mind your Mind.png',
+    image: '/assets/images/books/Mind your Mind.webp',
     priority: 4
   },
   {
@@ -95,7 +95,7 @@ export const COMMUNITY_BOOKS = [
     badge: 'Spiritual Psychology',
     author: 'Dr. Naveen Ellangala',
     price: '₹200.00',
-    image: '/assets/images/books/Spiritual Psychology for Daily Life.png',
+    image: '/assets/images/books/Spiritual Psychology for Daily Life.webp',
     priority: 5
   },
   {
@@ -113,7 +113,7 @@ export const COMMUNITY_BOOKS = [
     badge: 'Cognitive Reframing',
     author: 'Dr. Naveen Ellangala',
     price: '₹250.00',
-    image: '/assets/images/books/Mind Reprogramming – A Workbook.png',
+    image: '/assets/images/books/Mind Reprogramming – A Workbook.webp',
     priority: 6
   },
   {
@@ -131,7 +131,7 @@ export const COMMUNITY_BOOKS = [
     badge: 'Positive Mindset',
     author: 'Dr. Naveen Ellangala',
     price: '₹80.00',
-    image: '/assets/images/books/Be Positive.png',
+    image: '/assets/images/books/Be Positive.webp',
     priority: 7
   },
   {
@@ -149,7 +149,7 @@ export const COMMUNITY_BOOKS = [
     badge: 'Emotional Wellbeing',
     author: 'Dr. Naveen Ellangala',
     price: '₹80.00',
-    image: '/assets/images/books/Self Care.png',
+    image: '/assets/images/books/Self Care.webp',
     priority: 8
   },
   {
@@ -167,7 +167,7 @@ export const COMMUNITY_BOOKS = [
     badge: 'Growth & Focus',
     author: 'Dr. Naveen Ellangala',
     price: '₹100.00',
-    image: '/assets/images/books/The Student Success Mindset.png',
+    image: '/assets/images/books/The Student Success Mindset.webp',
     priority: 9
   },
   {
@@ -185,7 +185,7 @@ export const COMMUNITY_BOOKS = [
     badge: 'Positive Parenting',
     author: 'Dr. Naveen Ellangala',
     price: '₹100.00',
-    image: '/assets/images/books/Positive Parenting.png',
+    image: '/assets/images/books/Positive Parenting.webp',
     priority: 10
   },
   {
@@ -201,7 +201,7 @@ export const COMMUNITY_BOOKS = [
     badge: 'Study Skills',
     author: 'Dr. Naveen Ellangala',
     price: '₹80.00',
-    image: '/assets/images/books/Goal Setting & Study Skills.png',
+    image: '/assets/images/books/Goal Setting & Study Skills.webp',
     priority: 11
   },
   {
@@ -218,7 +218,7 @@ export const COMMUNITY_BOOKS = [
     badge: 'ಭಗವದ್ಗೀತೆ',
     author: 'Dr. Naveen Ellangala',
     price: '₹200.00',
-    image: '/assets/images/books/ಅರ್ಥಪೂರ್ಣ ಜೀವನಕ್ಕೆ ಭಗವದ್ಗೀತೆ.png',
+    image: '/assets/images/books/ಅರ್ಥಪೂರ್ಣ ಜೀವನಕ್ಕೆ ಭಗವದ್ಗೀತೆ.webp',
     priority: 12
   },
   {
@@ -236,7 +236,7 @@ export const COMMUNITY_BOOKS = [
     badge: 'Affirmation Deck',
     author: 'Dr. Naveen Ellangala',
     price: '₹299.00',
-    image: '/assets/images/books/affirmation cards.jpeg',
+    image: '/assets/images/books/affirmation cards.webp',
     priority: 13
   },
   {
@@ -254,7 +254,7 @@ export const COMMUNITY_BOOKS = [
     badge: 'Wisdom Cards',
     author: 'Dr. Naveen Ellangala',
     price: '₹299.00',
-    image: '/assets/images/books/affirmation card 2.jpeg',
+    image: '/assets/images/books/affirmation card 2.webp',
     priority: 14
   }
 ];

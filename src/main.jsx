@@ -4,6 +4,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { CartProvider } from './context/CartContext';
 import AppRouter from './app/router';
 import './assets/css/global-responsive.css';
+import { startClarity } from './analytics/clarity';
 
 // Recover automatically if a user with an open tab navigates to a lazy chunk invalidated by a new deploy
 if (typeof window !== 'undefined') {
@@ -30,6 +31,8 @@ if (typeof window !== 'undefined') {
 if (typeof document !== 'undefined') {
   document.querySelectorAll('[data-ssr-seo="true"]').forEach((el) => el.remove());
 }
+
+startClarity();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

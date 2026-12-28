@@ -11,6 +11,8 @@ const { default: app } = await import('./index.js');
 const {
   ensureCommunitySchema,
   getCommunityCategories,
+  createCommunityUser,
+  deleteCommunityUser,
   getCommunityPosts,
   getCommunityPostById,
   saveCommunityPost,
@@ -53,6 +55,7 @@ async function runQASuite() {
     'Content-Type': 'application/json'
   };
 
+  let member;
   try {
     const categories = await getCommunityCategories();
     assert.ok(categories.length > 0, 'Categories must be loaded');
@@ -170,11 +173,22 @@ async function runQASuite() {
     // ========================================================================
     console.log('--- [AREA 4] Likes, Comments, and Saved Posts ---');
     // Like toggle
-    const visitorId = 'qa-visitor-test-uuid-999';
-    const resLike1 = await fetch(`${baseUrl}/community/posts/${createdPost.id}/like`, {
+    member = await createCommunityUser({
+      name: 'Test Feed Member',
+      phone: '9000899911',
+      email: 'feed-member@example.com',
+      password: 'test-only-member-password'
+    });
+    const memberHeaders = { Authorization: `Bearer ${member.token}`, 'Content-Type': 'application/json' };
+    const unauthenticatedLike = await fetch(`${baseUrl}/community/posts/${createdPost.id}/like`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ visitorId })
+      body: JSON.stringify({ visitorId: member.id })
+    });
+    assert.equal(unauthenticatedLike.status, 401, 'A supplied member ID does not authorize a write');
+    const resLike1 = await fetch(`${baseUrl}/community/posts/${createdPost.id}/like`, {
+      method: 'POST',
+      headers: memberHeaders
     });
     assert.equal(resLike1.status, 200);
     const likeData1 = await resLike1.json();
@@ -184,8 +198,7 @@ async function runQASuite() {
     // Toggle like off
     const resLike2 = await fetch(`${baseUrl}/community/posts/${createdPost.id}/like`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ visitorId })
+      headers: memberHeaders
     });
     const likeData2 = await resLike2.json();
     assert.equal(likeData2.liked, false);
@@ -194,18 +207,14 @@ async function runQASuite() {
     // Submit comment
     const resComment = await fetch(`${baseUrl}/community/posts/${createdPost.id}/comments`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        authorName: 'Sunita Sharma',
-        authorEmail: 'sunita@example.com',
-        content: 'This reflection on character strengths resonated deeply with my daily routine.',
-        visitorId
-      })
+      headers: memberHeaders,
+      body: JSON.stringify({ content: 'Test comment written by the signed-in member.' })
     });
     assert.ok([200, 201].includes(resComment.status), 'Comment creation must return 200 or 201');
     const commentObj = await resComment.json();
     assert.ok(commentObj.id);
-    assert.equal(commentObj.authorName, 'Sunita Sharma');
+    assert.equal(commentObj.authorName, member.name);
+    assert.equal(commentObj.authorEmail, undefined);
     report.passed.push('4.2 Public reflection submission with author details verified');
 
     // Moderate comment (hide)
@@ -232,8 +241,7 @@ async function runQASuite() {
     // Toggle saved post
     const resSave = await fetch(`${baseUrl}/community/posts/${createdPost.id}/save`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ visitorId })
+      headers: memberHeaders
     });
     const saveData = await resSave.json();
     assert.equal(saveData.saved, true);
@@ -374,6 +382,7 @@ async function runQASuite() {
     console.error('❌ QA Suite Error:', err);
     throw err;
   } finally {
+    if (member) await deleteCommunityUser(member.id);
     server.close();
   }
 }

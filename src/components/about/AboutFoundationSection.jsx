@@ -1,6 +1,6 @@
 import React from 'react';
 import '../../assets/css/about-foundation.css';
-import centerArtworkImg from '../../Images/about-foundation-center.png';
+import centerArtworkImg from '../../Images/about-foundation-center.webp';
 
 const AboutFoundationSection = () => {
   return (

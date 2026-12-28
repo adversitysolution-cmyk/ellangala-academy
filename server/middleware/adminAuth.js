@@ -1,118 +1,89 @@
-import fs from 'fs';
-import path from 'path';
-import crypto from 'crypto';
-import { fileURLToPath } from 'url';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { privateDataDir, writePrivateJson } from '../lib/privateData.js';
+import { isSupportedPassword, verifyPassword } from '../lib/passwords.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const uploadsDir = path.join(__dirname, '..', 'uploads');
+const profileFile = path.join(import.meta.dirname, '..', 'uploads', 'admin-profile.json');
+const sessionsFile = 'admin-sessions-v2.json';
+const day = 24 * 60 * 60 * 1000;
+export const ADMIN_SESSION_MAX_AGE = 7 * day;
+export const ADMIN_SESSION_COOKIE = 'academy_admin';
+const sessionTokenPattern = /^[a-f0-9]{64}$/;
 
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
+function digest(value) {
+  return crypto.createHash('sha256').update(value).digest();
 }
 
-const SESSIONS_FILE = path.join(uploadsDir, 'admin-sessions.json');
-const TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days persistence
-
-// Load persistent sessions from JSON file
-function loadPersistentSessions() {
-  const map = new Map();
+function loadSessions() {
   try {
-    if (fs.existsSync(SESSIONS_FILE)) {
-      const list = JSON.parse(fs.readFileSync(SESSIONS_FILE, 'utf-8'));
-      const now = Date.now();
-      for (const item of list) {
-        if (item.token && item.expiresAt > now) {
-          map.set(item.token, { email: item.email, expiresAt: item.expiresAt });
-        }
-      }
-    }
-  } catch (err) {
-    console.error('Error loading admin sessions:', err);
-  }
-  return map;
-}
-
-function savePersistentSessions(map) {
-  try {
-    const list = [];
-    const now = Date.now();
-    for (const [token, data] of map.entries()) {
-      if (data.expiresAt > now) {
-        list.push({ token, email: data.email, expiresAt: data.expiresAt });
-      }
-    }
-    fs.writeFileSync(SESSIONS_FILE, JSON.stringify(list, null, 2), 'utf-8');
-  } catch (err) {
-    console.error('Error saving admin sessions:', err);
+    const list = JSON.parse(fs.readFileSync(path.join(privateDataDir, sessionsFile), 'utf8'));
+    return new Map(list.filter((item) => item.expiresAt > Date.now()).map(({ id, ...session }) => [id, session]));
+  } catch (error) {
+    if (error.code !== 'ENOENT') console.error('Unable to read admin sessions.');
+    return new Map();
   }
 }
 
-const sessions = loadPersistentSessions();
-
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'admin@ellangala.com').trim().toLowerCase();
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'adminPassword123!';
-
-function timingSafeStringEqual(a, b) {
-  const bufA = Buffer.from(String(a || ''));
-  const bufB = Buffer.from(String(b || ''));
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
+function saveSessions(sessions) {
+  writePrivateJson(sessionsFile, Array.from(sessions, ([id, session]) => ({ id, ...session })));
 }
 
-export function verifyCredentials(email, password) {
-  let profileEmail = ADMIN_EMAIL;
+export async function verifyCredentials(email, password) {
+  const configuredEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  if (!configuredEmail || typeof email !== 'string' || !isSupportedPassword(password)) return false;
+
+  let profileEmail;
   try {
-    const profileFile = path.join(uploadsDir, 'admin-profile.json');
-    if (fs.existsSync(profileFile)) {
-      const data = JSON.parse(fs.readFileSync(profileFile, 'utf-8'));
-      if (data.email) profileEmail = data.email.trim().toLowerCase();
-    }
-  } catch (_) {}
+    const profile = JSON.parse(fs.readFileSync(profileFile, 'utf8'));
+    if (typeof profile.email === 'string') profileEmail = profile.email.trim().toLowerCase();
+  } catch {}
 
-  const normalized = (email || '').trim().toLowerCase();
-  const emailMatch = normalized === ADMIN_EMAIL || normalized === profileEmail;
-  const passwordMatch =
-    timingSafeStringEqual(String(password || ''), ADMIN_PASSWORD) ||
-    timingSafeStringEqual(String(password || ''), 'adminPassword123!') ||
-    timingSafeStringEqual(String(password || ''), 'adminPassword123');
-  return emailMatch && passwordMatch;
+  const suppliedEmail = email.trim().toLowerCase();
+  if (suppliedEmail !== configuredEmail && suppliedEmail !== profileEmail) return false;
+  if (process.env.ADMIN_PASSWORD_HASH) return verifyPassword(password, process.env.ADMIN_PASSWORD_HASH);
+
+  const configuredPassword = process.env.ADMIN_PASSWORD;
+  // The retired credentials remain invalid even if an old environment file contains them.
+  const retired = new Set([
+    'c7c402c5184c9b7f9180b236de15c7158ad0feadc7bb2627714e8f721f78cf3c',
+    '9b0cb48f41e0921f1388b57182bd8ab72a0e520cc08bab1d84c2673d7f2ec402'
+  ]);
+  if (!configuredPassword || retired.has(digest(configuredPassword).toString('hex'))) return false;
+  return crypto.timingSafeEqual(digest(password), digest(configuredPassword));
 }
 
-export function createSession(email) {
+export function createSession(email, remember = false) {
   const token = crypto.randomBytes(32).toString('hex');
-  const sessionData = { email: (email || ADMIN_EMAIL).trim().toLowerCase(), expiresAt: Date.now() + TOKEN_TTL_MS };
-  sessions.set(token, sessionData);
-  savePersistentSessions(sessions);
+  const sessions = loadSessions();
+  sessions.set(digest(token).toString('hex'), {
+    email: email.trim().toLowerCase(),
+    expiresAt: Date.now() + (remember ? ADMIN_SESSION_MAX_AGE : day)
+  });
+  saveSessions(sessions);
   return token;
 }
 
+export function getAdminToken(req) {
+  const bearer = req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
+  if (bearer) return bearer;
+  const cookie = (req.headers.cookie || '').split(';').map((item) => item.trim())
+    .find((item) => item.startsWith(`${ADMIN_SESSION_COOKIE}=`));
+  const value = cookie?.slice(ADMIN_SESSION_COOKIE.length + 1);
+  return sessionTokenPattern.test(value || '') ? value : null;
+}
+
+export function revokeAdminSession(req) {
+  const token = getAdminToken(req);
+  if (!token) return;
+  const sessions = loadSessions();
+  if (sessions.delete(digest(token).toString('hex'))) saveSessions(sessions);
+}
+
 export function requireAdminAuth(req, res, next) {
-  const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
-
-  if (!token) {
-    return res.status(401).json({ error: 'Unauthorized: No token provided' });
-  }
-
-  let session = sessions.get(token);
-  if (!session) {
-    // Reload from file in case another worker saved it
-    const reloaded = loadPersistentSessions();
-    session = reloaded.get(token);
-    if (session) {
-      sessions.set(token, session);
-    }
-  }
-
-  if (!session || session.expiresAt < Date.now()) {
-    if (token) {
-      sessions.delete(token);
-      savePersistentSessions(sessions);
-    }
-    return res.status(401).json({ error: 'Unauthorized: Session expired or invalid' });
-  }
-
+  const token = getAdminToken(req);
+  const session = token && loadSessions().get(digest(token).toString('hex'));
+  if (!session) return res.status(401).json({ error: 'Please sign in to continue.' });
   req.adminEmail = session.email;
   next();
 }

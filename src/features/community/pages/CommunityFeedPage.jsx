@@ -8,6 +8,7 @@ import SearchPopup from '../../../components/layout/SearchPopup';
 import ScrollToTop from '../../../components/layout/ScrollToTop';
 import SEO from '../../../seo/SEO';
 import { generateCommunityPostSchema } from '../../../seo/schemas/schemaGenerators';
+import { feedPostSeo } from '../../../seo/seoTextHelpers';
 import { useUterpyPlugins } from '../../../hooks/useUterpyPlugins';
 import { communityService, extractPostIdFromSlug, buildPostShareSlug } from '../services/communityService';
 import { eventService, getNextEligibleUpcomingEvent } from '../../events/services/eventService';
@@ -308,9 +309,12 @@ function CommunityFeedPageContent() {
   let seoDescription = "Join Dr. Naveen Ellangala's Positive Psychology and MindGym feed. Explore daily reflections, workshop announcements, character strengths, and peer discussions.";
   let seoCanonical = '/feed';
 
+  let seoNoindex = false;
   if (singlePost) {
-    seoTitle = `${singlePost.title} | Ellangala Feed`;
-    seoDescription = singlePost.content?.slice(0, 160);
+    const postMeta = feedPostSeo(singlePost);
+    seoTitle = postMeta.title;
+    seoDescription = postMeta.description;
+    seoNoindex = postMeta.noindex;
     seoCanonical = `/feed/posts/${buildPostShareSlug(singlePost)}`;
   } else if (location.pathname === '/feed/saved' || location.pathname === '/community/saved') {
     seoTitle = 'Saved Discussions | Ellangala Feed';
@@ -332,6 +336,7 @@ function CommunityFeedPageContent() {
         canonical={seoCanonical}
         image={seoImage}
         type={singlePost ? 'article' : 'website'}
+        noindex={seoNoindex}
         structuredData={singlePost ? generateCommunityPostSchema(singlePost) : null}
       />
 

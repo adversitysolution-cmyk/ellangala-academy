@@ -53,7 +53,7 @@ export default function FAQSection({
       {/* Invisible Schema Script for AEO/GEO Scrapers */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchemaJson) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchemaJson).replace(/</g, '\\u003c') }}
       />
 
       <div className="container">

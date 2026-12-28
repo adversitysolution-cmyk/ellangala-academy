@@ -25,11 +25,18 @@ export const siteConfig = {
     postalCode: "560039",
     openingHours: "Mo-Fr 08:00-18:30"
   },
+  // Dr. Naveen Ellangala's own profiles, used as the founder Person's
+  // schema.org sameAs. Clean canonical URLs only: tracking parameters
+  // (?igsh=, utm_*) make search engines treat them as different pages.
+  // The academy's Organization schema links to the founder by @id instead of
+  // repeating these, so the two entities stay distinct. Add academy-owned
+  // profiles (Google Business Profile, YouTube) to organizationSocialLinks.
   socialLinks: [
     "https://www.facebook.com/share/1UB9HNkoav/",
-    "https://www.instagram.com/dr.naveen_ellangala?igsh=dncwc25rd2NyaHdi",
-    "https://www.linkedin.com/in/dr-naveen-ellangala-60933b75?utm_source=share_via&utm_content=profile&utm_medium=member_android"
-  ]
+    "https://www.instagram.com/dr.naveen_ellangala/",
+    "https://www.linkedin.com/in/dr-naveen-ellangala-60933b75/"
+  ],
+  organizationSocialLinks: []
 };
 
 export function getCanonicalUrl(path = '') {

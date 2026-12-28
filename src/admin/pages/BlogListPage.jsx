@@ -159,7 +159,7 @@ export default function BlogListPage() {
                           {b.title}
                         </div>
                         <div style={{ fontSize: '12px', color: '#64748B' }}>
-                          /insights/{b.slug}
+                          /blog/{b.slug}
                         </div>
                       </td>
 

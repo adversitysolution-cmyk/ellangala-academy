@@ -8,7 +8,7 @@ export default function PageHeader({ title, pageName = title, headingTag = 'h1' 
       <div
         className="page-header__bg"
         style={{
-          backgroundImage: 'url("/assets/images/backgrounds/page-header-hero-bg.png")',
+          backgroundImage: 'url("/assets/images/backgrounds/page-header-hero-bg.webp")',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',

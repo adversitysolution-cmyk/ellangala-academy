@@ -71,7 +71,7 @@ export default function About() {
         <section className="intro-one intro-one--about">
           <div
             className="intro-one__pattern"
-            style={{ backgroundImage: 'url(/assets/images/pattern/intro-v1-pattern.jpg)' }}
+            style={{ backgroundImage: 'url(/assets/images/pattern/intro-v1-pattern.webp)' }}
           ></div>
           <div className="container">
             <ul className="row">
@@ -122,7 +122,7 @@ export default function About() {
                     <img src="/assets/images/shapes/why-choose-v1-shape2.png" alt="" />
                   </div>
                   <div className="why-choose-one__img1">
-                    <img src="/assets/images/resources/why-choose-v1-img1.png" alt="Why Choose Ellangala Academy" />
+                    <img src="/assets/images/resources/why-choose-v1-img1.webp" alt="Why Choose Ellangala Academy" />
                   </div>
                 </div>
               </div>
@@ -325,14 +325,14 @@ export default function About() {
             <div className="therapy-one__inner">
               <div
                 className="therapy-one__pattern"
-                style={{ backgroundImage: 'url(/assets/images/pattern/therapy-v1-pattern.png)' }}
+                style={{ backgroundImage: 'url(/assets/images/pattern/therapy-v1-pattern.webp)' }}
               ></div>
               <div
                 className="therapy-one__bg"
-                style={{ backgroundImage: 'url(/assets/images/backgrounds/therapy-v1-bg.jpg)' }}
+                style={{ backgroundImage: 'url(/assets/images/backgrounds/therapy-v1-bg.webp)' }}
               ></div>
               <div className="therapy-one__img1 wow fadeInUp" data-wow-delay="100ms" data-wow-duration="2500ms">
-                <img src="/assets/images/resources/therapy-v1-img1.png" alt={aboutContent.therapy.title.replace(/\n/g, ' ')} />
+                <img src="/assets/images/resources/therapy-v1-img1.webp" alt={aboutContent.therapy.title.replace(/\n/g, ' ')} />
               </div>
               <div className="shape1"></div>
               <div className="shape2"></div>

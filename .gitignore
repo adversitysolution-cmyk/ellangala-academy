@@ -10,8 +10,12 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+.release.*
 *.local
 .env
+.env.*
+!.env.example
+server/db/private/
 
 # Admin-uploaded images (persistent on the server, not part of the repo)
 server/uploads/

@@ -11,6 +11,7 @@ import { contactContent } from '../contents/contact.content';
 import SEO from '../seo/SEO';
 import { generateBreadcrumbSchema, generateOrganizationSchema } from '../seo/schemas/schemaGenerators';
 import { emailError, EMAIL_INPUT_PATTERN, EMAIL_INPUT_TITLE } from '../shared/email';
+import { trackEvent } from '../analytics/events';
 
 export default function Contact() {
   useUterpyPlugins();
@@ -40,6 +41,8 @@ export default function Contact() {
         const body = await res.json().catch(() => ({}));
         throw new Error(body.error || 'Could not send your message.');
       }
+      // Server accepted the enquiry.
+      trackEvent('generate_lead', { form: 'contact' });
       setSubmitted(true);
     } catch (err) {
       setSubmitError(err.message || 'Could not send your message. Please try again.');

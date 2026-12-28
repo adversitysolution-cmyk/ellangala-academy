@@ -1,3 +1,5 @@
+import { createCheckoutProof } from '../lib/checkoutProof.js';
+import { getCommunityUserByToken } from '../db/communityStore.js';
 import { emailError, normalizeEmail } from '../../src/shared/email.js';
 import {
   getDbEnrollments,
@@ -38,21 +40,29 @@ router.post('/enrollments', async (req, res) => {
   // Every registration form (event, program, enquiry) requires an email.
   const emailProblem = emailError(req.body.email);
   if (emailProblem) return res.status(400).json({ error: emailProblem });
+  const token = req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
+  if (!await getCommunityUserByToken(token)) {
+    return res.status(401).json({ error: 'Please sign in to register.' });
+  }
   const body = { ...req.body, email: normalizeEmail(req.body.email) };
   // Never trust client-sent payment fields; derive them from the event.
   delete body.amount;
   delete body.paymentStatus;
+  delete body.paymentRef;
+  delete body.status;
   let needsPayment = false;
   const COURSE_FEE = 999; // ₹ flat fee for every course/program enrollment
-  if (body.sourceType === 'Event' && body.eventId) {
+  if (body.sourceType === 'Event') {
+    if (typeof body.eventId !== 'string' || !body.eventId) return res.status(400).json({ error: 'Select an event.' });
     const event = await getDbEventById(body.eventId);
-    if (!event) return res.status(404).json({ error: 'Event not found.' });
+    if (!event || event.status === 'draft') return res.status(404).json({ error: 'Event not found.' });
     // Mirrors isEventClosed() in the frontend; "today" in IST.
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
-    if (['completed', 'cancelled'].includes(event.status) || (event.date && event.date < today)) {
+    if (event.status !== 'published' || event.registrationOpen === false || (event.date && event.date < today)) {
       return res.status(400).json({ error: 'Registration for this event is closed.' });
     }
     const seats = Math.min(Math.max(parseInt(body.attendeesCount, 10) || 1, 1), 5);
+    Object.assign(body, { status: 'Confirmed', attendeesCount: seats, eventTitle: event.title, program: event.title });
     const amount = event.priceType === 'Paid' ? Math.round(Number(event.price) || 0) * seats : 0;
     if (amount > 0) {
       needsPayment = true;
@@ -76,7 +86,7 @@ router.post('/enrollments', async (req, res) => {
     metadata: { enrollmentId: enrollment.id }
   }).catch?.(() => {});
 
-  res.status(201).json(enrollment);
+  res.status(201).json({ ...enrollment, checkoutProof: createCheckoutProof('enrollment', enrollment.id) });
   // Paid events get their confirmation email once payment is verified.
   if (!needsPayment) {
     sendEventRegistrationEmail(enrollment).catch(err =>

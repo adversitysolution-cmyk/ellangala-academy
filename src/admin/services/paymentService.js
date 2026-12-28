@@ -36,16 +36,16 @@ export const paymentService = {
   // Opens Razorpay Checkout for an already-created order and resolves once the
   // payment is verified server-side. Rejects if the user closes the modal or
   // verification fails.
-  async payForOrder(orderId) {
-    return this.pay({ orderId });
+  async payForOrder({ id, checkoutProof }, prefill) {
+    return this.pay({ orderId: id, checkoutProof }, prefill);
   },
 
   // Same flow for a paid-event registration.
-  async payForEnrollment(enrollmentId) {
-    return this.pay({ enrollmentId });
+  async payForEnrollment({ id, checkoutProof }, prefill) {
+    return this.pay({ enrollmentId: id, checkoutProof }, prefill);
   },
 
-  async pay(ref) {
+  async pay(ref, prefill) {
     const [rzp] = await Promise.all([postJson('/api/payments/razorpay/order', ref), loadRazorpayScript()]);
 
     return new Promise((resolve, reject) => {
@@ -56,7 +56,7 @@ export const paymentService = {
         currency: rzp.currency,
         name: 'Ellangala’s Academy',
         description: `${ref.enrollmentId ? 'Registration' : 'Order'} ${rzp.orderId}`,
-        prefill: { name: rzp.customerName, email: rzp.email, contact: rzp.phone },
+        prefill,
         theme: { color: '#CA8A38' },
         modal: { ondismiss: () => reject(new Error('Payment was cancelled.')) },
         handler: async (response) => {

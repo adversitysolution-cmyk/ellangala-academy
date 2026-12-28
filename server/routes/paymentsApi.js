@@ -1,3 +1,4 @@
+import { isValidCheckoutProof } from '../lib/checkoutProof.js';
 import {
   getDbOrderById, setDbOrderPaymentRef, markDbOrderPaid,
   getDbOrderByPaymentRef, getDbEnrollmentByPaymentRef, getDbEnrollmentById, setDbEnrollmentPaymentRef, markDbEnrollmentPaid
@@ -23,7 +24,6 @@ const targets = {
     isPaid: (o) => o.paymentStatus === 'Paid',
     setRef: setDbOrderPaymentRef,
     markPaid: markDbOrderPaid,
-    prefill: (o) => ({ customerName: o.customerName, email: o.email, phone: o.phone })
   },
   enrollment: {
     idField: 'enrollmentId',
@@ -39,7 +39,6 @@ const targets = {
       );
       return paid;
     },
-    prefill: (e) => ({ customerName: e.fullName, email: e.email, phone: e.phone })
   }
 };
 const pickTarget = (body) => (body?.enrollmentId ? 'enrollment' : 'order');
@@ -54,9 +53,17 @@ router.post('/payments/razorpay/order', async (req, res) => {
     return res.status(503).json({ error: 'Online payment is not configured.' });
   }
 
-  const t = targets[pickTarget(req.body)];
-  const order = await t.get(String(req.body?.[t.idField] || '').trim());
+  const kind = pickTarget(req.body);
+  const t = targets[kind];
+  const id = req.body?.[t.idField];
+  if (typeof id !== 'string' || !isValidCheckoutProof(kind, id, req.body?.checkoutProof)) {
+    return res.status(403).json({ error: 'This checkout has expired or cannot be verified.' });
+  }
+  const order = await t.get(id);
   if (!order) return res.status(404).json({ error: `${t.label} not found.` });
+  if (kind === 'order' && order.paymentMethod !== 'online') {
+    return res.status(409).json({ error: 'This order is set to cash on delivery.' });
+  }
   if (t.isPaid(order)) {
     return res.status(409).json({ error: `This ${t.label.toLowerCase()} is already paid.` });
   }
@@ -84,22 +91,25 @@ router.post('/payments/razorpay/order', async (req, res) => {
     razorpayOrderId: rzpOrder.id,
     amount: amountPaise,
     currency: 'INR',
-    orderId: order.id,
-    ...t.prefill(order)
+    orderId: order.id
   });
 });
 
 // Public: POST /api/payments/razorpay/verify
 // Body: { orderId, razorpay_order_id, razorpay_payment_id, razorpay_signature }
 router.post('/payments/razorpay/verify', async (req, res) => {
-  const t = targets[pickTarget(req.body)];
+  const kind = pickTarget(req.body);
+  const t = targets[kind];
   const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body || {};
   const orderId = req.body?.[t.idField];
   if (!orderId || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
     return res.status(400).json({ error: 'Missing payment confirmation fields.' });
   }
 
-  const order = await t.get(String(orderId).trim());
+  if (typeof orderId !== 'string' || !isValidCheckoutProof(kind, orderId, req.body.checkoutProof)) {
+    return res.status(403).json({ error: 'This checkout has expired or cannot be verified.' });
+  }
+  const order = await t.get(orderId);
   if (!order) return res.status(404).json({ error: `${t.label} not found.` });
 
   const sigOk = verifyPaymentSignature({
@@ -114,7 +124,7 @@ router.post('/payments/razorpay/verify', async (req, res) => {
 
   // The webhook may have marked it paid first (paymentRef is then "order|payment"): that's success.
   if (t.isPaid(order) && String(order.paymentRef).startsWith(`${razorpay_order_id}|`)) {
-    return res.json({ verified: true, order });
+    return res.json({ verified: true, order: { id: order.id, paymentStatus: order.paymentStatus } });
   }
 
   // The Razorpay order must be the one we opened checkout with for THIS order.
@@ -123,7 +133,7 @@ router.post('/payments/razorpay/verify', async (req, res) => {
   }
 
   const updated = await t.markPaid(order.id, `${razorpay_order_id}|${razorpay_payment_id}`);
-  res.json({ verified: true, order: updated });
+  res.json({ verified: true, order: { id: updated.id, paymentStatus: updated.paymentStatus } });
 });
 
 // Public: POST /api/payments/razorpay/webhook

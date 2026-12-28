@@ -10,6 +10,7 @@ import ScrollToTop from '../components/layout/ScrollToTop';
 import { useUterpyPlugins } from '../hooks/useUterpyPlugins';
 import { useEnrollModal } from '../context/EnrollModalContext';
 import '../assets/css/founder-profile.css';
+import CardImage from '../components/common/CardImage';
 import SEO from '../seo/SEO';
 import { generateBreadcrumbSchema, generateOrganizationSchema } from '../seo/schemas/schemaGenerators';
 
@@ -17,7 +18,7 @@ const positiveWorkshops = [
   {
     title: "Positive Psychology for a Meaningful Life",
     link: "/programs/positive-psychology-meaningful-life",
-    img: "/assets/images/programs/positive-psychology-meaningful-life.png",
+    img: "/assets/images/programs/positive-psychology-meaningful-life.webp",
     icon: "fas fa-brain",
     description: "Explore strengths, wellbeing, relationships and purpose for a more meaningful everyday life.",
     btnText: "Learn More",
@@ -26,7 +27,7 @@ const positiveWorkshops = [
   {
     title: "Spiritual Psychology for Daily Life",
     link: "/programs/spiritual-psychology-purposeful-life",
-    img: "/assets/images/programs/spiritual-psychology-purposeful-life.png",
+    img: "/assets/images/programs/spiritual-psychology-purposeful-life.webp",
     icon: "fas fa-spa",
     description: "Explore values, inner awareness, tranquility and meaning for a deeper sense of daily life purpose.",
     btnText: "Learn More",
@@ -35,7 +36,7 @@ const positiveWorkshops = [
   {
     title: "Positive Parenting",
     link: "/programs/positive-parenting",
-    img: "/assets/images/programs/positive-parenting.png",
+    img: "/assets/images/programs/positive-parenting.webp",
     icon: "fas fa-hands-helping",
     description: "Practical perspectives for healthier communication, emotional awareness and stronger parent-child relationships.",
     btnText: "Learn More",
@@ -44,7 +45,7 @@ const positiveWorkshops = [
   {
     title: "Positive Teaching",
     link: "/programs/positive-teaching",
-    img: "/assets/images/programs/positive-teaching.png",
+    img: "/assets/images/programs/positive-teaching.webp",
     icon: "fas fa-chalkboard-teacher",
     description: "Empowering educators with psychological tools, mindful engagement, and positive classroom dynamics.",
     btnText: "Learn More",
@@ -53,7 +54,7 @@ const positiveWorkshops = [
   {
     title: "Student Success Mindset",
     link: "/programs/student-success-mindset",
-    img: "/assets/images/programs/student-success-mindset.png",
+    img: "/assets/images/programs/student-success-mindset.webp",
     icon: "fas fa-user-graduate",
     description: "Build focus, confidence, exam resilience, self-awareness and healthier habits for academic learning.",
     btnText: "Learn More",
@@ -62,7 +63,7 @@ const positiveWorkshops = [
   {
     title: "The Art of Mind Training",
     link: "/programs/the-art-of-mind-training",
-    img: "/assets/images/programs/the-art-of-mind-training.png",
+    img: "/assets/images/programs/the-art-of-mind-training.webp",
     icon: "fas fa-brain",
     description: "Structured mental fitness practices to master attention, regulate emotions, and foster clarity.",
     btnText: "Learn More",
@@ -71,7 +72,7 @@ const positiveWorkshops = [
   {
     title: "Positive Psychology at the Workplace",
     link: "/programs/positive-psychology-at-the-workplace",
-    img: "/assets/images/programs/positive-psychology-at-the-workplace.png",
+    img: "/assets/images/programs/positive-psychology-at-the-workplace.webp",
     icon: "fas fa-briefcase",
     description: "Enhance productivity, collaborative leadership, stress management and workplace emotional wellbeing.",
     btnText: "Learn More",
@@ -80,7 +81,7 @@ const positiveWorkshops = [
   {
     title: "Bhagavad Gita for a Meaningful Life",
     link: "/programs/bhagavadgita-for-daily-life",
-    img: "/assets/images/programs/bhagavadgita-for-daily-life.png",
+    img: "/assets/images/programs/bhagavadgita-for-daily-life.webp",
     icon: "fas fa-book-open",
     description: "Timeless philosophical wisdom for approaching responsibility, choices, and everyday life with greater balance.",
     btnText: "Learn More",
@@ -89,7 +90,7 @@ const positiveWorkshops = [
   {
     title: "Mind & Emotional Wellness",
     link: "/programs/mind-and-emotional-wellness",
-    img: "/assets/images/programs/mind-and-emotional-wellness.png",
+    img: "/assets/images/programs/mind-and-emotional-wellness.webp",
     icon: "fas fa-heart",
     description: "Holistic psychological practices to nurture calmness, manage anxiety, and cultivate lasting inner peace.",
     btnText: "Learn More",
@@ -146,7 +147,12 @@ export default function PositiveWorkshops() {
                   <div className="services-one__single" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                     <div className="services-one__single-img">
                       <div className="inner">
-                        <img src={item.img} alt={item.title} />
+                        <CardImage
+                          src={item.img}
+                          alt={item.title}
+                          sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 991px) 340px, 380px"
+                          loading={index === 0 ? 'eager' : 'lazy'}
+                        />
                       </div>
                       <div className="services-one__single-img-icon">
                         <div className="services-one__single-img-icon-inner">

@@ -3,7 +3,10 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import multer from 'multer';
+import { writeCardImages } from '../lib/cardImageFiles.js';
+import { validateUpload, removeInvalidUploads } from '../lib/uploadValidation.js';
 import { asyncRouter } from '../lib/asyncRouter.js';
+import { ensureOptimizedVariant } from '../lib/optimizedImages.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -41,12 +44,30 @@ const upload = multer({
 const router = asyncRouter();
 
 // Admin: POST /api/admin/upload (multipart/form-data, field name "image")
-router.post('/admin/upload', (req, res) => {
-  upload.single('image')(req, res, (err) => {
-    if (err) return res.status(400).json({ error: err.message });
-    if (!req.file) return res.status(400).json({ error: 'No image file provided.' });
-    res.status(201).json({ url: `/uploads/${req.file.filename}` });
-  });
+router.post('/admin/upload', async (req, res) => {
+  try {
+    await new Promise((resolve, reject) => {
+      upload.single('image')(req, res, (error) => error ? reject(error) : resolve());
+    });
+  } catch (error) {
+    return res.status(400).json({ error: error.message });
+  }
+
+  if (!req.file) return res.status(400).json({ error: 'No image file provided.' });
+  if (!await validateUpload(req.file)) {
+    await removeInvalidUploads([req.file]);
+    return res.status(400).json({ error: 'File contents do not match the selected format.' });
+  }
+  try {
+    await writeCardImages(req.file.path, path.join(uploadsDir, 'card-images'));
+  } catch (error) {
+    console.warn('Could not prepare uploaded image variants:', error.message);
+  }
+  // Warm the WebP variant now so the first visitor doesn't wait for it.
+  if (/\.(png|jpe?g)$/i.test(req.file.filename)) {
+    ensureOptimizedVariant(uploadsDir, req.file.filename).catch(() => {});
+  }
+  res.status(201).json({ url: `/uploads/${req.file.filename}` });
 });
 
 export default router;

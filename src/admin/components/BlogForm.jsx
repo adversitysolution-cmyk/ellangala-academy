@@ -136,7 +136,7 @@ export default function BlogForm({ initialData = null, onSubmit, isSubmitting = 
   const effectiveTitle = formData.seo.title.trim() || (formData.title ? `${formData.title} | ${siteConfig.name}` : siteConfig.defaultTitle);
   const effectiveDesc = formData.seo.description.trim() || formData.excerpt || siteConfig.defaultDescription;
   const effectiveSlug = formData.slug || 'article-slug';
-  const effectiveUrl = `${siteConfig.url}/insights/${effectiveSlug}`;
+  const effectiveUrl = `${siteConfig.url}/blog/${effectiveSlug}`;
 
   const titleOverLimit = effectiveTitle.length > 60;
   const descOverLimit = effectiveDesc.length > 160;
@@ -207,7 +207,7 @@ export default function BlogForm({ initialData = null, onSubmit, isSubmitting = 
                 <label className="admin-label">URL Slug</label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span style={{ fontSize: '13px', color: '#64748B', fontWeight: '600' }}>
-                    {siteConfig.url}/insights/
+                    {siteConfig.url}/blog/
                   </span>
                   <input
                     type="text"

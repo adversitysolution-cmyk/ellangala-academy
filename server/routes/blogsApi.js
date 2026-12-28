@@ -7,32 +7,53 @@ import {
 } from '../db/store.js';
 import { blogContent } from '../../src/contents/blog.content.js';
 import { generateContentSeo } from '../lib/seoGenerator.js';
+import { invalidateBlogSnapshot } from '../lib/prerenderInvalidation.js';
 import { asyncRouter } from '../lib/asyncRouter.js';
 
 const router = asyncRouter();
 
-// Public: GET /api/blogs (Returns published blogs by default)
-router.get('/blogs', async (req, res) => {
-  const { status, all } = req.query;
-  let dbBlogs = [];
-  try {
-    dbBlogs = await getDbBlogs();
-  } catch (_) {}
-
-  const staticBlogs = (blogContent.list?.posts || []).map((b) => ({
+// Built-in posts (src/contents/blog.content.js) shaped like DB rows, keeping
+// their real dates and keywords so lists sort correctly and schema/sitemap
+// get proper dates.
+function staticBlogRecord(b) {
+  const image = b.image || b.img || '/assets/images/blog/blog-mind-gym.png';
+  return {
     id: b.id,
     slug: b.slug || b.id,
     title: b.title,
     excerpt: b.excerpt || '',
     content: b.details?.text1 ? `${b.details.text1}\n\n${b.details.text2 || ''}\n\n${b.details.text3 || ''}` : b.excerpt,
     category: b.category || 'Positive Psychology',
-    image: b.image || b.img || '/assets/images/blog/blog-mind-gym.png',
+    image,
     author: b.author ? b.author.replace(/^By\s+/, '') : 'Dr. Naveen Ellangala',
     status: 'published',
     readTime: b.readTime || '8 Mins Read',
+    date: b.date,
+    publishedAt: b.publishedAt || null,
+    updatedAt: b.updatedAt || b.publishedAt || null,
+    keywords: b.keywords || [],
     details: b.details || null,
-    seo: { title: `${b.title} | Ellangala’s Academy`, description: b.excerpt, image: b.image || b.img || '/assets/images/blog/blog-mind-gym.png', noindex: false }
-  }));
+    seo: { title: `${b.title} | Ellangala’s Academy`, description: b.excerpt, image, noindex: false }
+  };
+}
+
+// Newest first, whether a post came from the DB or the built-in list.
+function blogTimestamp(b) {
+  for (const v of [b.publishedAt, b.createdAt, b.details?.date, b.date]) {
+    const t = v ? new Date(v).getTime() : NaN;
+    if (!Number.isNaN(t)) return t;
+  }
+  return 0;
+}
+
+// Public: GET /api/blogs (Returns published blogs by default)
+router.get(['/blogs', '/admin/blogs'], async (req, res) => {
+  let dbBlogs = [];
+  try {
+    dbBlogs = await getDbBlogs();
+  } catch (_) {}
+
+  const staticBlogs = (blogContent.list?.posts || []).map(staticBlogRecord);
 
   const allMerged = [];
   const seen = new Set();
@@ -51,16 +72,12 @@ router.get('/blogs', async (req, res) => {
     }
   }
 
-  if (all === 'true' || status === 'all') {
-    return res.json(allMerged);
-  }
-  const statusFilter = status || 'published';
-  const blogs = allMerged.filter(b => (b.status || 'published') === statusFilter);
-  res.json(blogs);
+  allMerged.sort((a, b) => blogTimestamp(b) - blogTimestamp(a));
+  res.json(req.adminEmail ? allMerged : allMerged.filter((record) => (record.status || 'published') === 'published'));
 });
 
 // Public: GET /api/blogs/:slug
-router.get('/blogs/:slug', async (req, res) => {
+router.get(['/blogs/:slug', '/admin/blogs/:slug'], async (req, res) => {
   const { slug } = req.params;
   let blog = null;
   try {
@@ -72,20 +89,7 @@ router.get('/blogs/:slug', async (req, res) => {
       (b) => b.slug === slug || b.id === slug || String(b.id) === String(slug)
     );
     if (match) {
-      blog = {
-        id: match.id,
-        slug: match.slug || match.id,
-        title: match.title,
-        excerpt: match.excerpt || '',
-        content: match.details?.text1 ? `${match.details.text1}\n\n${match.details.text2 || ''}\n\n${match.details.text3 || ''}` : match.excerpt,
-        category: match.category || 'Positive Psychology',
-        image: match.image || match.img || '/assets/images/blog/blog-mind-gym.png',
-        author: match.author ? match.author.replace(/^By\s+/, '') : 'Dr. Naveen Ellangala',
-        status: 'published',
-        readTime: match.readTime || '8 Mins Read',
-        details: match.details || null,
-        seo: { title: `${match.title} | Ellangala’s Academy`, description: match.excerpt, image: match.image || match.img || '/assets/images/blog/blog-mind-gym.png', noindex: false }
-      };
+      blog = staticBlogRecord(match);
     }
   }
 
@@ -93,7 +97,7 @@ router.get('/blogs/:slug', async (req, res) => {
     return res.status(404).json({ error: 'Blog post not found' });
   }
 
-  if (blog.status !== 'published' && req.query.admin !== 'true') {
+  if (blog.status !== 'published' && !req.adminEmail) {
     return res.status(404).json({ error: 'Blog post not found' });
   }
 
@@ -116,6 +120,7 @@ router.get('/blogs/:slug', async (req, res) => {
 router.post('/admin/blogs', async (req, res) => {
   try {
     const newRecord = await saveDbBlog(req.body);
+    invalidateBlogSnapshot(newRecord.id, newRecord.slug);
     res.status(201).json(newRecord);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -125,7 +130,9 @@ router.post('/admin/blogs', async (req, res) => {
 // Admin: PUT /api/admin/blogs/:id
 router.put('/admin/blogs/:id', async (req, res) => {
   try {
+    const previous = await getDbBlogById(req.params.id);
     const updated = await saveDbBlog({ ...req.body, id: req.params.id });
+    invalidateBlogSnapshot(updated.id, updated.slug, previous?.slug);
     res.json(updated);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -134,8 +141,10 @@ router.put('/admin/blogs/:id', async (req, res) => {
 
 // Admin: DELETE /api/admin/blogs/:id
 router.delete('/admin/blogs/:id', async (req, res) => {
+  const previous = await getDbBlogById(req.params.id);
   const success = await deleteDbBlog(req.params.id);
   if (success) {
+    invalidateBlogSnapshot(req.params.id, previous?.slug);
     res.json({ success: true, message: 'Blog post deleted successfully' });
   } else {
     res.status(404).json({ error: 'Blog post not found' });
@@ -148,6 +157,7 @@ router.patch('/admin/blogs/:id/publish', async (req, res) => {
   if (!existing) return res.status(404).json({ error: 'Blog post not found' });
 
   const updated = await saveDbBlog({ ...existing, status: 'published' });
+  invalidateBlogSnapshot(updated.id, updated.slug);
   res.json(updated);
 });
 
@@ -157,6 +167,7 @@ router.patch('/admin/blogs/:id/unpublish', async (req, res) => {
   if (!existing) return res.status(404).json({ error: 'Blog post not found' });
 
   const updated = await saveDbBlog({ ...existing, status: 'draft' });
+  invalidateBlogSnapshot(updated.id, updated.slug);
   res.json(updated);
 });
 

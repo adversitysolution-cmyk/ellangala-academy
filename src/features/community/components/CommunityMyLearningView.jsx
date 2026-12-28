@@ -86,7 +86,7 @@ export default function CommunityMyLearningView({ onReturnToFeed }) {
             <div key={course.id || course.slug} className="community-learning-course-card">
               <div className="course-thumb-container">
                 <img
-                  src={course.thumbnail || '/assets/images/community/featured-bhagavad-gita.png'}
+                  src={course.thumbnail || '/assets/images/community/featured-bhagavad-gita.webp'}
                   alt={course.title}
                   className="course-thumb-img"
                 />

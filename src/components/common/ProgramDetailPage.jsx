@@ -13,7 +13,7 @@ import { useEnrollModal } from '../../context/EnrollModalContext';
 import SEO from '../../seo/SEO';
 import { generateBreadcrumbSchema, generateCourseSchema } from '../../seo/schemas/schemaGenerators';
 import { buildSeoTitle } from '../../seo/seoTextHelpers';
-import { programSlugToBook } from '../../contents/relatedContent.content';
+import { programSlugToBook, programSlugToArticles } from '../../contents/relatedContent.content';
 
 export default function ProgramDetailPage({ data }) {
   useUterpyPlugins();
@@ -154,6 +154,20 @@ export default function ProgramDetailPage({ data }) {
                         <Link to={`/shop/${programSlugToBook[data.slug]}`}>
                           Read the related book
                         </Link>
+                      </p>
+                    </div>
+                  )}
+
+                  {programSlugToArticles[data.slug]?.length > 0 && (
+                    <div style={{ margin: '0 0 24px' }}>
+                      <p style={{ fontSize: '14px', color: '#64748B', margin: 0 }}>
+                        Free reading from Dr. Naveen Ellangala:{' '}
+                        {programSlugToArticles[data.slug].map((article, i) => (
+                          <React.Fragment key={article.slug}>
+                            {i > 0 && ', '}
+                            <Link to={`/blog/${article.slug}`}>{article.title}</Link>
+                          </React.Fragment>
+                        ))}
                       </p>
                     </div>
                   )}

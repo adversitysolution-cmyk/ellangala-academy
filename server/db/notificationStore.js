@@ -1,11 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { fileURLToPath } from 'url';
+import { privateDataDir, writePrivateJson } from '../lib/privateData.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const DATA_FILE = path.join(__dirname, 'notifications.json');
+const DATA_FILE = path.join(privateDataDir, 'notifications.json');
 
 const INITIAL_SEEDS = [
   {
@@ -119,7 +117,7 @@ function loadNotificationsFromDisk() {
 
 function saveNotificationsToDisk(items) {
   try {
-    fs.writeFileSync(DATA_FILE, JSON.stringify(items, null, 2), 'utf-8');
+    writePrivateJson('notifications.json', items);
   } catch (err) {
     console.error('Failed to write notifications to disk:', err.message);
   }

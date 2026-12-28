@@ -10,6 +10,7 @@ import ScrollToTop from '../components/layout/ScrollToTop';
 import { useUterpyPlugins } from '../hooks/useUterpyPlugins';
 import { useEnrollModal } from '../context/EnrollModalContext';
 import '../assets/css/founder-profile.css';
+import CardImage from '../components/common/CardImage';
 import SEO from '../seo/SEO';
 import { generateBreadcrumbSchema, generateOrganizationSchema } from '../seo/schemas/schemaGenerators';
 
@@ -17,7 +18,7 @@ const positiveMentoring = [
   {
     title: "Student Mentoring",
     link: "/mentoring/student-mentoring",
-    img: "/assets/images/programs/student-mentoring.png",
+    img: "/assets/images/programs/student-mentoring.webp",
     icon: "fas fa-user-graduate",
     description: "Personalized 1-on-1 guidance for students to build study focus, emotional resilience, self-discipline, and academic confidence.",
     btnText: "Learn More",
@@ -26,7 +27,7 @@ const positiveMentoring = [
   {
     title: "Parent Mentoring",
     link: "/mentoring/parent-mentoring",
-    img: "/assets/images/programs/parent-mentoring.png",
+    img: "/assets/images/programs/parent-mentoring.webp",
     icon: "fas fa-hands-helping",
     description: "Individualized counseling and parental guidance to resolve communication barriers and foster loving family environments.",
     btnText: "Learn More",
@@ -35,7 +36,7 @@ const positiveMentoring = [
   {
     title: "Teacher Mentoring",
     link: "/mentoring/teacher-mentoring",
-    img: "/assets/images/programs/teacher-mentoring.png",
+    img: "/assets/images/programs/teacher-mentoring.webp",
     icon: "fas fa-chalkboard-teacher",
     description: "Empowering educators with psychological strategies, empathetic mentoring, stress management, and inspirational teaching tools.",
     btnText: "Learn More",
@@ -44,7 +45,7 @@ const positiveMentoring = [
   {
     title: "Personal Mentoring",
     link: "/mentoring/personal-mentoring",
-    img: "/assets/images/programs/personal-mentoring.png",
+    img: "/assets/images/programs/personal-mentoring.webp",
     icon: "fas fa-user-check",
     description: "Direct one-on-one psychological mentoring tailored to help individuals overcome personal obstacles and thrive.",
     btnText: "Learn More",
@@ -53,7 +54,7 @@ const positiveMentoring = [
   {
     title: "Life Mentoring",
     link: "/mentoring/life-mentoring",
-    img: "/assets/images/programs/life-mentoring.png",
+    img: "/assets/images/programs/life-mentoring.webp",
     icon: "fas fa-seedling",
     description: "Holistic life coaching integrating positive psychology, daily balance, emotional health, and conscious lifestyle habits.",
     btnText: "Learn More",
@@ -62,7 +63,7 @@ const positiveMentoring = [
   {
     title: "Career Mentoring",
     link: "/mentoring/career-mentoring",
-    img: "/assets/images/programs/career-mentoring.png",
+    img: "/assets/images/programs/career-mentoring.webp",
     icon: "fas fa-briefcase",
     description: "Strategic professional mentoring to discover strengths, navigate career transitions, and build workplace leadership.",
     btnText: "Learn More",
@@ -71,7 +72,7 @@ const positiveMentoring = [
   {
     title: "Purpose Mentoring",
     link: "/mentoring/purpose-mentoring",
-    img: "/assets/images/programs/purpose-mentoring.png",
+    img: "/assets/images/programs/purpose-mentoring.webp",
     icon: "fas fa-compass",
     description: "Guided self-inquiry to uncover your authentic calling, deeper core values, and lasting fulfillment in life.",
     btnText: "Learn More",
@@ -80,7 +81,7 @@ const positiveMentoring = [
   {
     title: "Mindset Mentoring",
     link: "/mentoring/mindset-mentoring",
-    img: "/assets/images/programs/mindset-mentoring.png",
+    img: "/assets/images/programs/mindset-mentoring.webp",
     icon: "fas fa-brain",
     description: "Cognitive reframing and mind conditioning to eliminate self-limiting beliefs and cultivate an empowering growth mindset.",
     btnText: "Learn More",
@@ -89,7 +90,7 @@ const positiveMentoring = [
   {
     title: "Spiritual Mentoring",
     link: "/mentoring/spiritual-mentoring",
-    img: "/assets/images/programs/spiritual-mentoring.png",
+    img: "/assets/images/programs/spiritual-mentoring.webp",
     icon: "fas fa-spa",
     description: "Inner exploration rooted in Indian wisdom, reflective philosophy, meditation, and conscious spiritual psychology.",
     btnText: "Learn More",
@@ -143,12 +144,12 @@ export default function PositiveMentoring() {
                   <div className="services-one__single" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                     <div className="services-one__single-img">
                       <div className="inner">
-                        <img
+                        <CardImage
                           src={item.img}
                           alt={item.title}
-                          onError={(e) => {
-                            e.currentTarget.src = `/assets/images/programs/${item.title}.png`;
-                          }}
+                          fallbackSrc={`/assets/images/programs/${item.title}.png`}
+                          sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 991px) 340px, 380px"
+                          loading={index === 0 ? 'eager' : 'lazy'}
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                         />
                       </div>

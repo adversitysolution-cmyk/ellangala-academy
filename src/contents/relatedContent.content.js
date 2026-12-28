@@ -12,3 +12,17 @@ export const bookToProgramSlug = {
 export const programSlugToBook = Object.fromEntries(
   Object.entries(bookToProgramSlug).map(([bookId, program]) => [program.slug, bookId])
 );
+
+// Articles that expand on a program's subject, linked from that program's page
+// as further reading (and so the article gets crawlable internal links).
+export const programSlugToArticles = {
+  'positive-psychology-meaningful-life': [
+    { slug: 'positive-psychology-for-a-positive-life', title: 'Positive Psychology for a Positive Life' }
+  ],
+  'the-art-of-mind-training': [
+    { slug: 'positive-psychology-for-a-positive-life', title: 'Positive Psychology for a Positive Life' }
+  ],
+  'mind-and-emotional-wellness': [
+    { slug: 'positive-psychology-for-a-positive-life', title: 'Positive Psychology for a Positive Life' }
+  ]
+};

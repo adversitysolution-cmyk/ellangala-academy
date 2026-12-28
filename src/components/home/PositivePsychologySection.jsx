@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
 
 // Real screenshots from POSITIVE MINDGYM APP folder
-import imgDailyWorkout from '../../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.46 PM (1).jpeg';
+import imgDailyWorkout from '../../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.46 PM (1).webp';
 import imgHomeMindScore from '../../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.46 PM.jpeg';
 import imgAllModules from '../../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.47 PM (1).jpeg';
-import imgMorningPractice from '../../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.47 PM.jpeg';
-import imgStudentsCornerFull from '../../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.48 PM (1).jpeg';
-import imgBoxBreathing from '../../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.48 PM.jpeg';
+import imgMorningPractice from '../../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.47 PM.webp';
+import imgStudentsCornerFull from '../../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.48 PM (1).webp';
+import imgBoxBreathing from '../../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.48 PM.webp';
 
-import imgStudentsCornerTools from '../../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.48 PM (2).jpeg';
-import imgMorningPractice2 from '../../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.49 PM (1).jpeg';
+import imgStudentsCornerTools from '../../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.48 PM (2).webp';
+import imgMorningPractice2 from '../../Images/POSITIVE MINDGYM APP/WhatsApp Image 2026-08-18 at 9.58.49 PM (1).webp';
 
 export default function PositivePsychologySection() {
   const [activeDot, setActiveDot] = useState(0);

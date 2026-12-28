@@ -1,11 +1,13 @@
 import { siteConfig } from '../../src/seo/siteConfig.js';
+import { homeContent } from '../../src/contents/home.content.js';
 import { shopContent } from '../../src/contents/shop.content.js';
 import { programsData } from '../../src/contents/programsData.content.js';
 import { serviceDetailsContent } from '../../src/contents/serviceDetails.content.js';
 import { blogContent } from '../../src/contents/blog.content.js';
 import { mindGymAppFaqs } from '../../src/contents/mindGymAppFaq.content.js';
 import { videos as videoList } from '../../src/contents/videos.content.js';
-import { buildSeoTitle, truncateMetaDescription } from '../../src/seo/seoTextHelpers.js';
+import { buildSeoTitle, truncateMetaDescription, eventSeo, feedPostSeo, blogSeo } from '../../src/seo/seoTextHelpers.js';
+import { blogSeoOverrides } from '../../src/seo/seoOverrides.js';
 import { getStore, getDbProductById, getDbProducts } from '../db/store.js';
 import { getCommunityPostById } from '../db/communityStore.js';
 import {
@@ -24,6 +26,7 @@ import {
   generateVideoCollectionSchema
 } from '../../src/seo/schemas/schemaGenerators.js';
 import { getPageFaqData } from '../../src/contents/faq.content.js';
+import { canonicalProgramPath } from './canonicalRedirects.js';
 
 export async function resolvePageMetadata(pathname = '/') {
   const cleanPath = pathname.split('?')[0].replace(/\/+$/, '') || '/';
@@ -37,11 +40,10 @@ export async function resolvePageMetadata(pathname = '/') {
       canonical: `${baseDomain}/`,
       image: siteConfig.defaultOgImage,
       type: 'website',
-      // Only the home page's hero slider uses this image as its LCP element.
-      // Preloading it on every other route (it used to be a static,
-      // unconditional tag in index.html) wasted bandwidth and competed with
-      // each other page's own LCP resource for early network priority.
-      preloadImage: '/assets/images/slider/slider1.jpeg',
+      preloadImages: [
+        { src: homeContent.slider[0].mobileBgImage, media: '(width < 768px)' },
+        { src: homeContent.slider[0].bgImage, media: '(width >= 768px)' }
+      ],
       schemas: [generateOrganizationSchema()]
     };
   }
@@ -242,7 +244,7 @@ export async function resolvePageMetadata(pathname = '/') {
         p => p.id?.toLowerCase() === productId || p.slug?.toLowerCase() === productId
       );
     }
-    if (product) {
+    if (product && (!product.status || product.status === 'published')) {
       const bookImg = product.image || product.img || siteConfig.defaultOgImage;
       const desc = product.englishDescription || product.description || `Read ${product.title} by Dr. Naveen Ellangala. Published work exploring Positive Psychology and purposeful living.`;
       return {
@@ -270,17 +272,20 @@ export async function resolvePageMetadata(pathname = '/') {
     const program = programsData?.[slug];
     if (program) {
       const heroImg = program.heroImage || siteConfig.defaultOgImage;
+      // One canonical per program regardless of which prefix was requested
+      // (the other prefixes 301 to it; see canonicalRedirects.js).
+      const programPath = canonicalProgramPath(slug) || cleanPath;
       return {
         title: buildSeoTitle(program.title),
         description: truncateMetaDescription(program.shortPositioning || program.whatIs?.content) || siteConfig.defaultDescription,
-        canonical: `${baseDomain}${cleanPath}`,
+        canonical: `${baseDomain}${programPath}`,
         image: heroImg.startsWith('http') ? heroImg : `${baseDomain}${heroImg.startsWith('/') ? heroImg : '/' + heroImg}`,
         type: 'website',
         schemas: [
           generateBreadcrumbSchema([
             { name: 'Home', path: '/' },
             { name: 'Programs', path: '/positive-workshops' },
-            { name: program.title, path: cleanPath }
+            { name: program.title, path: programPath }
           ])
         ]
       };
@@ -329,13 +334,12 @@ export async function resolvePageMetadata(pathname = '/') {
     try {
       const store = await getStore();
       const event = (store?.events || []).find(e => e.slug === eventSlug || e.id === eventSlug);
-      if (event) {
+      if (event && ['published', 'completed', 'cancelled'].includes(event.status)) {
         const eventImg = event.seo?.image || event.image || siteConfig.defaultOgImage;
+        const eventMeta = eventSeo(event, { register: isRegister });
         return {
-          title: isRegister
-            ? `Register: ${event.title} | Events | Ellangala’s Academy`
-            : (event.seo?.title || `${event.title} | Events | Ellangala’s Academy`),
-          description: event.seo?.description || truncateMetaDescription(event.shortDescription || event.description) || siteConfig.defaultDescription,
+          title: eventMeta.title,
+          description: eventMeta.description || siteConfig.defaultDescription,
           canonical: `${baseDomain}/events/${event.id}${isRegister ? '/register' : ''}`,
           image: eventImg.startsWith('http') ? eventImg : `${baseDomain}${eventImg.startsWith('/') ? eventImg : '/' + eventImg}`,
           type: 'event',
@@ -408,14 +412,21 @@ export async function resolvePageMetadata(pathname = '/') {
     if (!blog && blogContent?.list?.posts) {
       blog = blogContent.list.posts.find(p => p.slug === blogSlug || p.id === blogSlug);
     }
-    if (blog) {
+    if (blog && (!blog.status || blog.status === 'published')) {
       const blogImg = blog.image || blog.img || siteConfig.defaultOgImage;
+      const coverImg = blogCoverImage(blog);
       return {
-        title: buildSeoTitle(blog.title),
-        description: truncateMetaDescription(blog.excerpt || blog.details?.text1) || siteConfig.defaultDescription,
+        // The article's cover photo is its Largest Contentful Paint element
+        // (15 s on mobile in Lighthouse) but is only discovered after the app
+        // renders: preload it from the server HTML. Listed before the shared
+        // banner so it is requested first.
+        preloadImages: coverImg ? [{ src: coverImg, media: 'all' }] : [],
+        title: blogSeo(blog, blogSeoOverrides).title,
+        description: blogSeo(blog, blogSeoOverrides).description || siteConfig.defaultDescription,
         canonical: `${baseDomain}/blog/${blog.slug || blog.id}`,
         image: blogImg.startsWith('http') ? blogImg : `${baseDomain}${blogImg.startsWith('/') ? blogImg : '/' + blogImg}`,
         type: 'article',
+        noindex: Boolean(blog.seo?.noindex),
         schemas: [
           generateArticleSchema(blog),
           generateBreadcrumbSchema([
@@ -537,19 +548,21 @@ export async function resolvePageMetadata(pathname = '/') {
     try {
       post = await getCommunityPostById(postId, { includeDrafts: false });
     } catch { }
-    if (post && post.status === 'published') {
+    if (post) {
       const postSlug = post.slug || post.id;
       const rawImg = post.mediaUrls?.[0]?.mediaUrl;
       const postImg = rawImg
         ? (rawImg.startsWith('http') ? rawImg : `${baseDomain}${rawImg.startsWith('/') ? rawImg : '/' + rawImg}`)
         : `${baseDomain}/assets/images/og-share-card.jpg`;
 
+      const postMeta = feedPostSeo(post);
       return {
-        title: `${post.title || 'Daily Wisdom Reflection'} | Ellangala Feed`,
-        description: post.content ? post.content.slice(0, 160) : 'Explore daily positive psychology wisdom, mind training reflections, and mental fitness insights by Dr. Naveen Ellangala.',
+        title: postMeta.title,
+        description: postMeta.description || 'Explore daily positive psychology wisdom, mind training reflections, and mental fitness insights by Dr. Naveen Ellangala.',
         canonical: `${baseDomain}/feed/posts/${postSlug}`,
         image: postImg,
         type: 'article',
+        noindex: postMeta.noindex,
         schemas: [
           generateCommunityPostSchema(post),
           generateBreadcrumbSchema([
@@ -676,6 +689,33 @@ export async function resolvePageMetadata(pathname = '/') {
   };
 }
 
+// Same image the article page shows as its cover (resolveBlogImg in
+// src/pages/BlogDetails.jsx): a built-in post's image wins over the record's
+// own, then the record's image, then the default. Keep the two in step, or
+// the preload fetches an image the page never uses.
+const DEFAULT_BLOG_COVER = '/assets/images/blog/blog-mind-gym.webp';
+function blogCoverImage(item) {
+  const posts = blogContent?.list?.posts || [];
+  const title = (item.title || '').trim().toLowerCase();
+  const match = posts.find((b) => b.id === item.id || b.slug === item.slug || (b.title && title && b.title.trim().toLowerCase() === title));
+  const src = (match && (match.image || match.img))
+    || (typeof item.image === 'string' && item.image.trim())
+    || (typeof item.img === 'string' && item.img.trim())
+    || DEFAULT_BLOG_COVER;
+  return src.startsWith('/') ? src : null;
+}
+
+const PAGE_HEADER_BANNER = '/assets/images/backgrounds/page-header-hero-bg.webp';
+const NO_BANNER_PATHS = /^\/(?:$|founder$|mindgym\/app$|feed(?:\/|$)|community(?:\/|$)|admin(?:\/|$)|login$)/;
+
+function usesPageHeaderBanner(canonical) {
+  try {
+    return !NO_BANNER_PATHS.test(new URL(canonical).pathname);
+  } catch {
+    return false;
+  }
+}
+
 export function buildHeadTagsHtml(meta) {
   const allSchemas = [...(meta.schemas || [])];
   // A page that already supplies its own FAQPage schema (e.g. an event with
@@ -697,7 +737,7 @@ export function buildHeadTagsHtml(meta) {
 
   const schemasHtml = allSchemas
     .filter(Boolean)
-    .map(s => `<script type="application/ld+json">${JSON.stringify(s)}</script>`)
+    .map(s => `<script type="application/ld+json">${JSON.stringify(s).replace(/</g, '\\u003c')}</script>`)
     .join('\n    ');
 
   const robotsContent = meta.noindex
@@ -710,9 +750,18 @@ export function buildHeadTagsHtml(meta) {
   // alongside these for any crawler or browser that executes JavaScript.
   const schemasHtmlTagged = schemasHtml.replace(/<script type="application\/ld\+json">/g, '<script type="application/ld+json" data-ssr-seo="true">');
 
-  const preloadHtml = meta.preloadImage
-    ? `<link rel="preload" as="image" href="${escapeHtml(meta.preloadImage)}" fetchpriority="high" data-ssr-seo="true" />\n    `
-    : '';
+  // Inner pages open with the shared PageHeader banner, which is a CSS
+  // background the browser only discovers after the app renders; it was the
+  // Largest Contentful Paint element (9-10 s on mobile in Lighthouse).
+  // Preloading it from the server HTML starts the download immediately.
+  // Pages without the banner (home, founder, MindGym app, feed, admin) skip it.
+  const preloadImages = [...(meta.preloadImages ?? [])];
+  if (usesPageHeaderBanner(meta.canonical) && !preloadImages.some((img) => img.src === PAGE_HEADER_BANNER)) {
+    preloadImages.push({ src: PAGE_HEADER_BANNER, media: 'all' });
+  }
+  const preloadHtml = preloadImages.map(({ src, media }) =>
+    `<link rel="preload" as="image" href="${escapeHtml(src)}" media="${escapeHtml(media)}" fetchpriority="high" data-ssr-seo="true" />`
+  ).join('\n    ');
 
   return `
     ${preloadHtml}<title data-ssr-seo="true">${escapeHtml(meta.title)}</title>
@@ -739,6 +788,21 @@ export function buildHeadTagsHtml(meta) {
     <!-- Schema.org JSON-LD Structured Data -->
     ${schemasHtmlTagged}
   `.trim();
+}
+
+export function buildPageSummaryHtml(meta) {
+  return `<main class="page-summary">
+    <h1>${escapeHtml(meta.title.split(' | ')[0])}</h1>
+    <p>${escapeHtml(meta.description)}</p>
+    <nav aria-label="Explore Ellangala’s Academy">
+      <a href="/">Home</a>
+      <a href="/positive-workshops">Workshops</a>
+      <a href="/positive-mentoring">Mentoring</a>
+      <a href="/mindgym">MindGym</a>
+      <a href="/resources">Books</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </main>`;
 }
 
 function escapeHtml(str = '') {

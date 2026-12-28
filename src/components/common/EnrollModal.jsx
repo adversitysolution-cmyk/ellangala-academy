@@ -4,6 +4,7 @@ import { useCommunityAuth } from '../../features/community/context/CommunityAuth
 import { enrollmentService } from '../../admin/services/enrollmentService';
 import { paymentService, preloadRazorpay } from '../../admin/services/paymentService';
 import { emailError, EMAIL_INPUT_PATTERN, EMAIL_INPUT_TITLE } from '../../shared/email';
+import { trackEvent } from '../../analytics/events';
 
 const PROGRAM_OPTIONS = [
   "Positive Psychology for a Meaningful Life",
@@ -38,7 +39,7 @@ const PROGRAM_OPTIONS = [
 
 export default function EnrollModal() {
   const { isOpen, selectedProgram, eventMeta, closeEnrollModal } = useEnrollModal();
-  const { user, openAuthModal } = useCommunityAuth();
+  const { user, token, openAuthModal } = useCommunityAuth();
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -49,7 +50,7 @@ export default function EnrollModal() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
-  const [pendingId, setPendingId] = useState(null); // unpaid event registration awaiting a payment retry
+  const [pendingEnrollment, setPendingEnrollment] = useState(null); // unpaid event registration awaiting a payment retry
   const [paid, setPaid] = useState(false);
   const lastSyncedUserIdRef = useRef(null);
 
@@ -84,7 +85,7 @@ export default function EnrollModal() {
     if (isOpen) {
       setIsSubmitted(false);
       setSubmitError('');
-      setPendingId(null);
+      setPendingEnrollment(null);
       setPaid(false);
       const strTitle = typeof selectedProgram === 'string' ? selectedProgram.trim() : '';
       if (eventMeta?.sourceType === 'Event') {
@@ -124,7 +125,7 @@ export default function EnrollModal() {
     setIsSubmitting(true);
     setSubmitError('');
     try {
-      const enrollment = pendingId ? { id: pendingId, paymentStatus: 'Pending' } : await enrollmentService.addEnrollment({
+      const enrollment = pendingEnrollment || await enrollmentService.addEnrollment({
         fullName,
         phone,
         email,
@@ -134,17 +135,23 @@ export default function EnrollModal() {
         sourceType: eventMeta?.sourceType || 'Program',
         eventId: eventMeta?.eventId || null,
         eventTitle: eventMeta?.eventTitle || null
-      });
+      }, token);
       // Paid events: server marks it 'Pending Payment'; confirm only after Razorpay verifies.
       if (enrollment.paymentStatus === 'Pending') {
         try {
-          await paymentService.payForEnrollment(enrollment.id);
+          await paymentService.payForEnrollment(enrollment, { name: fullName, email, contact: phone });
           setPaid(true);
         } catch (err) {
-          setPendingId(enrollment.id);
+          setPendingEnrollment(enrollment);
           setSubmitError(`${err.message} Your seat is not confirmed until payment completes — press the button to try again.`);
           return;
         }
+      }
+      // Server-confirmed (and, for paid events, payment-verified) only.
+      if (eventMeta?.eventId) {
+        trackEvent('registration_complete', { form: 'event', event_id: eventMeta.eventId, paid: enrollment.paymentStatus === 'Pending' });
+      } else {
+        trackEvent('generate_lead', { form: 'enrollment', program });
       }
       setIsSubmitted(true);
     } catch (err) {
@@ -161,7 +168,7 @@ export default function EnrollModal() {
     setAreaCity('');
     setMessage('');
     setIsSubmitted(false);
-    setPendingId(null);
+    setPendingEnrollment(null);
     setPaid(false);
     closeEnrollModal();
   };
@@ -287,7 +294,7 @@ export default function EnrollModal() {
             <div
               className="enroll-modal__left"
               style={{
-                backgroundImage: 'linear-gradient(135deg, rgba(253, 248, 240, 0.92) 0%, rgba(247, 237, 222, 0.94) 100%), url("/assets/images/slider/sidebanner bg.png")',
+                backgroundImage: 'linear-gradient(135deg, rgba(253, 248, 240, 0.92) 0%, rgba(247, 237, 222, 0.94) 100%), url("/assets/images/slider/sidebanner bg.webp")',
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
                 backgroundRepeat: 'no-repeat',
@@ -630,7 +637,7 @@ export default function EnrollModal() {
                   <span>
                     {isSubmitting
                       ? (isPaidEvent || !eventMeta ? 'Opening Payment...' : 'Submitting...')
-                      : pendingId
+                      : pendingEnrollment
                         ? 'Retry Payment'
                         : isEvent
                           ? (isPaidEvent ? `Proceed to Payment (₹${eventMeta.price})` : 'Confirm Event Registration')

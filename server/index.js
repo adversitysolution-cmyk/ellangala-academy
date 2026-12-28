@@ -13,6 +13,7 @@ import couponsApi from './routes/couponsApi.js';
 import contactApi from './routes/contactApi.js';
 import adminAuthApi from './routes/adminAuthApi.js';
 import uploadApi, { uploadsDir } from './routes/uploadApi.js';
+import { optimizedUploadImages } from './lib/optimizedImages.js';
 import certificatesApi from './routes/certificatesApi.js';
 import communityApi from './routes/communityApi.js';
 import notificationsApi from './routes/notificationsApi.js';
@@ -20,12 +21,15 @@ import adminUsersApi from './routes/adminUsersApi.js';
 import qrLinksApi from './routes/qrLinksApi.js';
 import qrRedirectRoute from './routes/qrRedirectRoute.js';
 import sitemapRoute from './routes/sitemapRoute.js';
+import { canonicalRedirects } from './lib/canonicalRedirects.js';
 import { requireAdminAuth } from './middleware/adminAuth.js';
+import { applySecurityHeaders, isAllowedOrigin, requireSameOriginWrite } from './middleware/siteSecurity.js';
+import { rateLimit } from './lib/rateLimit.js';
 import { ensureSchema, getDbProductById } from './db/store.js';
 import { shopContent } from '../src/contents/shop.content.js';
 import { ensureCommunitySchema } from './db/communityStore.js';
 import { startCertificateWorker } from './lib/certificateWorker.js';
-import { resolvePageMetadata, buildHeadTagsHtml } from './lib/pageMetadataResolver.js';
+import { resolvePageMetadata, buildHeadTagsHtml, buildPageSummaryHtml } from './lib/pageMetadataResolver.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -33,6 +37,7 @@ const rootDir = path.resolve(__dirname, '..');
 
 const app = express();
 const PORT = process.env.PORT || 8080;
+const isPrerender = process.env.ACADEMY_PRERENDER === '1';
 
 app.disable('x-powered-by');
 // nginx on the same host proxies to us over loopback: trust its
@@ -40,7 +45,15 @@ app.disable('x-powered-by');
 // not 127.0.0.1 for everyone. Only loopback is trusted, so it can't be spoofed
 // from outside.
 app.set('trust proxy', 'loopback');
-app.use(cors());
+app.use(applySecurityHeaders);
+app.use('/api', cors({
+  origin: (origin, done) => done(null, Boolean(origin && isAllowedOrigin(origin)))
+}));
+app.use('/api/admin', requireSameOriginWrite);
+app.use(['/login', '/admin'], (_req, res, next) => {
+  res.set('X-Robots-Tag', 'noindex, nofollow');
+  next();
+});
 // Keep the raw body: the Razorpay webhook signature is computed over it.
 app.use(express.json({ verify: (req, _res, buf) => { req.rawBody = buf; } }));
 
@@ -51,6 +64,13 @@ app.use('/api', (req, res, next) => {
   res.setHeader('Expires', '0');
   next();
 });
+const publicWriteLimiter = rateLimit({ windowMs: 60_000, max: 30 });
+app.use('/api', (req, res, next) => {
+  if (req.method !== 'POST' || req.path === '/payments/razorpay/webhook'
+    || req.path.startsWith('/admin/')) return next();
+  return publicWriteLimiter(req, res, next);
+});
+
 app.use('/api', adminAuthApi); // POST /api/admin/login (public)
 app.use('/api/admin', requireAdminAuth); // everything else under /api/admin/* requires a session
 app.use('/api', eventsApi);
@@ -160,6 +180,11 @@ app.use(async (req, res, next) => {
   next();
 });
 
+// 3b-3. Alias URLs that render another page's content: one-hop 301 to the
+// canonical URL (see server/lib/canonicalRedirects.js). Runs before the
+// trailing-slash rule so "/workshops/" is one hop, not two.
+app.use(canonicalRedirects());
+
 // 3c. Trailing-slash normalization (301): /founder/ -> /founder, /blog-details/x/ -> /blog-details/x
 // Keeps one canonical URL per page instead of Google indexing both forms.
 app.use((req, res, next) => {
@@ -173,38 +198,21 @@ app.use((req, res, next) => {
   next();
 });
 
-// 3b. Canonicalization (www -> non-www, HTTP -> HTTPS) & Security Headers (HSTS)
+// Redirect canonical hosts after Express has validated the trusted proxy hop.
 app.use((req, res, next) => {
-  const host = req.headers.host || '';
-  const hostname = host.split(':')[0].toLowerCase();
-  const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
-  const proto = req.headers['x-forwarded-proto'] || req.protocol;
-
-  // Enforce HSTS (Strict-Transport-Security) & Security Headers
-  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-  res.setHeader('X-XSS-Protection', '1; mode=block');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-
-  if (!isLocalHost) {
-    // Redirect www.ellangala.com to ellangala.com (301 Permanent Redirect)
-    if (host.startsWith('www.')) {
-      const cleanHost = host.replace(/^www\./i, '');
-      return res.redirect(301, `https://${cleanHost}${req.originalUrl}`);
-    }
-
-    // Redirect HTTP to HTTPS in production
-    if (process.env.NODE_ENV === 'production' && proto === 'http') {
-      return res.redirect(301, `https://${host}${req.originalUrl}`);
-    }
+  const host = req.get('host') || '';
+  const hostname = req.hostname?.toLowerCase();
+  if (hostname === 'www.ellangala.com') {
+    return res.redirect(301, `https://ellangala.com${req.originalUrl}`);
   }
-
+  if (process.env.NODE_ENV === 'production' && !req.secure && isAllowedOrigin(`https://${host}`)) {
+    return res.redirect(301, `https://${host}${req.originalUrl}`);
+  }
   next();
 });
 
 // 4. Serve Static Assets from Dist (Production) + persistent uploaded images
-const distDir = path.join(rootDir, 'dist');
+const distDir = path.resolve(rootDir, process.env.ACADEMY_DIST_DIR || 'dist');
 const publicDir = path.join(rootDir, 'public');
 const manifestPath = path.join(distDir, '.vite', 'manifest.json');
 let cachedHashedAssetSet = new Set();
@@ -258,6 +266,9 @@ app.use('/assets', express.static(path.join(staticDirToServe, 'assets'), {
   }
 }));
 
+// Snapshots are served through their canonical routes below.
+app.use('/prerendered', (_req, res) => res.sendStatus(404));
+
 // 4b. Root static files in dist (robots.txt, etc.) — index: false ensures `/` goes through dynamic SSR metadata & no-store headers
 app.use(express.static(staticDirToServe, {
   index: false,
@@ -277,18 +288,23 @@ app.use(express.static(staticDirToServe, {
 
 // Block internal JSON auth/session/profile stores inside uploadsDir from public HTTP access
 app.use('/uploads', (req, res, next) => {
-  if (/\.json$/i.test(req.path)) {
+  if (!/\.(?:jpe?g|png|webp|gif|mp3|wav|mp4|webm|pdf)$/i.test(req.path)) {
     return res.status(404).end();
   }
   next();
 });
 
+// Uploaded PNG/JPG: same URL, smaller WebP for browsers that accept it.
+app.use('/uploads', optimizedUploadImages(uploadsDir));
+
+// Upload filenames are unique (timestamp + random), so a URL's content never
+// changes: let browsers keep them for 30 days instead of revalidating each view.
 app.use('/uploads', express.static(uploadsDir, {
   etag: true,
   lastModified: true,
   maxAge: 0,
   setHeaders: (res) => {
-    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    res.setHeader('Cache-Control', 'public, max-age=2592000');
   }
 }));
 // NOTE: certificate PDFs in certificatesDir are deliberately NOT served statically —
@@ -303,12 +319,19 @@ app.get('*', async (req, res) => {
   // Serve a build-time prerendered snapshot when one exists for this exact
   // path (see scripts/prerender.mjs). Falls through to the SPA shell +
   // head-injection below for every route not yet covered by prerendering.
-  const prerenderedRoot = path.join(distDir, 'prerendered');
-  const prerenderedPath = path.join(prerenderedRoot, req.path, 'index.html');
-  if (prerenderedPath.startsWith(prerenderedRoot + path.sep) && fs.existsSync(prerenderedPath)) {
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
-    return res.status(200).send(fs.readFileSync(prerenderedPath, 'utf-8'));
+  if (!isPrerender && Object.keys(req.query).length === 0) {
+    const prerenderedRoot = path.join(distDir, 'prerendered');
+    const prerenderedPath = path.join(prerenderedRoot, req.path, 'index.html');
+    if (prerenderedPath.startsWith(prerenderedRoot + path.sep)) {
+      try {
+        const snapshot = fs.readFileSync(prerenderedPath, 'utf-8');
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+        return res.send(snapshot);
+      } catch (error) {
+        if (error.code !== 'ENOENT') console.warn('Could not read prerendered page:', error.message);
+      }
+    }
   }
 
   try {
@@ -325,15 +348,20 @@ app.get('*', async (req, res) => {
     const headInjection = buildHeadTagsHtml(pageMeta);
 
     // Replace the SEO injection block
-    let finalHtml = htmlTemplate;
+    let finalHtml = htmlTemplate.replace(/<template id="legacy-page-styles">([\s\S]*?)<\/template>/, '$1');
     const injectionRegex = /<!-- SEO_HEAD_INJECTION -->[\s\S]*?<!-- \/SEO_HEAD_INJECTION -->/;
 
     if (injectionRegex.test(finalHtml)) {
-      finalHtml = finalHtml.replace(injectionRegex, headInjection);
+      finalHtml = finalHtml.replace(injectionRegex, () => headInjection);
     } else {
       // Fallback: insert right after <head>
-      finalHtml = finalHtml.replace('<head>', `<head>\n    ${headInjection}`);
+      finalHtml = finalHtml.replace('<head>', () => `<head>\n    ${headInjection}`);
     }
+
+    finalHtml = finalHtml.replace(
+      /(?<=<!-- PAGE_CONTENT -->)[\s\S]*?(?=<!-- \/PAGE_CONTENT -->)/,
+      () => buildPageSummaryHtml(pageMeta)
+    );
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
@@ -353,13 +381,18 @@ app.get('*', async (req, res) => {
 
 // 5. Error handler (catches rejected promises forwarded by asyncRouter)
 app.use((err, req, res, next) => {
-  console.error(err);
+  if (res.headersSent) return next(err);
+  if (err.type === 'entity.too.large') return res.status(413).json({ error: 'Request body is too large.' });
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid request body.' });
+  console.error('Request failed:', err.code || err.name);
   res.status(500).json({ error: 'Internal server error' });
 });
 
-app.listen(PORT, () => {
+app.listen({ port: PORT, host: isPrerender ? '127.0.0.1' : undefined }, () => {
   console.log(`🚀 Ellangala’s Academy Server running on http://localhost:${PORT}`);
   console.log(`🌐 Dynamic Sitemap available at http://localhost:${PORT}/sitemap.xml`);
+
+  if (isPrerender) return;
 
   ensureSchema()
     .then(async () => {

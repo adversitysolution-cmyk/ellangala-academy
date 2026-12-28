@@ -12,7 +12,7 @@ export const COMMUNITY_WORKSHOPS = [
     description: 'Structured mental fitness practices to master attention, regulate emotions, and foster calm clarity.',
     category: 'MIND TRAINING',
     badge: 'Flagship Workshop',
-    image: '/assets/images/programs/the-art-of-mind-training.png',
+    image: '/assets/images/programs/the-art-of-mind-training.webp',
     link: '/programs/the-art-of-mind-training',
     priority: 1,
     topics: [
@@ -34,7 +34,7 @@ export const COMMUNITY_WORKSHOPS = [
     description: 'Evidence-based tools grounded in the PERMA model to enhance everyday happiness and personal fulfillment.',
     category: 'POSITIVE WORKSHOP',
     badge: 'Popular Workshop',
-    image: '/assets/images/programs/positive-psychology-meaningful-life.png',
+    image: '/assets/images/programs/positive-psychology-meaningful-life.webp',
     link: '/programs/positive-psychology-meaningful-life',
     priority: 2,
     topics: [
@@ -56,7 +56,7 @@ export const COMMUNITY_WORKSHOPS = [
     description: 'Inner awareness, tranquility, and living with composure through ancient Indian philosophy.',
     category: 'SPIRITUAL PSYCHOLOGY',
     badge: 'Wisdom Series',
-    image: '/assets/images/programs/spiritual-psychology-purposeful-life.png',
+    image: '/assets/images/programs/spiritual-psychology-purposeful-life.webp',
     link: '/programs/spiritual-psychology-purposeful-life',
     priority: 3,
     topics: [
@@ -77,7 +77,7 @@ export const COMMUNITY_WORKSHOPS = [
     description: 'Practical perspectives for conscious parenting, managing triggers, and cultivating a peaceful home.',
     category: 'PARENTING',
     badge: 'Family Growth',
-    image: '/assets/images/programs/positive-parenting.png',
+    image: '/assets/images/programs/positive-parenting.webp',
     link: '/programs/positive-parenting',
     priority: 4,
     topics: [
@@ -97,7 +97,7 @@ export const COMMUNITY_WORKSHOPS = [
     description: 'Mind training techniques to boost concentration, overcome anxiety, and build consistent learning habits.',
     category: 'STUDENT SUCCESS',
     badge: 'Youth & Students',
-    image: '/assets/images/programs/student-success-mindset.png',
+    image: '/assets/images/programs/student-success-mindset.webp',
     link: '/programs/student-success-mindset',
     priority: 5,
     topics: [
@@ -117,7 +117,7 @@ export const COMMUNITY_WORKSHOPS = [
     description: 'Pedagogy rooted in positive psychology to inspire student curiosity and sustain educator wellbeing.',
     category: 'EDUCATION',
     badge: 'Educator Masterclass',
-    image: '/assets/images/programs/positive-teaching.png',
+    image: '/assets/images/programs/positive-teaching.webp',
     link: '/programs/positive-teaching',
     priority: 6,
     topics: [
@@ -137,7 +137,7 @@ export const COMMUNITY_WORKSHOPS = [
     description: 'Enhance professional performance, psychological safety, and meaningful career balance.',
     category: 'WORKPLACE',
     badge: 'Corporate & Career',
-    image: '/assets/images/programs/positive-psychology-at-the-workplace.png',
+    image: '/assets/images/programs/positive-psychology-at-the-workplace.webp',
     link: '/programs/positive-psychology-at-the-workplace',
     priority: 7,
     topics: [
@@ -157,7 +157,7 @@ export const COMMUNITY_WORKSHOPS = [
     description: 'Psychological interventions and philosophical insights for inner strength and ethical clarity.',
     category: 'TRANSFORMATION',
     badge: 'Transformational',
-    image: '/assets/images/programs/bhagavadgita-for-daily-life.png',
+    image: '/assets/images/programs/bhagavadgita-for-daily-life.webp',
     link: '/programs/bhagavadgita-for-daily-life',
     priority: 8,
     topics: [
@@ -176,7 +176,7 @@ export const COMMUNITY_WORKSHOPS = [
     description: 'Practical self-regulation tools to navigate anxiety, manage overwhelm, and sustain inner calm.',
     category: 'WELLNESS',
     badge: 'Wellness',
-    image: '/assets/images/programs/mind-and-emotional-wellness.png',
+    image: '/assets/images/programs/mind-and-emotional-wellness.webp',
     link: '/programs/mind-and-emotional-wellness',
     priority: 9,
     topics: [

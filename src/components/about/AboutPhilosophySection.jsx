@@ -1,6 +1,6 @@
 import React from 'react';
 import '../../assets/css/about-philosophy.css';
-import philosophyImg from '../../Images/ChatGPT Image Aug 20, 2026, 03_33_18 PM.png';
+import philosophyImg from '../../Images/ChatGPT Image Aug 20, 2026, 03_33_18 PM.webp';
 
 const AboutPhilosophySection = () => {
   return (

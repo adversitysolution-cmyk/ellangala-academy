@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { commonContent } from '../../contents/common.content';
@@ -17,6 +17,11 @@ export default function MobileNav() {
   const [openMindgym, setOpenMindgym] = useState(false);
   const [openAbout, setOpenAbout] = useState(false);
   const [openResources, setOpenResources] = useState(false);
+
+  const closeButton = useRef(null);
+  useEffect(() => {
+    if (isOpen) closeButton.current?.focus();
+  }, [isOpen]);
 
   if (pathname === '/login' || pathname.startsWith('/admin')) {
     return null;
@@ -49,6 +54,7 @@ export default function MobileNav() {
             </Link>
           </div>
           <button
+            ref={closeButton}
             type="button"
             className="mobile-nav__close"
             onClick={handleClose}

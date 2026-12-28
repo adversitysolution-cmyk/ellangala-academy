@@ -10,6 +10,7 @@ import ScrollToTop from '../components/layout/ScrollToTop';
 import { useUterpyPlugins } from '../hooks/useUterpyPlugins';
 import { shopContent } from '../contents/shop.content';
 import { productService } from '../admin/services/productService';
+import CardImage from '../components/common/CardImage';
 import SEO from '../seo/SEO';
 import { generateBreadcrumbSchema, generateOrganizationSchema, generateProductCatalogSchema } from '../seo/schemas/schemaGenerators';
 
@@ -18,30 +19,31 @@ const resourceCategories = [
     id: 'books',
     label: 'Books',
     subtitle: 'Physical Workbooks',
-    img: '/assets/images/books/Bhagavadgeetha for Meaningful Life.png'
+    img: '/assets/images/books/Bhagavadgeetha for Meaningful Life.webp'
   },
   {
     id: 'affirmation-cards',
     label: 'Affirmation Cards',
     subtitle: 'Daily Mind Decks',
-    img: '/assets/images/books/affirmation cards.jpeg'
+    img: '/assets/images/books/affirmation cards.webp'
   }
 ];
 
 export const resolveProductImg = (item) => {
-  if (!item) return '/assets/images/books/Bhagavadgeetha for Meaningful Life.png';
+  if (!item) return '/assets/images/books/Bhagavadgeetha for Meaningful Life.webp';
   const match = shopContent.shop.products.find(
     (p) => p.id === item.id || (p.title && item.title && p.title.trim().toLowerCase() === item.title.trim().toLowerCase())
   );
   if (match && (match.image || match.img)) return match.image || match.img;
   if (item.image && typeof item.image === 'string' && item.image.trim()) return item.image;
   if (item.img && typeof item.img === 'string' && item.img.trim()) return item.img;
-  return '/assets/images/books/Bhagavadgeetha for Meaningful Life.png';
+  return '/assets/images/books/Bhagavadgeetha for Meaningful Life.webp';
 };
 
 export default function Shop() {
   useUterpyPlugins();
   const { header } = shopContent.shop;
+  const [productsLoaded, setProductsLoaded] = useState(false);
   const [products, setProducts] = useState(shopContent.shop.products);
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -65,7 +67,8 @@ export default function Shop() {
       })
       .catch(() => {
         setProducts(shopContent.shop.products);
-      });
+      })
+      .finally(() => setProductsLoaded(true));
   }, []);
 
   const tabParam = searchParams.get('tab');
@@ -118,7 +121,7 @@ export default function Shop() {
         <PageHeader title={header.title} breadcrumb={header.breadcrumb} />
 
         {/* Start Resources Section */}
-        <section className="shop-page" style={{ paddingTop: '50px', paddingBottom: '90px' }}>
+        <section className="shop-page" data-prerender-ready={productsLoaded} style={{ paddingTop: '50px', paddingBottom: '90px' }}>
           <div className="container">
             {/* Circular Image Category Filter Options */}
             <div className="shop-circle-tabs" style={{ display: 'flex', justifyContent: 'center', gap: '60px', marginBottom: '45px', flexWrap: 'wrap' }}>
@@ -163,8 +166,10 @@ export default function Shop() {
                         position: 'relative'
                       }}
                     >
-                      <img
+                      <CardImage
                         src={cat.img}
+                        sizes="110px"
+                        loading="eager"
                         alt={cat.label}
                         style={{
                           width: '100%',
@@ -249,17 +254,11 @@ export default function Shop() {
                 >
                   <div className="shop-page__single">
                     <div className="shop-page__single-img">
-                      <img
+                      <CardImage
                         src={resolveProductImg(item)}
                         alt={item.alt || item.title}
-                        onError={(e) => {
-                          const match = shopContent.shop.products.find(
-                            (p) => p.id === item.id || (p.title && item.title && p.title.toLowerCase() === item.title.toLowerCase())
-                          );
-                          if (match && (match.image || match.img) && e.currentTarget.src !== (match.image || match.img)) {
-                            e.currentTarget.src = match.image || match.img;
-                          }
-                        }}
+                        sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 991px) 340px, 380px"
+                        loading={index === 0 ? 'eager' : 'lazy'}
                       />
                       {(item.inStock === false || (item.stock != null && Number(item.stock) <= 0)) ? (
                         <div className="text" style={{ backgroundColor: '#64748B' }}>Out of Stock</div>
@@ -302,6 +301,19 @@ export default function Shop() {
                 </div>
               ))}
             </div>
+            {/* The decks live on the second tab, which crawlers never open:
+                link them from the default view so they aren't orphaned. */}
+            {activeCategory !== 'affirmation-cards' && products.some((p) => p.category === 'AFFIRMATION CARDS') && (
+              <p style={{ textAlign: 'center', marginTop: '40px', color: '#475569', fontSize: '16px' }}>
+                Also available:{' '}
+                {products.filter((p) => p.category === 'AFFIRMATION CARDS').map((deck, i) => (
+                  <React.Fragment key={deck.id}>
+                    {i > 0 && ' · '}
+                    <Link to={`/shop/${deck.id}`}>{deck.title}</Link>
+                  </React.Fragment>
+                ))}
+              </p>
+            )}
           </div>
         </section>
         {/* End Resources Section */}

@@ -3,13 +3,11 @@ import { adminAuthService } from './adminAuthService';
 const API_BASE = '/api';
 
 export async function adminFetch(path, options = {}) {
-  const token = adminAuthService.getToken();
 
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options.headers || {})
     }
   });
