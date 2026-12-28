@@ -1882,3 +1882,57 @@ iframe {
 .blog-details__content-text4 .text1 p:last-child {
   margin-bottom: 0;
 }
+
+/* Kannada (and other Indic) text: the theme's Latin fonts have no Kannada
+   glyphs, so browsers fell back letter by letter to whatever system font
+   they had, splitting conjuncts ("ಜ್ಞಾ ನ"). Noto Sans Kannada is loaded with
+   a unicode-range, so it is only downloaded on pages with Kannada text.
+   :root:root outranks the theme's own :root definition. */
+:root:root {
+  --uterpy-font: 'Kumbh Sans', 'Noto Sans Kannada', sans-serif;
+  --uterpy-font-two: 'Playfair Display', 'Noto Sans Kannada', serif;
+}
+
+/* Blog article body. Keep everything inside the article column: long words
+   or URLs wrap instead of running under the sidebar, and media scales down. */
+.blog-details .col-xl-8 {
+  min-width: 0;
+}
+.blog-details__content {
+  overflow-wrap: break-word;
+}
+.blog-details__content img,
+.blog-details__content iframe,
+.blog-details__content video,
+.blog-details__content table {
+  max-width: 100%;
+}
+.blog-details__content-text1 .text1,
+.blog-details__content-text1 .text2,
+.blog-details__content-text4 .text1 {
+  font-size: 17px;
+  line-height: 1.85;
+  color: #2b3a4f;
+}
+.blog-details__content-text1 .text1 :is(h1, h2, h3, h4),
+.blog-details__content-text4 .text1 :is(h1, h2, h3, h4) {
+  line-height: 1.4;
+  margin: 32px 0 12px;
+}
+.blog-details__content-text1 .text1 > :first-child {
+  margin-top: 0;
+}
+.blog-details__content-text1 .text1 h1 { font-size: 30px; }
+.blog-details__content-text1 .text1 h2 { font-size: 26px; }
+.blog-details__content-text1 .text1 h3 { font-size: 22px; }
+.blog-details__content-text1 .text1 h4 { font-size: 19px; }
+@media (max-width: 575px) {
+  .blog-details__content-text1 .text1,
+  .blog-details__content-text1 .text2,
+  .blog-details__content-text4 .text1 {
+    font-size: 16px;
+  }
+  .blog-details__content-text1 .text1 h1 { font-size: 25px; }
+  .blog-details__content-text1 .text1 h2 { font-size: 22px; }
+  .blog-details__content-text1 .text1 h3 { font-size: 20px; }
+}

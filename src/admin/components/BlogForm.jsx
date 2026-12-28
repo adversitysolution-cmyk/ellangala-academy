@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ReactQuill from 'react-quill-new';
+import DOMPurify from 'dompurify';
 import 'react-quill-new/dist/quill.snow.css';
 import {
   FileText,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 import { siteConfig } from '../../seo/siteConfig';
 import { uploadService } from '../services/uploadService';
+import { normalizeArticleHtml } from '../../shared/articleHtml';
 
 const QUILL_MODULES = {
   toolbar: [
@@ -26,12 +28,25 @@ const QUILL_MODULES = {
     [{ list: 'ordered' }, { list: 'bullet' }],
     ['blockquote', 'link'],
     ['clean']
-  ]
+  ],
+  clipboard: {
+    // Text pasted from Word, Google Docs or Kannada typing tools often has a
+    // non-breaking space between every word, which stops lines wrapping on
+    // the live page. Turn them into normal spaces as the text comes in
+    // (3 is Node.TEXT_NODE; the constant isn't available outside a browser).
+    matchers: [[3, (node, delta) => {
+      delta.ops.forEach((op) => {
+        if (typeof op.insert === 'string') op.insert = op.insert.replace(/\u00a0/g, ' ');
+      });
+      return delta;
+    }]]
+  }
 };
 
 export default function BlogForm({ initialData = null, onSubmit, isSubmitting = false }) {
   const navigate = useNavigate();
 
+  const [showPreview, setShowPreview] = useState(false);
   const [formData, setFormData] = useState({
     title: '',
     slug: '',
@@ -62,7 +77,7 @@ export default function BlogForm({ initialData = null, onSubmit, isSubmitting = 
         slug: initialData.slug || '',
         category: initialData.category || 'Positive Psychology',
         excerpt: initialData.excerpt || '',
-        content: initialData.content || initialData.details?.text1 || '',
+        content: normalizeArticleHtml(initialData.content || initialData.details?.text1 || ''),
         image: initialData.image || '/assets/images/blog/blog-mind-gym.png',
         author: initialData.author || 'Dr. Naveen Ellangala',
         status: initialData.status || 'published',
@@ -113,7 +128,7 @@ export default function BlogForm({ initialData = null, onSubmit, isSubmitting = 
       alert('Please write the article body before publishing.');
       return;
     }
-    onSubmit(formData);
+    onSubmit({ ...formData, content: normalizeArticleHtml(formData.content) });
   };
 
   const handleImageFileChange = async (e) => {
@@ -142,7 +157,7 @@ export default function BlogForm({ initialData = null, onSubmit, isSubmitting = 
   const descOverLimit = effectiveDesc.length > 160;
 
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: '1000px', margin: '0 auto' }}>
+    <form onSubmit={handleSubmit} style={{ maxWidth: '1280px', margin: '0 auto' }}>
       {/* Top Header Controls */}
       <div
         style={{
@@ -178,7 +193,7 @@ export default function BlogForm({ initialData = null, onSubmit, isSubmitting = 
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px' }}>
+      <div className="blog-form-grid">
         {/* Main Content Column */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           {/* Card 1: Article Main Info */}
@@ -233,15 +248,43 @@ export default function BlogForm({ initialData = null, onSubmit, isSubmitting = 
               </div>
 
               <div>
-                <label className="admin-label">Full Content / Article Body</label>
-                <ReactQuill
-                  theme="snow"
-                  value={formData.content}
-                  onChange={(html) => handleChange('content', html)}
-                  modules={QUILL_MODULES}
-                  placeholder="Write the full article body — insights, paragraphs, and takeaways..."
-                  style={{ backgroundColor: '#fff' }}
-                />
+                <div className="blog-editor__label-row">
+                  <label className="admin-label" style={{ margin: 0 }}>Full Content / Article Body</label>
+                  <div className="blog-editor__tabs" role="tablist" aria-label="Editor view">
+                    <button type="button" role="tab" aria-selected={!showPreview} className={!showPreview ? 'is-active' : ''} onClick={() => setShowPreview(false)}>
+                      Write
+                    </button>
+                    <button type="button" role="tab" aria-selected={showPreview} className={showPreview ? 'is-active' : ''} onClick={() => setShowPreview(true)}>
+                      <Eye size={14} /> Preview
+                    </button>
+                  </div>
+                </div>
+                {/* The editing area uses the live article's fonts, sizes and
+                    column width (see .blog-editor in admin.css), so what you
+                    type looks the way it will on the site. */}
+                <div className="blog-editor" hidden={showPreview}>
+                  <ReactQuill
+                    theme="snow"
+                    value={formData.content}
+                    onChange={(html) => handleChange('content', html)}
+                    modules={QUILL_MODULES}
+                    placeholder="Write the full article body — insights, paragraphs, and takeaways..."
+                  />
+                </div>
+                {showPreview && (
+                  // Same markup, cleanup and CSS as the public article page.
+                  <div className="blog-editor-preview blog-details">
+                    <div className="blog-details__content">
+                      <h2 className="blog-editor-preview__title">{formData.title || 'Untitled article'}</h2>
+                      <div className="blog-details__content-text1">
+                        <div
+                          className="text1"
+                          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(normalizeArticleHtml(formData.content)) }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
