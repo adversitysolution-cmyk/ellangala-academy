@@ -25,6 +25,7 @@ const {
 } = await import('./db/communityStore.js');
 const { createSession } = await import('./middleware/adminAuth.js');
 const { resolvePageMetadata } = await import('./lib/pageMetadataResolver.js');
+const { feedPostSeo } = await import('../src/seo/seoTextHelpers.js');
 
 async function runTests() {
   console.log('🧪 Starting Phase 07 Social Media Sharing & Backend Verification Test Suite...\n');
@@ -104,9 +105,8 @@ async function runTests() {
     assert.equal(resGetDraft.status, 404, 'Unpublished draft MUST return 404 to public requests');
 
     const draftMeta = await resolvePageMetadata(`/community/posts/${draftPost.id}`);
-    assert.notEqual(
-      draftMeta.title,
-      `${draftPostPayload.title} | Ellangala Feed`,
+    assert.ok(
+      !draftMeta.title?.includes(draftPostPayload.title),
       'SSR metadata resolver MUST NOT leak draft title to scrapers'
     );
     assert.ok(
@@ -120,7 +120,9 @@ async function runTests() {
     // ------------------------------------------------------------------------
     const pubMeta = await resolvePageMetadata(`/community/posts/${publishedPost.id}`);
     const publishedSlug = publishedPost.slug || publishedPost.id;
-    assert.equal(pubMeta.title, `${publishedPost.title} | Ellangala Feed`);
+    // Titles get the " | Ellangala Feed" suffix only when it fits in 60 characters.
+    assert.ok(pubMeta.title.startsWith(publishedPost.title));
+    assert.equal(pubMeta.title, feedPostSeo(publishedPost).title);
     assert.ok(pubMeta.description.includes('Gratitude is an evidence-based cognitive practice'));
     assert.equal(pubMeta.canonical, `https://ellangala.com/feed/posts/${publishedSlug}`);
     assert.equal(pubMeta.type, 'article');
