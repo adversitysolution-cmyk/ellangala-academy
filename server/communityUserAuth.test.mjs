@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-process.env.PORT = '0';
+process.env.ACADEMY_NO_LISTEN = '1';
 process.env.ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@ellangala.com';
 process.env.ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'test-admin-pass';
 

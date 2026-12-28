@@ -36,7 +36,7 @@ test('admin cookie, logout, origin controls, and public content boundary', async
   process.env.ACADEMY_PRIVATE_DATA_DIR = stateDir;
   process.env.ADMIN_EMAIL = 'editor@example.com';
   process.env.ADMIN_PASSWORD_HASH = await hashPassword('synthetic admin test password');
-  process.env.PORT = '0';
+  process.env.ACADEMY_NO_LISTEN = '1';
   process.env.ACADEMY_PRERENDER = '1';
   for (const key of ['DB_HOST', 'DB_USER', 'DB_NAME']) delete process.env[key];
 
@@ -44,6 +44,7 @@ test('admin cookie, logout, origin controls, and public content boundary', async
   const server = app.listen(0);
   await once(server, 'listening');
   t.after(async () => {
+    server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
     await fs.rm(stateDir, { recursive: true, force: true });
   });

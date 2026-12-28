@@ -388,7 +388,9 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Internal server error' });
 });
 
-app.listen({ port: PORT, host: isPrerender ? '127.0.0.1' : undefined }, () => {
+// Tests import the app and start their own listener; ACADEMY_NO_LISTEN=1 skips
+// the module-level one so nothing hidden keeps the process alive.
+if (process.env.ACADEMY_NO_LISTEN !== '1') app.listen({ port: PORT, host: isPrerender ? '127.0.0.1' : undefined }, () => {
   console.log(`🚀 Ellangala’s Academy Server running on http://localhost:${PORT}`);
   console.log(`🌐 Dynamic Sitemap available at http://localhost:${PORT}/sitemap.xml`);
 

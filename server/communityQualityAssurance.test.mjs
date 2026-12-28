@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 // Set test environment variables before importing app and auth modules
 process.env.ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@ellangala.com';
 process.env.ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'test-admin-pass';
-process.env.PORT = process.env.PORT || '0';
+process.env.ACADEMY_NO_LISTEN = '1';
 
 // Dynamic imports
 const { default: app } = await import('./index.js');

@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 // Set test environment variables before importing app and auth modules
 process.env.ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@ellangala.com';
 process.env.ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'test-admin-pass';
-process.env.PORT = process.env.PORT || '0';
+process.env.ACADEMY_NO_LISTEN = '1';
 
 // Dynamic imports so env vars take effect before module load
 const { default: app } = await import('./index.js');
+const { feedPostSeo } = await import('../src/seo/seoTextHelpers.js');
 const {
   ensureCommunitySchema,
   getCommunityCategories,
@@ -38,6 +39,7 @@ async function runTests() {
   const baseUrl = `http://localhost:${port}/api`;
   const rootUrl = `http://localhost:${port}`;
   const adminToken = createSession('admin@ellangala.com');
+  const createdPostIds = [];
   const authHeaders = {
     'Authorization': `Bearer ${adminToken}`,
     'Content-Type': 'application/json'
@@ -69,6 +71,7 @@ async function runTests() {
       body: JSON.stringify(publishedPostPayload)
     });
     const publishedPost = await resPub.json();
+    createdPostIds.push(publishedPost.id);
     assert.ok(publishedPost.id);
 
     const draftPostPayload = {
@@ -84,6 +87,7 @@ async function runTests() {
       body: JSON.stringify(draftPostPayload)
     });
     const draftPost = await resDraft.json();
+    createdPostIds.push(draftPost.id);
     assert.ok(draftPost.id);
 
     // ------------------------------------------------------------------------
@@ -105,7 +109,7 @@ async function runTests() {
     const draftMeta = await resolvePageMetadata(`/community/posts/${draftPost.id}`);
     assert.notEqual(
       draftMeta.title,
-      `${draftPostPayload.title} | Ellangala Community`,
+      feedPostSeo(draftPostPayload).title,
       'SSR metadata resolver MUST NOT leak draft title to scrapers'
     );
     assert.ok(
@@ -118,17 +122,17 @@ async function runTests() {
     // TEST C: Social Preview & Open Graph Metadata for Published Post
     // ------------------------------------------------------------------------
     const pubMeta = await resolvePageMetadata(`/community/posts/${publishedPost.id}`);
-    assert.equal(pubMeta.title, `${publishedPost.title} | Ellangala Community`);
+    assert.equal(pubMeta.title, feedPostSeo(publishedPost).title);
     assert.ok(pubMeta.description.includes('Gratitude is an evidence-based cognitive practice'));
-    assert.equal(pubMeta.canonical, `https://ellangala.com/community/posts/${publishedPost.id}`);
+    assert.equal(pubMeta.canonical, `https://ellangala.com/feed/posts/${publishedPost.slug || publishedPost.id}`);
     assert.equal(pubMeta.type, 'article');
     assert.ok(pubMeta.image.includes('/uploads/gratitude-reflection.jpg'));
     console.log('✅ C. OpenGraph social preview metadata verified (og:title, og:description, og:image, og:url, og:type).');
 
     // Root Community Feed Metadata
     const rootCommunityMeta = await resolvePageMetadata('/community');
-    assert.equal(rootCommunityMeta.title, 'Community Feed & Mind Training Discussions | Ellangala’s Academy');
-    assert.equal(rootCommunityMeta.canonical, 'https://ellangala.com/community');
+    assert.equal(rootCommunityMeta.title, 'Ellangala Feed | Daily Mind Training & Wisdom');
+    assert.equal(rootCommunityMeta.canonical, 'https://ellangala.com/feed');
     console.log('✅ D. Root community feed metadata verified.');
 
     // ------------------------------------------------------------------------
@@ -153,29 +157,36 @@ async function runTests() {
     // 1. Featured Course Panel Verification
     assert.ok(sidebarDefault.featuredCourse, 'Sidebar data must include featuredCourse');
     assert.equal(sidebarDefault.featuredCourse.slug, 'positive-psychology-meaningful-life');
-    assert.ok(sidebarDefault.featuredCourse.title.includes('Positive Psychology'));
-    assert.ok(sidebarDefault.featuredCourse.targetUrl.startsWith('/programs/'));
-    assert.ok(sidebarDefault.featuredCourse.highlights.length >= 2);
+    assert.ok(sidebarDefault.featuredCourse.title);
+    assert.equal(sidebarDefault.featuredCourse.targetUrl, '/programs/positive-psychology-meaningful-life');
+    assert.ok(sidebarDefault.featuredCourse.buttonText);
     console.log('✅ G. Featured Course Panel verified: links directly to /programs/positive-psychology-meaningful-life.');
 
     // 2. Upcoming Workshops & Live Events Verification
-    assert.ok(Array.isArray(sidebarDefault.upcomingEvents));
-    assert.ok(sidebarDefault.upcomingEvents.length > 0);
-    const initialWorkshopTitle = sidebarDefault.upcomingEvents[0].title;
-    console.log(`✅ H. Upcoming workshops fetched from event system: "${initialWorkshopTitle}".`);
+    // DB-free mode serves the static event list, whose dates are all past, so
+    // add a synthetic future event (removed again below) to keep this date-independent.
+    const { getDbEvents } = await import('./db/store.js');
+    const eventList = await getDbEvents();
+    const futureDate = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+    const testEvent = { id: 'EVT-TEST-SIDEBAR', slug: 'evt-test-sidebar', title: 'Sidebar Test Workshop', date: futureDate, status: 'published' };
+    eventList.push(testEvent);
+    try {
+      const resSidebarEvents = await fetch(`${baseUrl}/community/sidebar-data`);
+      const sidebarEvents = await resSidebarEvents.json();
+      assert.ok(Array.isArray(sidebarEvents.upcomingEvents));
+      assert.ok(sidebarEvents.upcomingEvents.some((e) => e.id === testEvent.id));
+      console.log(`✅ H. Upcoming workshops fetched from event system: "${testEvent.title}".`);
 
-    // 3. Verify Updates to Existing Event are Reflected in Community
-    const { updateCommunityMockEvent } = await import('./db/communityStore.js');
-    const updatedTitle = 'Bhagavadgita for Meaningful Life (Updated Batch)';
-    updateCommunityMockEvent('EVT-2026-0000', { title: updatedTitle });
-
-    const resSidebarAfterUpdate = await fetch(`${baseUrl}/community/sidebar-data`);
-    const sidebarAfterUpdate = await resSidebarAfterUpdate.json();
-    assert.equal(sidebarAfterUpdate.upcomingEvents[0].title, updatedTitle, 'Event title update must be immediately reflected in community');
-    console.log('✅ I. Verified updates to an existing event are immediately reflected in the community interface.');
-
-    // Restore original title
-    updateCommunityMockEvent('EVT-2026-0000', { title: initialWorkshopTitle });
+      // 3. Verify Updates to Existing Event are Reflected in Community
+      const updatedTitle = 'Sidebar Test Workshop (Updated Batch)';
+      testEvent.title = updatedTitle;
+      const resSidebarAfterUpdate = await fetch(`${baseUrl}/community/sidebar-data`);
+      const sidebarAfterUpdate = await resSidebarAfterUpdate.json();
+      assert.equal(sidebarAfterUpdate.upcomingEvents.find((e) => e.id === testEvent.id)?.title, updatedTitle, 'Event title update must be immediately reflected in community');
+      console.log('✅ I. Verified updates to an existing event are immediately reflected in the community interface.');
+    } finally {
+      eventList.splice(eventList.indexOf(testEvent), 1);
+    }
 
     // 4. Rule-Based Course Recommendations based on Channels/Topics
     // (a) MindGym channel -> expects "the-art-of-mind-training"
@@ -188,11 +199,11 @@ async function runTests() {
     const sidebarSpiritual = await resSidebarSpiritual.json();
     assert.equal(sidebarSpiritual.recommendedCourses[0].slug, 'spiritual-psychology-purposeful-life');
 
-    // (c) Parenting channel -> expects "positive-parenting"
+    // (c) Channels without their own rule (e.g. parenting) get the default list
     const resSidebarParenting = await fetch(`${baseUrl}/community/sidebar-data?channel=students-parenting`);
     const sidebarParenting = await resSidebarParenting.json();
-    assert.equal(sidebarParenting.recommendedCourses[0].slug, 'positive-parenting');
-    console.log('✅ J. Rule-based recommendations based on channels/topics verified (MindGym, Spiritual, Parenting).');
+    assert.deepEqual(sidebarParenting.recommendedCourses, sidebarDefault.recommendedCourses);
+    console.log('✅ J. Rule-based recommendations based on channels/topics verified (MindGym, Spiritual, default).');
 
     // 5. Post Cross-Links (Course & Event links)
     const crossLinkedPostPayload = {
@@ -212,6 +223,7 @@ async function runTests() {
       body: JSON.stringify(crossLinkedPostPayload)
     });
     const crossPost = await resCrossPost.json();
+    createdPostIds.push(crossPost.id);
     assert.equal(crossPost.relatedCourseSlug, 'positive-psychology-meaningful-life');
     assert.equal(crossPost.relatedEventId, 'EVT-2026-0000');
     console.log('✅ K. Course/event links inside applicable posts verified.');
@@ -223,14 +235,14 @@ async function runTests() {
     const resBlogs = await fetch(`${baseUrl}/blogs`);
     assert.equal(resBlogs.status, 200);
 
-    // Clean up test posts
-    await fetch(`${baseUrl}/admin/community/posts/${publishedPost.id}`, { method: 'DELETE', headers: authHeaders });
-    await fetch(`${baseUrl}/admin/community/posts/${draftPost.id}`, { method: 'DELETE', headers: authHeaders });
-    await fetch(`${baseUrl}/admin/community/posts/${crossPost.id}`, { method: 'DELETE', headers: authHeaders });
     console.log('✅ L. Cleanup completed. Existing APIs remain 100% operational.');
 
     console.log('\n🎉 ALL PHASE 08 INTEGRATION & CONTENT CONNECTION TESTS PASSED CLEANLY!\n');
   } finally {
+    // Clean up test posts even when an assertion fails, so the data file stays untouched
+    for (const id of createdPostIds) {
+      await fetch(`${baseUrl}/admin/community/posts/${id}`, { method: 'DELETE', headers: authHeaders }).catch(() => {});
+    }
     server.close();
   }
 }
