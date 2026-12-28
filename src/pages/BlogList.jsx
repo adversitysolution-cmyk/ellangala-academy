@@ -12,6 +12,7 @@ import { blogService } from '../admin/services/blogService';
 import SEO from '../seo/SEO';
 import { generateBreadcrumbSchema, generateOrganizationSchema } from '../seo/schemas/schemaGenerators';
 import { blogContent } from '../contents/blog.content';
+import { sortBlogPostsNewestFirst, blogPostDate } from '../shared/blogOrder';
 
 function getDateParts(dateStr) {
   if (!dateStr) return { day: '15', monthYear: 'Nov 24' };
@@ -48,7 +49,7 @@ export const resolveBlogImg = (item) => {
 export default function BlogList() {
   useUterpyPlugins();
   const [postsLoaded, setPostsLoaded] = useState(false);
-  const [publishedPosts, setPublishedPosts] = useState(blogContent.list?.posts || []);
+  const [publishedPosts, setPublishedPosts] = useState(() => sortBlogPostsNewestFirst(blogContent.list?.posts));
   const header = blogContent.list?.header || { title: 'Our Blog & Insights', breadcrumb: 'Blog' };
 
   useEffect(() => {
@@ -63,13 +64,13 @@ export default function BlogList() {
           for (const b of res) {
             map.set(b.id, { ...(map.get(b.id) || {}), ...b });
           }
-          setPublishedPosts(Array.from(map.values()));
+          setPublishedPosts(sortBlogPostsNewestFirst(Array.from(map.values())));
         } else {
-          setPublishedPosts(blogContent.list?.posts || []);
+          setPublishedPosts(sortBlogPostsNewestFirst(blogContent.list?.posts));
         }
       })
       .catch(() => {
-        setPublishedPosts(blogContent.list?.posts || []);
+        setPublishedPosts(sortBlogPostsNewestFirst(blogContent.list?.posts));
       })
       .finally(() => setPostsLoaded(true));
   }, []);
@@ -101,7 +102,7 @@ export default function BlogList() {
             <div className="row gy-5">
               {publishedPosts.map((item, index) => {
                 const detailUrl = `/blog/${item.slug || item.id}`;
-                const dateParts = getDateParts(item.publishedAt || item.createdAt || item.date);
+                const dateParts = getDateParts(blogPostDate(item));
                 const blogImg = resolveBlogImg(item);
 
                 return (
