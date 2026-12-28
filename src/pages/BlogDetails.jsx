@@ -13,6 +13,7 @@ import { useUterpyPlugins } from '../hooks/useUterpyPlugins';
 import { blogService } from '../admin/services/blogService';
 import Error404 from './Error404';
 import { blogContent } from '../contents/blog.content';
+import { normalizeArticleHtml } from '../shared/articleHtml';
 import SEO from '../seo/SEO';
 import { generateArticleSchema, generateBreadcrumbSchema } from '../seo/schemas/schemaGenerators';
 import { EMAIL_INPUT_PATTERN, EMAIL_INPUT_TITLE } from '../shared/email';
@@ -228,13 +229,13 @@ export default function BlogDetails() {
                   <div className="blog-details__content-text1">
                     <div
                       className="text1"
-                      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(postDetails.text1 || '') }}
+                      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(normalizeArticleHtml(postDetails.text1)) }}
                     />
                     {postDetails.heading2 && <h2>{postDetails.heading2}</h2>}
                     {postDetails.text2 && (
                       <p
                         className="text2"
-                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(postDetails.text2) }}
+                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(normalizeArticleHtml(postDetails.text2)) }}
                       />
                     )}
                   </div>
@@ -253,7 +254,7 @@ export default function BlogDetails() {
                   <div className="blog-details__content-text4">
                     <p
                       className="text1"
-                      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(postDetails.text3 || '') }}
+                      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(normalizeArticleHtml(postDetails.text3)) }}
                     />
                     <div className="img-box text-center" style={{ padding: '20px', backgroundColor: '#fcfaf7', borderRadius: '24px', margin: '30px 0' }}>
                       <Link to={relatedProgram.path}>
