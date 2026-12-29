@@ -125,9 +125,9 @@ export default function MeditationMusicPage() {
                           <i className="fa fa-play-circle" style={{ marginRight: '4px', color: '#CA8A38' }}></i> Play Inside
                         </span>
                       </div>
-                      <h4 style={{ fontSize: '17px', fontWeight: '700', color: '#0F231B', marginBottom: '6px', lineHeight: '1.4' }}>
+                      <h3 style={{ fontSize: '17px', fontWeight: '700', color: '#0F231B', marginBottom: '6px', lineHeight: '1.4' }}>
                         {item.title}
-                      </h4>
+                      </h3>
                       <p style={{ fontSize: '13px', color: '#64748B', margin: 0 }}>
                         {item.author}
                       </p>

@@ -2331,7 +2331,7 @@
         margin: 0 auto;
     }
 
-    .shop-page__single-content .bottom-text .text-box h4 {
+    .shop-page__single-content .bottom-text .text-box :is(h2, h3, h4) {
         font-size: 16px;
         line-height: 26px;
     }

@@ -272,9 +272,9 @@ export default function Shop() {
                       </div>
                       <div className="bottom-text">
                         <div className="text-box">
-                          <h4>
+                          <h2>
                             <Link to={`/shop/${item.id}`}>{item.title}</Link>
-                          </h4>
+                          </h2>
                           {item.inStock === false ? (
                             <p style={{ color: '#dc2626', fontWeight: '600', fontSize: '14px' }}>Currently Out of Stock</p>
                           ) : (

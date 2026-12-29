@@ -152,6 +152,7 @@ export default function BlogDetails() {
       <div className="page-wrapper">
         <SEO
           title={seoTitle}
+          exactMeta
           description={seoDesc}
           canonical={`/blog/${post.slug || post.id}`}
           image={seoImg}

@@ -89,7 +89,9 @@ export default function VerifyCertificate() {
       <CustomCursor />
       <Preloader />
       <div className="page-wrapper">
-        <SEO title="Verify a Certificate | Ellangala’s Academy" canonical="/verify-certificate" noindex={true} />
+        {/* The portal is indexable (server head + sitemap); individual certificate
+            pages (/verify/c/:token, a person's name) stay out of search. */}
+        <SEO title="Verify a Certificate | Ellangala’s Academy" canonical="/verify-certificate" noindex={Boolean(token)} />
         <HeaderOne />
         <PageHeader title="Certificate Verification" breadcrumb="Verify Certificate" />
 

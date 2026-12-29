@@ -136,7 +136,7 @@ export default function HomeOne() {
                           </Link>
                         </div>
                         <div className="btn-two">
-                          <Link to={slide.secondaryBtn.link}>{slide.secondaryBtn.text}</Link>
+                          <Link to={slide.secondaryBtn.link}>{slide.secondaryBtn.text}{slide.subtitle && <span className="visually-hidden">: {slide.subtitle}</span>}</Link>
                         </div>
                       </div>
                     </div>
@@ -218,7 +218,7 @@ export default function HomeOne() {
                     <div className="services-one__single-content clearfix">
                       <div className="btn-box">
                         <Link to={svc.link}>
-                          <div className="text-box">{svc.btnText}</div>
+                          <div className="text-box">{svc.btnText}<span className="visually-hidden"> about {svc.title}</span></div>
                           <div className="icon-box">
                             <span className="icon-arrow-right1"></span>
                           </div>
@@ -723,7 +723,7 @@ export default function HomeOne() {
 
                         <div className="btn-box">
                           <Link to={post.link}>
-                            {post.btnText} <span className="icon-right-arrow1"></span>
+                            {post.btnText}<span className="visually-hidden"> about {post.title}</span> <span className="icon-right-arrow1"></span>
                           </Link>
                         </div>
                       </div>

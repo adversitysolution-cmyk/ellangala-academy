@@ -332,6 +332,7 @@ function CommunityFeedPageContent() {
     <>
       <SEO
         title={seoTitle}
+        exactMeta={Boolean(singlePost)}
         description={seoDescription}
         canonical={seoCanonical}
         image={seoImage}
@@ -610,6 +611,7 @@ function CommunityFeedPageContent() {
                             <CommunityPostCard
                               key={post.id}
                               post={post}
+                              titleAs={singlePostId ? 'h1' : 'h3'}
                               onPostUpdated={() => {
                                 if (singlePostId) {
                                   const targetId = extractPostIdFromSlug(singlePostId);
