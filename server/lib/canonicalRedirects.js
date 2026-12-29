@@ -1,6 +1,7 @@
 import { programsData } from '../../src/contents/programsData.content.js';
 import { serviceDetailsContent } from '../../src/contents/serviceDetails.content.js';
 import { getStore } from '../db/store.js';
+import { redirectTarget } from './redirectTarget.js';
 
 // One-hop 301s from alias URLs to the single canonical URL of the same page.
 //
@@ -31,7 +32,12 @@ const EXACT = new Map([
   ['/community', '/feed'],
   ['/community/saved', '/feed/saved'],
   ['/community/profile', '/feed/profile'],
-  ['/index.html', '/']
+  ['/index.html', '/'],
+  // Server metadata described these as the meditation/videos pages, but the
+  // app has no route for them, so visitors and Google got a rendered 404 on
+  // an HTTP 200 (soft 404).
+  ['/meditation-music', '/meditation'],
+  ['/videos-on-talks', '/videos']
 ]);
 
 // /resources/<x> is a product alias except for these real /resources pages.
@@ -106,6 +112,6 @@ export function canonicalRedirects() {
     const params = new URLSearchParams(req._parsedUrl?.search || '');
     for (const key of result.dropQuery || []) params.delete(key);
     const qs = params.toString();
-    return res.redirect(301, result.target + (qs ? `?${qs}` : ''));
+    return res.redirect(301, redirectTarget(req, result.target + (qs ? `?${qs}` : ''), { keepQuery: false }));
   };
 }

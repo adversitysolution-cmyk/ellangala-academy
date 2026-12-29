@@ -4,6 +4,8 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'r
 import HomeOne from '../pages/HomeOne';
 import { loadLegacyStyles } from '../hooks/loadLegacyScripts';
 
+import { InitialPageFallback, ReleaseInitialPageSnapshot } from './initialPageSnapshot';
+
 // Secondary Public Pages (Lazy Loaded)
 const About = React.lazy(() => import('../pages/About'));
 const PositiveWorkshops = React.lazy(() => import('../pages/PositiveWorkshops'));
@@ -132,7 +134,8 @@ export default function AppRouter() {
               <ScrollToTopOnRoute />
               <OnDemandOverlays />
               <FloatingContactCTA />
-              <React.Suspense fallback={null}>
+              <React.Suspense fallback={<InitialPageFallback />}>
+                <ReleaseInitialPageSnapshot />
                 <Routes>
               {/* Core Public Pages */}
               <Route path="/" element={<HomeOne />} />

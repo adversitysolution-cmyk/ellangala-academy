@@ -22,6 +22,7 @@ import qrLinksApi from './routes/qrLinksApi.js';
 import qrRedirectRoute from './routes/qrRedirectRoute.js';
 import sitemapRoute from './routes/sitemapRoute.js';
 import { canonicalRedirects } from './lib/canonicalRedirects.js';
+import { redirectTarget } from './lib/redirectTarget.js';
 import { requireAdminAuth } from './middleware/adminAuth.js';
 import { applySecurityHeaders, isAllowedOrigin, requireSameOriginWrite } from './middleware/siteSecurity.js';
 import { rateLimit } from './lib/rateLimit.js';
@@ -143,7 +144,7 @@ app.use((req, res, next) => {
     const match = reqPath.match(r.pattern);
     if (match) {
       const target = typeof r.target === 'function' ? r.target(match) : r.target;
-      return res.redirect(301, target);
+      return res.redirect(301, redirectTarget(req, target));
     }
   }
   next();
@@ -175,7 +176,7 @@ app.use(async (req, res, next) => {
     );
   }
   if (product) {
-    return res.redirect(301, `/shop/${product.id}`);
+    return res.redirect(301, redirectTarget(req, `/shop/${product.id}`, { keepQuery: false }));
   }
   next();
 });
@@ -193,7 +194,7 @@ app.use((req, res, next) => {
   if (req.method === 'GET' && !isApiOrAsset && reqPath.length > 1 && reqPath.endsWith('/')) {
     const stripped = reqPath.replace(/\/+$/, '') || '/';
     const query = req._parsedUrl?.search || '';
-    return res.redirect(301, stripped + query);
+    return res.redirect(301, redirectTarget(req, stripped + query, { keepQuery: false }));
   }
   next();
 });

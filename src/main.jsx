@@ -5,6 +5,7 @@ import { CartProvider } from './context/CartContext';
 import AppRouter from './app/router';
 import './assets/css/global-responsive.css';
 import { startClarity } from './analytics/clarity';
+import { captureInitialPageSnapshot } from './app/initialPageSnapshot';
 
 // Recover automatically if a user with an open tab navigates to a lazy chunk invalidated by a new deploy
 if (typeof window !== 'undefined') {
@@ -33,6 +34,7 @@ if (typeof document !== 'undefined') {
 }
 
 startClarity();
+captureInitialPageSnapshot();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

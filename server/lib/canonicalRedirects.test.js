@@ -11,6 +11,8 @@ test('static aliases go to their canonical page', async () => {
   assert.equal(await target('/services-details'), '/mindgym/mind-gym');
   assert.equal(await target('/community'), '/feed');
   assert.equal(await target('/index.html'), '/');
+  assert.equal(await target('/meditation-music'), '/meditation', 'had no client route: soft 404');
+  assert.equal(await target('/videos-on-talks'), '/videos', 'had no client route: soft 404');
 });
 
 test('pattern aliases keep the slug', async () => {

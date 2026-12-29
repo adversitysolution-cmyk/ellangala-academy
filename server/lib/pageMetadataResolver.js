@@ -766,7 +766,7 @@ export function buildHeadTagsHtml(meta) {
   return `
     ${preloadHtml}<title data-ssr-seo="true">${escapeHtml(meta.title)}</title>
     <meta name="description" content="${escapeHtml(meta.description)}" data-ssr-seo="true" />
-    <link rel="canonical" href="${escapeHtml(meta.canonical)}" data-ssr-seo="true" />
+    ${meta.is404 ? '' : `<link rel="canonical" href="${escapeHtml(meta.canonical)}" data-ssr-seo="true" />`}
     <meta name="robots" content="${robotsContent}" data-ssr-seo="true" />
 
     <!-- Open Graph / Social Media -->
