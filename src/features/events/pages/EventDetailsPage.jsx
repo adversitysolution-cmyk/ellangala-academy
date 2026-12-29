@@ -119,12 +119,14 @@ export default function EventDetailsPage() {
     );
   }
 
-  // Description shown once: the intro uses the short description; "About the
-  // Program" uses aboutProgram, falling back to the full description. When
-  // there is no short description and no aboutProgram, the description used
-  // to appear twice (EVT-02), so the intro is left empty instead.
-  const introText = event.shortDescription || (event.aboutProgram ? event.description : '');
-  const aboutText = event.aboutProgram || event.description || event.shortDescription;
+  // Description shown once. The top of the page keeps the full description
+  // (it is the page's main content and its largest early paint: moving it
+  // down pushed mobile LCP from 1.4 s to 5.2 s on EVT-2026-0006). "About the
+  // Program" only appears when the event has its own, different text; it
+  // used to fall back to the same description, so 6 of 7 events showed it twice.
+  const introText = event.description || event.shortDescription;
+  const plain = (html) => String(html || '').replace(/<[^>]*>|&nbsp;|\s+/g, ' ').replace(/\s+/g, ' ').trim();
+  const aboutText = event.aboutProgram && plain(event.aboutProgram) !== plain(introText) ? event.aboutProgram : '';
   const timeRange = formatEventTimeRange(event.startTime, event.endTime, event.timeDisplay);
 
   const handleRegisterClick = () => {
@@ -296,7 +298,8 @@ export default function EventDetailsPage() {
                   </div>
                 </div>
 
-                {/* About the Program */}
+                {/* About the Program (only when it adds something) */}
+                {aboutText && (
                 <div className="event-detail-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '20px', border: '1px solid #ECE7DE', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', marginBottom: '32px' }}>
                   <h3 style={{ fontSize: '22px', fontWeight: '800', color: '#0F231B', marginBottom: '16px', borderBottom: '2px solid #FAF5EC', paddingBottom: '12px' }}>
                     About the Program
@@ -307,6 +310,7 @@ export default function EventDetailsPage() {
                     dangerouslySetInnerHTML={{ __html: richTextToSafeHtml(aboutText) }}
                   />
                 </div>
+                )}
 
                 {/* What You Will Learn */}
                 {Array.isArray(event.whatYouWillLearn) && event.whatYouWillLearn.length > 0 && (
