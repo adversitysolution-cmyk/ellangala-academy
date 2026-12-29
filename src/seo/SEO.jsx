@@ -18,6 +18,9 @@ export default function SEO({
 
   const metaDescription = description || siteConfig.defaultDescription;
   const canonicalUrl = getCanonicalUrl(canonical || '');
+  // A noindex page with no canonical of its own (the 404 page) must not fall
+  // back to the home page: that told Google every broken URL duplicates "/".
+  const emitCanonical = Boolean(canonical) || !noindex;
   const ogImageUrl = image
     ? (image.startsWith('http') ? image : `${siteConfig.url}${image.startsWith('/') ? image : '/' + image}`)
     : siteConfig.defaultOgImage;
@@ -32,7 +35,7 @@ export default function SEO({
       <title>{fullTitle}</title>
       <meta name="description" content={metaDescription} />
       {keywordString && <meta name="keywords" content={keywordString} />}
-      <link rel="canonical" href={canonicalUrl} />
+      {emitCanonical && <link rel="canonical" href={canonicalUrl} />}
 
       {/* Robots Directive */}
       {noindex ? (
