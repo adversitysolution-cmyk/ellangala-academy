@@ -639,8 +639,10 @@ export default function FounderPage() {
                           </div>
                           <div className="text-box">
                             <div className="counter-value">
+                              {/* TRUST-02: the real figure in the HTML (crawlers, no-JS, slow JS),
+                                  not a placeholder "00"; the odometer script sets the same value. */}
                               <span className="odometer" data-count={cnt.count}>
-                                00
+                                {cnt.count}
                               </span>
                               {cnt.hasPlus && (
                                 <>

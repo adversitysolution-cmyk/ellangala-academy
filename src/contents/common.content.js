@@ -53,7 +53,9 @@ export const commonContent = {
   },
 
   footer: {
-    aboutText: "Counselling psychologists work with clients to help them improve their mental health and emotional",
+    // UI-01: sentence was cut off after "emotional"; completed with the word the
+    // site's own aboutTextTwo uses. Final footer wording is pending owner review.
+    aboutText: "Counselling psychologists work with clients to help them improve their mental health and emotional wellbeing.",
     aboutTextTwo: "Counselling psychologists work with clients to help them improve their mental health and emotional wellbeing we are here",
     contactTitle: "Contact",
     contactAddress: "Dr. Naveen Ellangala\n410, C Block, Radiant Karel,\nNayandahalli, Bengaluru, Karnataka – 560039.",
