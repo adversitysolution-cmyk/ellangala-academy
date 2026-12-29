@@ -1,0 +1,22 @@
+# Legacy / plan-named URLs (section 0D, 1.5) and negative tests (T03). Read-only GETs.
+/about-us/
+/about-us
+/insights/perma-model-five-pillars-flourishing-life
+/insights/bhagavad-gita-chapter-2-psychology-letting-go
+/insights/psychological-capital-workplace-wellbeing
+/meditation-music
+/assets/pdfs/bhagavad-gita-for-meaningful-life-english.pdf
+/assets/pdfs/bhagavad-gita-for-meaningful-life-kannada.pdf
+/programs/positive-parenting
+/founder/
+/robots.txt
+/blog/this-slug-does-not-exist-audit
+/events/EVT-0000-AUDIT
+/programs/no-such-program-audit
+/shop/no-such-product-audit
+/feed/posts/POST-0000-AUDIT
+/no-such-page-audit
+/insights/no-such-article-audit
+http://ellangala.com/about
+https://www.ellangala.com/about
+/about?utm_source=audit
