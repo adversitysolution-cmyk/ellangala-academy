@@ -19,6 +19,7 @@ import { generateArticleSchema, generateBreadcrumbSchema } from '../seo/schemas/
 import { EMAIL_INPUT_PATTERN, EMAIL_INPUT_TITLE } from '../shared/email';
 import { blogSeo } from '../seo/seoTextHelpers';
 import { blogSeoOverrides } from '../seo/seoOverrides';
+import { InitialPageFallback, hasInitialPageSnapshot } from '../app/initialPageSnapshot';
 
 // Maps each blog category to the most relevant program page, so every post
 // links to real, related content instead of ending as a dead end.
@@ -70,6 +71,9 @@ export default function BlogDetails() {
   }, [identifier, isAdminPreview]);
 
   if (loading) {
+    // First load of a prerendered page: keep the server-rendered page on
+    // screen while the data loads (see app/initialPageSnapshot.jsx).
+    if (hasInitialPageSnapshot(window.location.pathname)) return <InitialPageFallback />;
     return (
       <>
         <CustomCursor />
