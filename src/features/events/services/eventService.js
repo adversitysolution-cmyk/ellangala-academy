@@ -76,7 +76,12 @@ export const eventService = {
       title: `${original.title} (Copy)`,
       slug: `${original.slug}-copy`,
       status: 'draft',
-      featured: false
+      featured: false,
+      // A copy is a new batch: don't inherit the original's search title or
+      // canonical URL (EVT-2026-0002 kept 0001's SEO title, so both pages had
+      // the same title; an inherited canonical would hide the copy from
+      // search). The page title then comes from the copy's own title.
+      seo: { ...(original.seo || {}), title: '', canonical: '' }
     });
   },
 
