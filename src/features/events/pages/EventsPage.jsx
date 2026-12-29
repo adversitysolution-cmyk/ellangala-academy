@@ -255,10 +255,12 @@ export default function EventsPage() {
                             <span><strong>Duration:</strong> {featuredEvent.duration}</span>
                           </div>
                         )}
+                        {formatEventTimeRange(featuredEvent.startTime, featuredEvent.endTime, featuredEvent.timeDisplay) && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#334155' }}>
                           <Clock size={15} style={{ color: '#CA8A38', flexShrink: 0 }} />
                           <span><strong>Time:</strong> {formatEventTimeRange(featuredEvent.startTime, featuredEvent.endTime, featuredEvent.timeDisplay)}</span>
                         </div>
+                        )}
                         {featuredEvent.perspective && (
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#334155' }}>
                             <Brain size={15} style={{ color: '#CA8A38', flexShrink: 0 }} />
@@ -392,10 +394,12 @@ export default function EventsPage() {
                                 <Calendar size={14} style={{ color: '#CA8A38' }} />
                                 <span><strong>Start:</strong> {formatDate(event.date)}</span>
                               </div>
+                              {formatEventTimeRange(event.startTime, event.endTime, event.timeDisplay) && (
                               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 <Clock size={14} style={{ color: '#CA8A38' }} />
                                 <span>{formatEventTimeRange(event.startTime, event.endTime, event.timeDisplay)}</span>
                               </div>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -550,10 +554,12 @@ export default function EventsPage() {
                               <Calendar size={14} style={{ color: '#CA8A38' }} />
                               <span><strong>Start:</strong> {formatDate(event.date)}</span>
                             </div>
+                            {formatEventTimeRange(event.startTime, event.endTime, event.timeDisplay) && (
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                               <Clock size={14} style={{ color: '#CA8A38' }} />
                               <span>{formatEventTimeRange(event.startTime, event.endTime, event.timeDisplay)}</span>
                             </div>
+                            )}
                           </div>
                         </div>
                       </div>

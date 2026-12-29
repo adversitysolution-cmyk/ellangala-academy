@@ -1844,8 +1844,10 @@ iframe {
    .ql-editor, so re-declare them here for the public-facing render. */
 .rich-text-content {
   max-width: 100%;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  /* break-word only breaks a word that cannot fit on a line by itself;
+     "anywhere" split Kannada words mid-syllable. Pasted non-breaking spaces,
+     which needed it, are now cleaned (shared/articleHtml.js). */
+  overflow-wrap: break-word;
 }
 /* Quill's own editor CSS zeroes out <p> margins (.ql-editor p { margin: 0 }),
    so paragraph spacing there comes entirely from blank-line <p><br></p>

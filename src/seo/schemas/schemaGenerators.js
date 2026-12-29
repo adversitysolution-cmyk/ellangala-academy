@@ -319,10 +319,20 @@ export function generateBookSchema(book) {
   };
 }
 
+// EVT-01: only times the event actually has. A missing start time was
+// published as 10:00 and a missing end as 13:00; Schema.org accepts a plain
+// date, so an event with no confirmed time gets date-only values.
+const HH_MM = /^([01]\d|2[0-3]):[0-5]\d$/;
+function eventStartDate(event) {
+  return HH_MM.test(event.startTime || '') ? `${event.date}T${event.startTime}:00+05:30` : event.date;
+}
 function eventEndDate(event) {
-  const start = `${event.date}T${event.startTime || '10:00'}:00+05:30`;
-  const end = `${event.endDate || event.date}T${event.endTime || '13:00'}:00+05:30`;
-  return new Date(end) > new Date(start) ? end : start;
+  const endDay = event.endDate && event.endDate >= event.date ? event.endDate : event.date;
+  // An end time is only meaningful next to a start time (EVT-2026-0005 has
+  // no start time and a default end of 00:00).
+  if (!HH_MM.test(event.startTime || '') || !HH_MM.test(event.endTime || '')) return endDay;
+  const end = `${endDay}T${event.endTime}:00+05:30`;
+  return new Date(end) > new Date(eventStartDate(event)) ? end : endDay;
 }
 
 export function generateEventSchema(event) {
@@ -339,7 +349,7 @@ export function generateEventSchema(event) {
     "image": (event.image || siteConfig.defaultOgImage).startsWith('http')
       ? (event.image || siteConfig.defaultOgImage)
       : `${siteConfig.url}${(event.image || siteConfig.defaultOgImage).startsWith('/') ? (event.image || siteConfig.defaultOgImage) : '/' + (event.image || siteConfig.defaultOgImage)}`,
-    "startDate": `${event.date}T${event.startTime || '10:00'}:00+05:30`,
+    "startDate": eventStartDate(event),
     // Multi-day series end on their own endDate (it was always the start day).
     "endDate": eventEndDate(event),
     "eventStatus": event.status === 'cancelled'
@@ -351,7 +361,9 @@ export function generateEventSchema(event) {
     "location": isOnline
       ? {
         "@type": "VirtualLocation",
-        "url": event.googleMeetLink || `${siteConfig.url}/events/${event.id}`
+        // The public event page, never the meeting link: that field is for
+        // registrants (and held plain text such as "Whatsapp Group ...").
+        "url": `${siteConfig.url}/events/${event.id}`
       }
       : {
         "@type": "Place",

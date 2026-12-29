@@ -34,6 +34,8 @@ import {
 import SEO from '../../../seo/SEO';
 import { generateEventSchema, generateBreadcrumbSchema, generateFAQSchema } from '../../../seo/schemas/schemaGenerators';
 import { eventSeo } from '../../../seo/seoTextHelpers';
+import { InitialPageFallback, hasInitialPageSnapshot } from '../../../app/initialPageSnapshot';
+import { normalizeArticleHtml } from '../../../shared/articleHtml';
 
 function formatDate(dateStr) {
   if (!dateStr) return '';
@@ -50,7 +52,7 @@ function formatDate(dateStr) {
 function richTextToSafeHtml(text) {
   if (!text) return '';
   const looksLikeHtml = /<\/?[a-z][\s\S]*>/i.test(text);
-  const html = looksLikeHtml ? text : text.replace(/\n/g, '<br/>');
+  const html = looksLikeHtml ? normalizeArticleHtml(text) : text.replace(/\n/g, '<br/>');
   return DOMPurify.sanitize(html);
 }
 
@@ -87,6 +89,9 @@ export default function EventDetailsPage() {
   }, [slug]);
 
   if (loading) {
+    // First load of a prerendered page: keep the server-rendered page on
+    // screen while the data loads (see app/initialPageSnapshot.jsx).
+    if (hasInitialPageSnapshot(window.location.pathname)) return <InitialPageFallback />;
     return (
       <>
         <CustomCursor />
@@ -113,6 +118,14 @@ export default function EventDetailsPage() {
       </>
     );
   }
+
+  // Description shown once: the intro uses the short description; "About the
+  // Program" uses aboutProgram, falling back to the full description. When
+  // there is no short description and no aboutProgram, the description used
+  // to appear twice (EVT-02), so the intro is left empty instead.
+  const introText = event.shortDescription || (event.aboutProgram ? event.description : '');
+  const aboutText = event.aboutProgram || event.description || event.shortDescription;
+  const timeRange = formatEventTimeRange(event.startTime, event.endTime, event.timeDisplay);
 
   const handleRegisterClick = () => {
     openEnrollModal(event.title, {
@@ -247,7 +260,7 @@ export default function EventDetailsPage() {
                   <div
                     className="rich-text-content"
                     style={{ fontSize: '16px', color: '#475569', lineHeight: '1.7', marginBottom: '24px' }}
-                    dangerouslySetInnerHTML={{ __html: richTextToSafeHtml(event.description || event.shortDescription) }}
+                    dangerouslySetInnerHTML={{ __html: richTextToSafeHtml(introText) }}
                   />
 
                   <div style={{ marginBottom: '28px' }}>
@@ -291,7 +304,7 @@ export default function EventDetailsPage() {
                   <div
                     className="rich-text-content"
                     style={{ fontSize: '16px', color: '#334155', lineHeight: '1.8' }}
-                    dangerouslySetInnerHTML={{ __html: richTextToSafeHtml(event.aboutProgram || event.description) }}
+                    dangerouslySetInnerHTML={{ __html: richTextToSafeHtml(aboutText) }}
                   />
                 </div>
 
@@ -382,18 +395,27 @@ export default function EventDetailsPage() {
                           <td style={{ padding: '12px 16px', fontWeight: '700', color: '#0F231B', width: '35%', backgroundColor: '#FAF8F5' }}>Start Date</td>
                           <td style={{ padding: '12px 16px', color: '#334155' }}>{event.date === '2026-09-09' ? '9 September 2026' : formatDate(event.date)}</td>
                         </tr>
+                        {/* Only rows the event actually has: no default duration,
+                            time or language (EVT-01: "12 Days" was shown for an
+                            event with no duration set). */}
+                        {event.duration && (
                         <tr style={{ borderBottom: '1px solid #F1F5F9' }}>
                           <td style={{ padding: '12px 16px', fontWeight: '700', color: '#0F231B', backgroundColor: '#FAF8F5' }}>Duration</td>
-                          <td style={{ padding: '12px 16px', color: '#334155' }}>{event.duration || '12 Days'}</td>
+                          <td style={{ padding: '12px 16px', color: '#334155' }}>{event.duration}</td>
                         </tr>
+                        )}
+                        {timeRange && (
                         <tr style={{ borderBottom: '1px solid #F1F5F9' }}>
                           <td style={{ padding: '12px 16px', fontWeight: '700', color: '#0F231B', backgroundColor: '#FAF8F5' }}>Time</td>
-                          <td style={{ padding: '12px 16px', color: '#334155' }}>{formatEventTimeRange(event.startTime, event.endTime, event.timeDisplay)}</td>
+                          <td style={{ padding: '12px 16px', color: '#334155' }}>{timeRange}</td>
                         </tr>
+                        )}
+                        {event.language && (
                         <tr style={{ borderBottom: '1px solid #F1F5F9' }}>
                           <td style={{ padding: '12px 16px', fontWeight: '700', color: '#0F231B', backgroundColor: '#FAF8F5' }}>Language</td>
-                          <td style={{ padding: '12px 16px', color: '#334155' }}>{event.language || 'Kannada'}</td>
+                          <td style={{ padding: '12px 16px', color: '#334155' }}>{event.language}</td>
                         </tr>
+                        )}
                         <tr style={{ borderBottom: '1px solid #F1F5F9' }}>
                           <td style={{ padding: '12px 16px', fontWeight: '700', color: '#0F231B', backgroundColor: '#FAF8F5' }}>Mode</td>
                           <td style={{ padding: '12px 16px', color: '#334155' }}>{event.mode || 'Online'}</td>
@@ -594,6 +616,7 @@ export default function EventDetailsPage() {
                         </div>
                       )}
 
+                      {timeRange && (
                       <div style={{ display: 'flex', gap: '14px' }}>
                         <div style={{ width: '38px', height: '38px', borderRadius: '8px', backgroundColor: '#FAF5EC', color: '#CA8A38', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                           <Clock size={18} />
@@ -601,10 +624,11 @@ export default function EventDetailsPage() {
                         <div>
                           <div style={{ fontSize: '12px', fontWeight: '700', color: '#64748B', textTransform: 'uppercase' }}>Time</div>
                           <div style={{ fontSize: '14.5px', fontWeight: '700', color: '#0F231B', marginTop: '2px' }}>
-                            {formatEventTimeRange(event.startTime, event.endTime, event.timeDisplay)}
+                            {timeRange}
                           </div>
                         </div>
                       </div>
+                      )}
 
                       {event.language && (
                         <div style={{ display: 'flex', gap: '14px' }}>

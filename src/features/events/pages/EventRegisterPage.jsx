@@ -243,10 +243,12 @@ export default function EventRegisterPage() {
                     <Calendar size={18} style={{ color: '#CA8A38' }} />
                     <span>Date: <strong>{formatDate(event.date)}</strong></span>
                   </div>
+{formatEventTimeRange(event.startTime, event.endTime, event.timeDisplay) && (
                   <div style={{ fontSize: '14px', color: '#334155', display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <Clock size={18} style={{ color: '#CA8A38' }} />
                     <span>Time: <strong>{formatEventTimeRange(event.startTime, event.endTime, event.timeDisplay)}</strong></span>
                   </div>
+                  )}
                   <div style={{ fontSize: '14px', color: '#334155', display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <MapPin size={18} style={{ color: '#CA8A38' }} />
                     <span>Location: <strong>{event.mode === 'Online' ? 'Online Live Stream' : `${event.venue}, ${event.city}`}</strong></span>
@@ -294,10 +296,12 @@ export default function EventRegisterPage() {
                         <Calendar size={16} style={{ color: '#CA8A38' }} />
                         <span>{formatDate(event.date)}</span>
                       </div>
+{formatEventTimeRange(event.startTime, event.endTime, event.timeDisplay) && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <Clock size={16} style={{ color: '#CA8A38' }} />
                         <span>{formatEventTimeRange(event.startTime, event.endTime, event.timeDisplay)}</span>
                       </div>
+                      )}
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <MapPin size={16} style={{ color: '#CA8A38' }} />
                         <span>{event.mode === 'Online' ? 'Online Live Session' : `${event.venue}, ${event.city}`}</span>
