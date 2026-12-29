@@ -1,0 +1,152 @@
+[
+ {
+  "name": "first load: workshops H1",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "first load: exactly one page-wrapper",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "client navigation shows the new page, not the snapshot",
+  "pass": true,
+  "info": "DR. NAVEENELLANGALA"
+ },
+ {
+  "name": "back navigation renders workshops again",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "no page errors during load and navigation",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "/blog/positive-psychology-for-a-positive-life: one page-wrapper after data load",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "/blog/positive-psychology-for-a-positive-life: no page errors",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "/events/EVT-2026-0001: one page-wrapper after data load",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "/events/EVT-2026-0001: no page errors",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "mobile menu opens",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "no horizontal overflow 360px /",
+  "pass": true,
+  "info": "overflow=0"
+ },
+ {
+  "name": "no horizontal overflow 360px /founder",
+  "pass": true,
+  "info": "overflow=0"
+ },
+ {
+  "name": "no horizontal overflow 360px /events/EVT-2026-0001",
+  "pass": true,
+  "info": "overflow=0"
+ },
+ {
+  "name": "no horizontal overflow 360px /blog/positive-psychology-for-a-positive-life",
+  "pass": true,
+  "info": "overflow=0"
+ },
+ {
+  "name": "no horizontal overflow 390px /",
+  "pass": true,
+  "info": "overflow=0"
+ },
+ {
+  "name": "no horizontal overflow 390px /founder",
+  "pass": true,
+  "info": "overflow=0"
+ },
+ {
+  "name": "no horizontal overflow 390px /events/EVT-2026-0001",
+  "pass": true,
+  "info": "overflow=0"
+ },
+ {
+  "name": "no horizontal overflow 390px /blog/positive-psychology-for-a-positive-life",
+  "pass": true,
+  "info": "overflow=0"
+ },
+ {
+  "name": "no horizontal overflow 768px /",
+  "pass": true,
+  "info": "overflow=0"
+ },
+ {
+  "name": "no horizontal overflow 768px /founder",
+  "pass": true,
+  "info": "overflow=0"
+ },
+ {
+  "name": "no horizontal overflow 768px /events/EVT-2026-0001",
+  "pass": true,
+  "info": "overflow=0"
+ },
+ {
+  "name": "no horizontal overflow 768px /blog/positive-psychology-for-a-positive-life",
+  "pass": true,
+  "info": "overflow=0"
+ },
+ {
+  "name": "no horizontal overflow 1440px /",
+  "pass": true,
+  "info": "overflow=0"
+ },
+ {
+  "name": "no horizontal overflow 1440px /founder",
+  "pass": true,
+  "info": "overflow=0"
+ },
+ {
+  "name": "no horizontal overflow 1440px /events/EVT-2026-0001",
+  "pass": true,
+  "info": "overflow=0"
+ },
+ {
+  "name": "no horizontal overflow 1440px /blog/positive-psychology-for-a-positive-life",
+  "pass": true,
+  "info": "overflow=0"
+ },
+ {
+  "name": "home counters: HTML text equals data-count (no \"00\")",
+  "pass": true,
+  "info": "[[\"20000\",\"20000\"],[\"300\",\"300\"],[\"16\",\"16\"],[\"17\",\"17\"]]"
+ },
+ {
+  "name": "event page: no default \"12 Days\" unless set on the event",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "event page: description not rendered twice",
+  "pass": true,
+  "info": "{\"n\":2,\"dup\":false}"
+ },
+ {
+  "name": "event JSON-LD parses and has no meeting-link text",
+  "pass": true,
+  "info": ""
+ }
+]

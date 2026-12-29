@@ -1,0 +1,14 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 412, height: 823 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true }); const page = await ctx.newPage(); const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Network.enable'); await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.6 * 1024 * 1024 / 8, uploadThroughput: 750 * 1024 / 8 });
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.addInitScript(() => { window.__lcp = []; window.__marks = [];
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) { const el = e.element; const r = el && el.getBoundingClientRect(); window.__lcp.push(`${Math.round(e.startTime)}ms size=${e.size} ${el ? el.tagName + '.' + String(el.className).split(' ')[0] : '(removed)'} ${(e.url || '').split('/').pop()} ${el ? '"' + (el.textContent || '').trim().slice(0, 30) + '"' : ''}`); } }).observe({ type: 'largest-contentful-paint', buffered: true });
+    const mo = new MutationObserver(() => { const pw = document.querySelectorAll('#root .page-wrapper').length; const last = window.__marks[window.__marks.length - 1]; if (!last || last[1] !== pw) window.__marks.push([Math.round(performance.now()), pw]); });
+    document.addEventListener('DOMContentLoaded', () => mo.observe(document.getElementById('root'), { childList: true, subtree: true }));
+    const res = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (/\.js$/.test(e.name)) res.push(`${Math.round(e.responseEnd)} ${e.name.split('/').pop()}`); }).observe({ type: 'resource', buffered: true }); window.__js = res; });
+  await page.goto(process.argv[2], { waitUntil: 'load', timeout: 120000 }); await page.waitForTimeout(3000);
+  const d = await page.evaluate(() => ({ lcp: window.__lcp, marks: window.__marks, js: window.__js }));
+  console.log('LCP entries:\n  ' + d.lcp.join('\n  ')); console.log('page-wrapper count changes [ms, count]:', JSON.stringify(d.marks)); console.log('JS done:', d.js.join(' | ')); await b.close(); })();
