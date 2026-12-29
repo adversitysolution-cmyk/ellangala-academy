@@ -72,7 +72,8 @@ export default function CommunityWelcomeBanner() {
       )}
 
       <div className="community-wb-left-content">
-        <h2
+        {/* The feed's page heading (H1); styled by .community-wb-heading. */}
+        <h1
           className="community-wb-heading"
           style={{
             color: isDarkText ? '#0F172A' : '#FFFFFF',
@@ -83,7 +84,7 @@ export default function CommunityWelcomeBanner() {
           }}
         >
           {banner.heading || "Welcome to the\nEllangala Feed"}
-        </h2>
+        </h1>
         <p
           className="community-wb-subheading"
           style={{

@@ -686,9 +686,9 @@ export default function ShopDetails() {
                       </div>
                       <div className="bottom-text">
                         <div className="text-box">
-                          <h4>
+                          <h3>
                             <Link to={`/shop/${item.id}`}>{item.title}</Link>
-                          </h4>
+                          </h3>
                           <p>{item.price}</p>
                         </div>
                         <div className="rating-box">

@@ -1611,7 +1611,8 @@ Main Header One
   display: block;
 }
 
-.main-header-one__social-links .title-box h4 {
+.main-header-one__social-links .title-box h4,
+.main-header-one__social-links .title-box .social-label {
   color: #ffffff;
   font-size: 15px;
   line-height: 25px;
@@ -2016,7 +2017,8 @@ Main Header Three
   color: var(--uterpy-base);
 }
 
-.main-header-one.style3 .main-header-one__social-links .title-box h4 {
+.main-header-one.style3 .main-header-one__social-links .title-box h4,
+.main-header-one.style3 .main-header-one__social-links .title-box .social-label {
   color: rgba(var(--uterpy-black-rgb), 0.8);
 }
 
@@ -2260,6 +2262,10 @@ Main Slider One
   font-size: 95px;
   line-height: 1.1em;
   font-weight: 700;
+  /* Slides 2+ use a div (one real h2 per page); give it the heading font the
+     h2 gets from the h1-h6 rule, so all slides look the same. */
+  font-family: var(--uterpy-font-two);
+  margin: 0;
 }
 
 .main-slider-one__content .text {
@@ -11661,20 +11667,21 @@ Shop Page
   display: block;
 }
 
-.shop-page__single-content .bottom-text .text-box h4 {
+.shop-page__single-content .bottom-text .text-box :is(h2, h3, h4) {
+  margin: 0;
   font-size: 18px;
   line-height: 28px;
   font-weight: 500;
   font-family: var(--uterpy-font);
 }
 
-.shop-page__single-content .bottom-text .text-box h4 a {
+.shop-page__single-content .bottom-text .text-box :is(h2, h3, h4) a {
   color: var(--uterpy-black);
   transition: all 200ms linear;
   transition-delay: 0.1s;
 }
 
-.shop-page__single-content .bottom-text .text-box h4 a:hover {
+.shop-page__single-content .bottom-text .text-box :is(h2, h3, h4) a:hover {
   color: var(--uterpy-base);
 }
 

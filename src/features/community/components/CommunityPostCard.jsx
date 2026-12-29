@@ -15,7 +15,8 @@ import { communityService } from '../services/communityService';
 import { useCommunityAuth } from '../context/CommunityAuthContext';
 import { useAdminAuth } from '../../../admin/context/AdminAuthContext';
 
-export default function CommunityPostCard({ post, onPostUpdated }) {
+// titleAs: 'h1' when the card is the whole page (single post), else 'h3'.
+export default function CommunityPostCard({ post, onPostUpdated, titleAs: TitleTag = 'h3' }) {
   const { user, openAuthModal } = useCommunityAuth();
   const { isAuthenticated: isAdmin } = useAdminAuth();
   const hasAccess = Boolean(user);
@@ -166,7 +167,7 @@ export default function CommunityPostCard({ post, onPostUpdated }) {
 
       {/* Post Title */}
       {post.title && (
-        <h3 className="community-feed-post-title">{post.title}</h3>
+        <TitleTag className="community-feed-post-title">{post.title}</TitleTag>
       )}
 
       {/* Post Body text */}

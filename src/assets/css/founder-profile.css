@@ -2,7 +2,9 @@
    PREMIUM EDITORIAL FOUNDER PROFILE PAGE STYLES
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@600&display=swap');
+/* Playfair Display is self-hosted (index.html); importing it again from Google
+   downloaded it twice and defined a competing face. */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@600&display=swap');
 
 :root {
   --fp-terracotta: var(--brand-secondary, #D8A54B);

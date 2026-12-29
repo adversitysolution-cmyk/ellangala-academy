@@ -198,7 +198,8 @@ export default function PositiveMentoring() {
                             e.currentTarget.style.color = '#CA8A38';
                           }}
                         >
-                          <span>Learn More</span>
+                          {/* Descriptive link text for screen readers and search engines. */}
+                          <span>Learn More<span className="visually-hidden"> about {item.title}</span></span>
                           <i className="fas fa-arrow-right" style={{ fontSize: '11px' }}></i>
                         </Link>
 

@@ -27,7 +27,7 @@ export default function CommunityFeaturedWorkshop({ event }) {
   return (
     <div className="community-workshop-alert-card">
       <div className="community-wa-header-row">
-        <h4 className="community-wa-section-title">Featured Events</h4>
+        <h2 className="community-wa-section-title">Featured Events</h2>
         <Link to="/events" className="community-card-link">
           <span>View all</span>
           <span>→</span>

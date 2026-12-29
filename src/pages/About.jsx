@@ -251,9 +251,9 @@ export default function About() {
 
               <div className="col-lg-5 mt-4 mt-lg-0">
                 <div style={{ backgroundColor: '#FFFFFF', padding: '28px', borderRadius: '16px', border: '1px solid #E2E8F0', boxShadow: '0 8px 24px rgba(0,0,0,0.04)' }}>
-                  <h4 style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A', marginBottom: '16px' }}>
+                  <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A', marginBottom: '16px' }}>
                     Our 3 Signature Named Assets
-                  </h4>
+                  </h3>
                   <div style={{ marginBottom: '14px', paddingBottom: '14px', borderBottom: '1px solid #F1F5F9' }}>
                     <div style={{ fontWeight: '700', color: '#CA8A38', fontSize: '15px' }}>
                       <Link to="/mindgym" style={{ color: '#CA8A38', textDecoration: 'none' }}>1. Positive MindGym →</Link>

@@ -6,7 +6,7 @@ import { serviceDetailsContent } from '../../src/contents/serviceDetails.content
 import { blogContent } from '../../src/contents/blog.content.js';
 import { mindGymAppFaqs } from '../../src/contents/mindGymAppFaq.content.js';
 import { videos as videoList } from '../../src/contents/videos.content.js';
-import { buildSeoTitle, truncateMetaDescription, eventSeo, feedPostSeo, blogSeo } from '../../src/seo/seoTextHelpers.js';
+import { buildSeoTitle, fitSeoTitle, truncateMetaDescription, eventSeo, feedPostSeo, blogSeo } from '../../src/seo/seoTextHelpers.js';
 import { blogSeoOverrides } from '../../src/seo/seoOverrides.js';
 import { getStore, getDbProductById, getDbProducts } from '../db/store.js';
 import { getCommunityPostById } from '../db/communityStore.js';
@@ -27,8 +27,16 @@ import {
 } from '../../src/seo/schemas/schemaGenerators.js';
 import { getPageFaqData } from '../../src/contents/faq.content.js';
 import { canonicalProgramPath } from './canonicalRedirects.js';
+import { STATIC_PAGE_SEO } from '../../src/seo/staticPageSeo.js';
 
 export async function resolvePageMetadata(pathname = '/') {
+  const meta = await resolvePageMetadataInner(pathname);
+  const cleanPath = pathname.split('?')[0].replace(/\/+$/, '') || '/';
+  const shared = !meta.is404 && STATIC_PAGE_SEO[cleanPath];
+  return shared ? { ...meta, ...shared } : meta;
+}
+
+async function resolvePageMetadataInner(pathname = '/') {
   const cleanPath = pathname.split('?')[0].replace(/\/+$/, '') || '/';
   const baseDomain = siteConfig.url || 'https://ellangala.com';
 
@@ -295,7 +303,7 @@ export async function resolvePageMetadata(pathname = '/') {
       const serviceImg = service.image || siteConfig.defaultOgImage;
       const servicePath = service.path || cleanPath;
       return {
-        title: `${service.title} | Ellangala’s Academy`,
+        title: fitSeoTitle(service.title),
         description: truncateMetaDescription(service.tagline || service.text1) || siteConfig.defaultDescription,
         canonical: `${baseDomain}${servicePath}`,
         image: serviceImg.startsWith('http') ? serviceImg : `${baseDomain}${serviceImg.startsWith('/') ? serviceImg : '/' + serviceImg}`,

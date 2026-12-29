@@ -250,7 +250,8 @@
     }
 
     /*Main Slider One*/
-    .main-slider-one__content .title h2 {
+    .main-slider-one__content .title h2,
+    .main-slider-one__content .title .slide-heading-visual {
         font-size: 80px;
         line-height: 1.1em;
     }
@@ -688,7 +689,8 @@
     }
 
     /*Main Slider One*/
-    .main-slider-one__content .title h2 {
+    .main-slider-one__content .title h2,
+    .main-slider-one__content .title .slide-heading-visual {
         font-size: 60px;
         line-height: 1.2em;
     }
@@ -1243,12 +1245,14 @@
         display: none;
     }
 
-    .main-slider-one__content .title h2 {
+    .main-slider-one__content .title h2,
+    .main-slider-one__content .title .slide-heading-visual {
         font-size: clamp(33px, 8vw, 44px);
         line-height: 1.15em;
     }
 
-    .main-slider-one__content .title h2 br {
+    .main-slider-one__content .title h2 br,
+    .main-slider-one__content .title .slide-heading-visual br {
         display: none;
     }
 
@@ -1828,7 +1832,8 @@
         display: none;
     }
 
-    .main-slider-one.style3 .main-slider-one__content .title h2 {
+    .main-slider-one.style3 .main-slider-one__content .title h2,
+    .main-slider-one.style3 .main-slider-one__content .title .slide-heading-visual {
         font-size: 45px;
     }
 
@@ -2326,7 +2331,7 @@
         margin: 0 auto;
     }
 
-    .shop-page__single-content .bottom-text .text-box h4 {
+    .shop-page__single-content .bottom-text .text-box :is(h2, h3, h4) {
         font-size: 16px;
         line-height: 26px;
     }

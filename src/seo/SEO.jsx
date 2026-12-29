@@ -1,6 +1,8 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { siteConfig, getCanonicalUrl } from './siteConfig.js';
+import { fitSeoTitle, truncateMetaDescription } from './seoTextHelpers.js';
+import { STATIC_PAGE_SEO } from './staticPageSeo.js';
 
 export default function SEO({
   title,
@@ -9,14 +11,29 @@ export default function SEO({
   image,
   type = 'website',
   noindex = false,
+  // Title and description already built by a shared helper (blogSeo,
+  // eventSeo, feedPostSeo): use them as-is, exactly like the server head.
+  exactMeta = false,
   keywords = [],
   structuredData = null
 }) {
-  const fullTitle = title
-    ? (title.includes('Ellangala') ? title : `${title} | ${siteConfig.name}`)
-    : siteConfig.defaultTitle;
+  // Same text as the server-rendered head: static pages use the shared table;
+  // other titles get the brand suffix only when it fits in 60 characters
+  // (fitSeoTitle), as the server does. Appending it unconditionally made 38
+  // titles differ from the server's, many over 60 characters.
+  const path = typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '') || '/' : '';
+  const shared = !noindex && STATIC_PAGE_SEO[path];
+  const fullTitle = (() => {
+    if (shared) return shared.title;
+    if (!title) return siteConfig.defaultTitle;
+    if (exactMeta || title.includes('Ellangala')) return title;
+    return fitSeoTitle(title, ` | ${siteConfig.name}`);
+  })();
 
-  const metaDescription = description || siteConfig.defaultDescription;
+  // Same 160-character cut as the server-rendered head.
+  const metaDescription = (shared && shared.description)
+    || (exactMeta ? description : truncateMetaDescription(description || ''))
+    || siteConfig.defaultDescription;
   const canonicalUrl = getCanonicalUrl(canonical || '');
   // A noindex page with no canonical of its own (the 404 page) must not fall
   // back to the home page: that told Google every broken URL duplicates "/".

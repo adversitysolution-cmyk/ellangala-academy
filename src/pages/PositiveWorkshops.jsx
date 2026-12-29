@@ -199,7 +199,8 @@ export default function PositiveWorkshops() {
                             e.currentTarget.style.color = '#CA8A38';
                           }}
                         >
-                          <span>Learn More</span>
+                          {/* Descriptive link text for screen readers and search engines. */}
+                          <span>Learn More<span className="visually-hidden"> about {item.title}</span></span>
                           <i className="fas fa-arrow-right" style={{ fontSize: '11px' }}></i>
                         </Link>
 
@@ -279,9 +280,9 @@ export default function PositiveWorkshops() {
 
               <div className="col-lg-5 mt-4 mt-lg-0">
                 <div style={{ backgroundColor: '#FFFFFF', padding: '32px', borderRadius: '16px', border: '1px solid #E2E8F0', boxShadow: '0 8px 24px rgba(0,0,0,0.04)' }}>
-                  <h4 style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A', marginBottom: '12px' }}>
+                  <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A', marginBottom: '12px' }}>
                     Book an Institutional Workshop
-                  </h4>
+                  </h3>
                   <p style={{ fontSize: '14px', color: '#64748B', lineHeight: '1.6', marginBottom: '20px' }}>
                     Share your location, audience, preferred language and dates when requesting a proposal. The Academy can discuss the session format and duration with you.
                   </p>

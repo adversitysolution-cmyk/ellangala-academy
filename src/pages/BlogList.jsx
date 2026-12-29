@@ -158,7 +158,7 @@ export default function BlogList() {
 
                           <div className="btn-box">
                             <Link to={detailUrl}>
-                              Read More <span className="icon-right-arrow1"></span>
+                              Read More<span className="visually-hidden"> about {item.title}</span> <span className="icon-right-arrow1"></span>
                             </Link>
                           </div>
                         </div>

@@ -77,7 +77,8 @@ export default function HeaderOne() {
 
                 <div className="main-header-one__social-links">
                   <div className="title-box">
-                    <h4>{header.socialTitle} </h4>
+                    {/* A label, not a heading: as an h4 it came before every page's h1. */}
+                    <span className="social-label">{header.socialTitle} </span>
                   </div>
                   <ul>
                     <li>

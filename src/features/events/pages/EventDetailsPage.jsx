@@ -157,6 +157,7 @@ export default function EventDetailsPage() {
       <div className="page-wrapper">
         <SEO
           title={seoTitle}
+          exactMeta
           description={seoDesc}
           canonical={`/events/${event.id}`}
           image={seoImg}
@@ -301,9 +302,9 @@ export default function EventDetailsPage() {
                 {/* About the Program (only when it adds something) */}
                 {aboutText && (
                 <div className="event-detail-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '20px', border: '1px solid #ECE7DE', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', marginBottom: '32px' }}>
-                  <h3 style={{ fontSize: '22px', fontWeight: '800', color: '#0F231B', marginBottom: '16px', borderBottom: '2px solid #FAF5EC', paddingBottom: '12px' }}>
+                  <h2 style={{ fontSize: '22px', fontWeight: '800', color: '#0F231B', marginBottom: '16px', borderBottom: '2px solid #FAF5EC', paddingBottom: '12px' }}>
                     About the Program
-                  </h3>
+                  </h2>
                   <div
                     className="rich-text-content"
                     style={{ fontSize: '16px', color: '#334155', lineHeight: '1.8' }}
@@ -315,9 +316,9 @@ export default function EventDetailsPage() {
                 {/* What You Will Learn */}
                 {Array.isArray(event.whatYouWillLearn) && event.whatYouWillLearn.length > 0 && (
                   <div className="event-detail-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '20px', border: '1px solid #ECE7DE', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', marginBottom: '32px' }}>
-                    <h3 style={{ fontSize: '22px', fontWeight: '800', color: '#0F231B', marginBottom: '18px', borderBottom: '2px solid #FAF5EC', paddingBottom: '12px' }}>
+                    <h2 style={{ fontSize: '22px', fontWeight: '800', color: '#0F231B', marginBottom: '18px', borderBottom: '2px solid #FAF5EC', paddingBottom: '12px' }}>
                       What You Will Learn
-                    </h3>
+                    </h2>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '14px' }}>
                       {event.whatYouWillLearn.map((point, idx) => (
                         <div
@@ -345,9 +346,9 @@ export default function EventDetailsPage() {
                 {/* Program Highlights */}
                 {Array.isArray(event.highlights) && event.highlights.length > 0 && (
                   <div className="event-detail-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '20px', border: '1px solid #ECE7DE', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', marginBottom: '32px' }}>
-                    <h3 style={{ fontSize: '22px', fontWeight: '800', color: '#0F231B', marginBottom: '18px', borderBottom: '2px solid #FAF5EC', paddingBottom: '12px' }}>
+                    <h2 style={{ fontSize: '22px', fontWeight: '800', color: '#0F231B', marginBottom: '18px', borderBottom: '2px solid #FAF5EC', paddingBottom: '12px' }}>
                       Program Highlights
-                    </h3>
+                    </h2>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                       {event.highlights.map((point, idx) => {
                         const parts = point.split(':');
@@ -389,9 +390,9 @@ export default function EventDetailsPage() {
 
                 {/* Event Information Table */}
                 <div className="event-detail-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '20px', border: '1px solid #ECE7DE', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', marginBottom: '32px' }}>
-                  <h3 style={{ fontSize: '22px', fontWeight: '800', color: '#0F231B', marginBottom: '18px', borderBottom: '2px solid #FAF5EC', paddingBottom: '12px' }}>
+                  <h2 style={{ fontSize: '22px', fontWeight: '800', color: '#0F231B', marginBottom: '18px', borderBottom: '2px solid #FAF5EC', paddingBottom: '12px' }}>
                     Event Information
-                  </h3>
+                  </h2>
                   <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14.5px' }}>
                       <tbody>
@@ -436,9 +437,9 @@ export default function EventDetailsPage() {
                 {/* Who Should Attend? */}
                 {Array.isArray(event.whoIsItFor) && event.whoIsItFor.length > 0 && (
                   <div className="event-detail-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '20px', border: '1px solid #ECE7DE', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', marginBottom: '32px' }}>
-                    <h3 style={{ fontSize: '22px', fontWeight: '800', color: '#0F231B', marginBottom: '16px', borderBottom: '2px solid #FAF5EC', paddingBottom: '12px' }}>
+                    <h2 style={{ fontSize: '22px', fontWeight: '800', color: '#0F231B', marginBottom: '16px', borderBottom: '2px solid #FAF5EC', paddingBottom: '12px' }}>
                       Who Should Attend?
-                    </h3>
+                    </h2>
                     <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                       {event.whoIsItFor.map((item, idx) => (
                         <div
@@ -467,9 +468,9 @@ export default function EventDetailsPage() {
                 {/* Expected Outcomes */}
                 {Array.isArray(event.expectedOutcomes) && event.expectedOutcomes.length > 0 && (
                   <div className="event-detail-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '20px', border: '1px solid #ECE7DE', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', marginBottom: '32px' }}>
-                    <h3 style={{ fontSize: '22px', fontWeight: '800', color: '#0F231B', marginBottom: '18px', borderBottom: '2px solid #FAF5EC', paddingBottom: '12px' }}>
+                    <h2 style={{ fontSize: '22px', fontWeight: '800', color: '#0F231B', marginBottom: '18px', borderBottom: '2px solid #FAF5EC', paddingBottom: '12px' }}>
                       Expected Outcomes
-                    </h3>
+                    </h2>
                     <p style={{ fontSize: '15px', color: '#64748B', marginBottom: '16px' }}>
                       After completing the program, participants will:
                     </p>
@@ -525,9 +526,9 @@ export default function EventDetailsPage() {
                 {/* FAQ Section */}
                 {Array.isArray(event.faqs) && event.faqs.length > 0 && (
                   <div className="event-detail-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '20px', border: '1px solid #ECE7DE', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', marginBottom: '32px' }}>
-                    <h3 style={{ fontSize: '22px', fontWeight: '800', color: '#0F231B', marginBottom: '18px', borderBottom: '2px solid #FAF5EC', paddingBottom: '12px' }}>
+                    <h2 style={{ fontSize: '22px', fontWeight: '800', color: '#0F231B', marginBottom: '18px', borderBottom: '2px solid #FAF5EC', paddingBottom: '12px' }}>
                       Frequently Asked Questions
-                    </h3>
+                    </h2>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                       {event.faqs.map((faq, idx) => (
                         <div
@@ -563,9 +564,9 @@ export default function EventDetailsPage() {
                     boxShadow: '0 6px 20px rgba(202, 138, 56, 0.08)'
                   }}
                 >
-                  <h3 style={{ fontSize: '26px', fontWeight: '800', color: '#0F231B', marginBottom: '8px' }}>
+                  <h2 style={{ fontSize: '26px', fontWeight: '800', color: '#0F231B', marginBottom: '8px' }}>
                     Begin Your Transformational Journey
-                  </h3>
+                  </h2>
                   <div style={{ fontSize: '16px', fontWeight: '700', color: '#CA8A38', letterSpacing: '1.5px', textTransform: 'uppercase', marginBottom: '24px' }}>
                     Learn. Reflect. Apply. Transform.
                   </div>
@@ -591,9 +592,9 @@ export default function EventDetailsPage() {
               <div className="col-xl-4 col-lg-5">
                 <div className="event-sidebar-sticky">
                   <div className="event-detail-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '20px', border: '1.5px solid #ECE7DE', boxShadow: '0 6px 25px rgba(0,0,0,0.06)', marginBottom: '24px' }}>
-                    <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#0F231B', marginBottom: '20px', borderBottom: '1px solid #F1F5F9', paddingBottom: '12px' }}>
+                    <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#0F231B', marginBottom: '20px', borderBottom: '1px solid #F1F5F9', paddingBottom: '12px' }}>
                       Event Key Details
-                    </h3>
+                    </h2>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', marginBottom: '28px' }}>
                       <div style={{ display: 'flex', gap: '14px' }}>
