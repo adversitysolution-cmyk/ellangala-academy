@@ -2260,6 +2260,10 @@ Main Slider One
   font-size: 95px;
   line-height: 1.1em;
   font-weight: 700;
+  /* Slides 2+ use a div (one real h2 per page); give it the heading font the
+     h2 gets from the h1-h6 rule, so all slides look the same. */
+  font-family: var(--uterpy-font-two);
+  margin: 0;
 }
 
 .main-slider-one__content .text {
