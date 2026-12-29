@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { prepareUploadedCardImages } from './prepare-card-images.mjs';
 import { siteConfig } from '../src/seo/siteConfig.js';
+import { preloadKannadaFont } from '../server/lib/kannadaFontPreload.js';
 
 const rootDir = path.resolve(import.meta.dirname, '..');
 const distDir = path.resolve(rootDir, process.env.ACADEMY_DIST_DIR || 'dist');
@@ -106,7 +107,8 @@ async function snapshot(page, route) {
 
   const output = path.join(distDir, 'prerendered', route, 'index.html');
   await fs.mkdir(path.dirname(output), { recursive: true });
-  await fs.writeFile(output, initialHtml.replace(contentRegion, () => dropDuplicateJsonLd(initialHtml, rendered.content)), 'utf8');
+  const html = initialHtml.replace(contentRegion, () => dropDuplicateJsonLd(initialHtml, rendered.content));
+  await fs.writeFile(output, preloadKannadaFont(html, rendered.content), 'utf8');
 }
 
 async function launchBrowser() {
