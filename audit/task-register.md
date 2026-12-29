@@ -18,11 +18,11 @@ implemented and tested locally on the feature branch; nothing is deployed.
 | CONT-01 | P1 | PARTIAL | `/insights/*` duplicates already 301 to `/blog/*` in one hop; one live page per topic. Snippet rewrites need approval | `url-decision-log.md` |
 | CONT-02/03, AEO-01, GEO-01, EDIT-01 | P1–P2 | NOT STARTED | Copy proposals require owner/editor approval and keyword data; no content written | — |
 | EVT-01 | P0 | READY FOR STAGING REVIEW (presentation) / BLOCKED (facts) | Removed invented "12 Days", lone "12:00 AM" (midnight) and default language; Event JSON-LD no longer invents 10:00/13:00 times; schema location no longer uses the meeting-link field. The real schedule of EVT-2026-0005 still needs the organiser | `src/shared/eventPresentation.test.js` |
-| EVT-02 | P0 | READY FOR STAGING REVIEW (presentation) / BLOCKED (facts) | Description no longer shown twice; pasted non-breaking spaces cleaned; Kannada words no longer split mid-word. Schedule/eligibility/FAQ copy needs organiser | same |
+| EVT-02 | P0 | READY FOR STAGING REVIEW (presentation) / BLOCKED (facts) | Description no longer shown twice; pasted non-breaking spaces cleaned; Kannada words no longer split mid-word; duplicated events no longer inherit SEO title/canonical (owner: EVT-2026-0002 is a separate batch — its SEO title needs editing in admin). Schedule/eligibility/FAQ copy needs organiser | same |
 | TRUST-02 | P1 | READY FOR STAGING REVIEW (presentation) / BLOCKED (facts) | Counters show the real number in HTML instead of "00". Accuracy of 20000/300/16/17 needs owner confirmation | — |
 | UI-01 | P1 | PARTIAL | Footer sentence completed using the site's own existing wording. Final footer/contact copy needs owner | `src/contents/common.content.js` |
 | PAR-01, I18N-01, CRO-01, LOCAL-01 | P1–P2 | NOT STARTED / BLOCKED | Require approved copy, translations, registration flow decisions | — |
 | SCHEMA-01 | P2 | PARTIAL | Event schema fixed (above). Other types not reviewed yet | — |
 | TRUST-01, ANALYTICS-01, MON-01/02 | P2 | BLOCKED | Need reviewer, GA4 and Search Console access | — |
-| QA-01 | P0 | IN PROGRESS | New tests: `server/seoRouting.test.mjs`, `src/shared/eventPresentation.test.js`; suite + build results in the daily report | — |
-| REL-01 | P0 | IN PROGRESS | PR prepared for review; **production release not requested** | `rollback-plan.md` |
+| QA-01 | P0 | READY FOR STAGING REVIEW | 39 unit/integration tests, 30 browser checks, build + prerender, repo SEO scripts — see daily report | `daily/2026-12-29.md` |
+| REL-01 | P0 | READY FOR STAGING REVIEW | Review PR opened (not merged); **production release not requested** | `rollback-plan.md`, `daily/2026-12-29.md` |
