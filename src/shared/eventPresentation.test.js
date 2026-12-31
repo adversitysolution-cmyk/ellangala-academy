@@ -35,4 +35,15 @@ assert.ok(!JSON.stringify(s6).includes('Whatsapp'));
 const oneDay = generateEventSchema({ ...series8, endDate: null });
 assert.equal(oneDay.endDate, '2027-01-01T21:00:00+05:30');
 
+// Promotional posts appear as plain subjectOf links (no invented VideoObject data).
+const withPosts = generateEventSchema({ ...series8, socialMedia: [
+  { platform: 'instagram', kind: 'reel', id: 'Dhm-MPhhp67', url: 'https://www.instagram.com/reel/Dhm-MPhhp67/', caption: 'Series 8 introduction' },
+  { platform: 'youtube', kind: 'video', id: 'dQw4w9WgXcQ', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', caption: '' }
+] });
+assert.deepEqual(withPosts.subjectOf, [
+  { '@type': 'SocialMediaPosting', url: 'https://www.instagram.com/reel/Dhm-MPhhp67/', name: 'Series 8 introduction' },
+  { '@type': 'CreativeWork', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' }
+]);
+assert.equal(generateEventSchema(series8).subjectOf, undefined);
+
 console.log('eventPresentation tests passed');

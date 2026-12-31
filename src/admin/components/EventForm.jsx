@@ -5,6 +5,7 @@ import 'react-quill-new/dist/quill.snow.css';
 import { EVENT_CATEGORIES } from '../../features/events/data/eventSeedData';
 import { Save, Plus, X, ArrowLeft, Image as ImageIcon, Upload, CheckCircle2 } from 'lucide-react';
 import { uploadService } from '../services/uploadService';
+import SocialMediaLinksEditor, { socialRowsError } from './SocialMediaLinksEditor';
 
 const DESCRIPTION_QUILL_MODULES = {
   toolbar: [
@@ -38,6 +39,9 @@ export default function EventForm({ initialData, onSubmit, isEditing = false }) 
   const [shortDescription, setShortDescription] = useState(initialData?.shortDescription || '');
   const [description, setDescription] = useState(plainTextToEditorHtml(initialData?.description));
   const [image, setImage] = useState(initialData?.image || '/assets/images/blog/blog-positive-psychology.png');
+  const [socialMedia, setSocialMedia] = useState(
+    (initialData?.socialMedia || []).map((m) => ({ url: m.url || '', caption: m.caption || '' }))
+  );
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const fileInputRef = useRef(null);
@@ -133,6 +137,11 @@ export default function EventForm({ initialData, onSubmit, isEditing = false }) 
 
   const handleSave = (targetStatus) => {
     const finalStatus = targetStatus || status;
+    const socialError = socialRowsError(socialMedia);
+    if (socialError) {
+      alert(socialError);
+      return;
+    }
 
     const payload = {
       ...(initialData || {}),
@@ -180,6 +189,9 @@ export default function EventForm({ initialData, onSubmit, isEditing = false }) 
       paymentLink: razorpayLink,
       status: finalStatus,
       featured,
+      socialMedia: socialMedia
+        .filter((m) => m.url.trim())
+        .map((m) => ({ url: m.url.trim(), caption: m.caption.trim() })),
       seo: {
         title: seoTitle,
         description: seoDescription,
@@ -554,6 +566,16 @@ export default function EventForm({ initialData, onSubmit, isEditing = false }) 
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Social media promotion (Instagram / YouTube) */}
+      <div className="admin-card">
+        <div className="admin-card__header">
+          <h3 className="admin-card__title">Social Media &amp; Promotion</h3>
+        </div>
+        <div className="admin-card__body">
+          <SocialMediaLinksEditor rows={socialMedia} onChange={setSocialMedia} />
         </div>
       </div>
 

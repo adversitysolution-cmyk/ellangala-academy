@@ -36,6 +36,7 @@ import { generateEventSchema, generateBreadcrumbSchema, generateFAQSchema } from
 import { eventSeo } from '../../../seo/seoTextHelpers';
 import { InitialPageFallback, hasInitialPageSnapshot } from '../../../app/initialPageSnapshot';
 import { normalizeArticleHtml } from '../../../shared/articleHtml';
+import EventSocialMedia from '../components/EventSocialMedia';
 
 function formatDate(dateStr) {
   if (!dateStr) return '';
@@ -298,6 +299,9 @@ export default function EventDetailsPage() {
                     />
                   </div>
                 </div>
+
+                {/* Instagram / YouTube posts promoting this event */}
+                <EventSocialMedia items={event.socialMedia} eventTitle={event.title} fallbackImage={event.image} />
 
                 {/* About the Program (only when it adds something) */}
                 {aboutText && (
