@@ -29,7 +29,7 @@ const policy = [
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' https: data: blob:",
   "media-src 'self' https: blob:",
-  "frame-src 'self' https://*.razorpay.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com https://maps.google.com https://www.googletagmanager.com",
+  "frame-src 'self' https://*.razorpay.com https://www.youtube.com https://www.youtube-nocookie.com https://www.instagram.com https://player.vimeo.com https://www.google.com https://maps.google.com https://www.googletagmanager.com",
   "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.razorpay.com https://*.clarity.ms"
 ].join('; ');
 

@@ -81,7 +81,9 @@ export const eventService = {
       // canonical URL (EVT-2026-0002 kept 0001's SEO title, so both pages had
       // the same title; an inherited canonical would hide the copy from
       // search). The page title then comes from the copy's own title.
-      seo: { ...(original.seo || {}), title: '', canonical: '' }
+      seo: { ...(original.seo || {}), title: '', canonical: '' },
+      // Promo posts belong to the original batch.
+      socialMedia: []
     });
   },
 

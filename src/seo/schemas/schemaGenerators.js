@@ -350,6 +350,15 @@ export function generateEventSchema(event) {
       ? (event.image || siteConfig.defaultOgImage)
       : `${siteConfig.url}${(event.image || siteConfig.defaultOgImage).startsWith('/') ? (event.image || siteConfig.defaultOgImage) : '/' + (event.image || siteConfig.defaultOgImage)}`,
     "startDate": eventStartDate(event),
+    // Promotional posts (admin: Social Media & Promotion), as plain links:
+    // no VideoObject, because upload dates are not known.
+    ...(Array.isArray(event.socialMedia) && event.socialMedia.length ? {
+      "subjectOf": event.socialMedia.map((m) => ({
+        "@type": m.platform === 'instagram' ? "SocialMediaPosting" : "CreativeWork",
+        "url": m.url,
+        ...(m.caption ? { "name": m.caption } : {})
+      }))
+    } : {}),
     // Multi-day series end on their own endDate (it was always the start day).
     "endDate": eventEndDate(event),
     "eventStatus": event.status === 'cancelled'

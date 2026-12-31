@@ -8,6 +8,7 @@ import {
 import { generateContentSeo } from '../lib/seoGenerator.js';
 import { asyncRouter } from '../lib/asyncRouter.js';
 import { invalidateEventSnapshot } from '../lib/prerenderInvalidation.js';
+import { normalizeSocialMedia } from '../../src/shared/socialMedia.js';
 
 const router = asyncRouter();
 const publicEventStatuses = new Set(['published', 'cancelled', 'completed']);
@@ -43,8 +44,19 @@ router.get(['/events/:slug', '/admin/events/:slug'], async (req, res) => {
   });
 });
 
+// Social media links: only clean Instagram/YouTube post links are stored
+// (pasted embed code is reduced to its link; no third-party HTML is kept).
+function withCleanSocialMedia(body) {
+  if (!('socialMedia' in (body || {}))) return { body };
+  const { items, error } = normalizeSocialMedia(body.socialMedia);
+  return error ? { error } : { body: { ...body, socialMedia: items } };
+}
+
 // Admin: POST /api/admin/events
 router.post('/admin/events', async (req, res) => {
+  const clean = withCleanSocialMedia(req.body);
+  if (clean.error) return res.status(400).json({ error: clean.error });
+  req.body = clean.body;
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
   if (!req.body.date || req.body.date < today) {
     return res.status(400).json({ error: 'Event date cannot be in the past.' });
@@ -60,6 +72,9 @@ router.post('/admin/events', async (req, res) => {
 
 // Admin: PUT /api/admin/events/:id
 router.put('/admin/events/:id', async (req, res) => {
+  const clean = withCleanSocialMedia(req.body);
+  if (clean.error) return res.status(400).json({ error: clean.error });
+  req.body = clean.body;
   try {
     const existing = await getDbEventById(req.params.id);
     const updated = await saveDbEvent({ ...req.body, id: req.params.id });
