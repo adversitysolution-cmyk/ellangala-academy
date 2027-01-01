@@ -1,0 +1,224 @@
+/* Admin: Blogs, Products, Coupons, QR links, Orders.
+   Page-level pieces on top of the shared design system in admin.css. */
+
+/* Vertical stacks and form rows */
+.cs-stack { display: flex; flex-direction: column; gap: 16px; }
+.cs-stack--lg { gap: 20px; }
+.cs-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.cs-row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 640px) { .cs-row, .cs-row--3 { grid-template-columns: 1fr; } }
+.cs-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cs-count { font-size: 12px; color: var(--admin-text-muted); font-variant-numeric: tabular-nums; }
+.cs-count.is-over { color: var(--admin-red); }
+.cs-warn { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--admin-red); margin-top: 4px; }
+.cs-error { font-size: 12.5px; color: var(--admin-red); }
+
+/* Input with a fixed prefix (e.g. https://ellangala.com/blog/) */
+.cs-prefix {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid #D0D5DD;
+  border-radius: var(--admin-radius-sm);
+  box-shadow: var(--admin-shadow);
+  background: #fff;
+  overflow: hidden;
+}
+.cs-prefix:focus-within { border-color: var(--admin-gold); box-shadow: var(--admin-ring); }
+.cs-prefix__text {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  background: var(--admin-surface-2);
+  border-right: 1px solid var(--admin-border);
+  font-size: 13px;
+  color: var(--admin-text-muted);
+  white-space: nowrap;
+}
+.admin-layout .cs-prefix .admin-input { border: 0; box-shadow: none; border-radius: 0; min-width: 0; }
+@media (max-width: 575px) { .cs-prefix__text { max-width: 96px; overflow: hidden; text-overflow: ellipsis; direction: rtl; } }
+
+/* Checkbox / toggle line */
+.cs-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-sm);
+  background: var(--admin-surface-2);
+  cursor: pointer;
+  font-size: 13.5px;
+  color: var(--admin-text-main);
+  margin: 0;
+}
+.cs-check input { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--admin-gold); flex-shrink: 0; }
+.cs-check strong { display: block; color: var(--admin-text-title); font-weight: 600; }
+.cs-check span { font-size: 12.5px; color: var(--admin-text-muted); }
+
+/* Collapsible card header (button) */
+.cs-card-toggle {
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.cs-card-toggle .cs-chev { color: var(--admin-text-faint); transition: transform 0.15s ease; flex-shrink: 0; }
+.cs-card-toggle[aria-expanded="true"] .cs-chev { transform: rotate(180deg); }
+.cs-card-title-row { display: flex; align-items: center; gap: 10px; }
+.cs-card-title-row svg { color: var(--admin-gold); flex-shrink: 0; }
+
+/* Google result preview */
+.cs-serp {
+  padding: 14px 16px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-sm);
+  background: #fff;
+  font-family: arial, sans-serif;
+}
+.cs-serp__kicker { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--admin-text-faint); margin-bottom: 6px; font-family: var(--admin-font-sans); }
+.cs-serp__url { font-size: 13px; color: #202124; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-serp__title { font-size: 18px; color: #1A0DAB; margin: 2px 0; line-height: 1.3; }
+.cs-serp__desc { font-size: 13.5px; color: #4D5156; line-height: 1.45; }
+
+/* Image preview box */
+.cs-media-preview {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--admin-radius-sm);
+  overflow: hidden;
+  background: var(--admin-surface-2);
+  border: 1px solid var(--admin-border);
+  display: grid;
+  place-items: center;
+  color: var(--admin-text-faint);
+  font-size: 12.5px;
+}
+.cs-media-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cs-media-preview--book { aspect-ratio: 3 / 4; max-width: 180px; margin: 0 auto; }
+.cs-media-preview--book img { object-fit: contain; background: #fff; }
+.cs-input-action { display: flex; gap: 8px; }
+.cs-input-action .admin-input { flex: 1; min-width: 0; }
+
+/* Table: leading thumbnail + title block */
+.cs-item { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.cs-item__thumb {
+  width: 56px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--admin-surface-2);
+  border: 1px solid var(--admin-border);
+  flex-shrink: 0;
+}
+.cs-item__thumb--book { width: 36px; height: 48px; object-fit: contain; background: #fff; }
+.cs-item__thumb--icon { display: grid; place-items: center; color: var(--admin-text-faint); }
+.cs-item__text { min-width: 0; }
+.cs-item__title { max-width: 460px; }
+.cs-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+.cs-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px dashed #D0D5DD;
+  background: var(--admin-surface-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--admin-text-title);
+  letter-spacing: 0.02em;
+}
+.cs-indexed { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--admin-green); font-weight: 500; white-space: nowrap; }
+.cs-unindexed { font-size: 12.5px; color: var(--admin-text-faint); white-space: nowrap; }
+.cs-stock-low { color: var(--admin-amber); font-weight: 600; }
+.cs-stock-out { color: var(--admin-red); font-weight: 600; }
+.cs-muted { color: var(--admin-text-muted); }
+.cs-strong { font-weight: 600; color: var(--admin-text-title); }
+.cs-num { font-variant-numeric: tabular-nums; }
+
+/* Stats used as filters: 4 across on desktop */
+.cs-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .cs-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Detail pages (order) */
+.cs-dl { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px 12px; margin: 0; font-size: 13.5px; }
+.cs-dl dt { color: var(--admin-text-muted); font-weight: 500; }
+.cs-dl dd { margin: 0; color: var(--admin-text-title); overflow-wrap: anywhere; }
+.cs-lines { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.cs-lines th { text-align: left; font-size: 12px; font-weight: 600; color: var(--admin-text-muted); padding: 8px 0; border-bottom: 1px solid var(--admin-border); }
+.cs-lines td { padding: 10px 0; border-bottom: 1px solid var(--admin-border-subtle); vertical-align: top; }
+.cs-lines .r { text-align: right; font-variant-numeric: tabular-nums; }
+.cs-totals { display: flex; flex-direction: column; gap: 6px; margin-left: auto; max-width: 280px; font-size: 13.5px; padding-top: 12px; }
+.cs-totals div { display: flex; justify-content: space-between; gap: 16px; }
+.cs-totals .is-total { font-weight: 700; color: var(--admin-text-title); font-size: 15px; padding-top: 8px; border-top: 1px solid var(--admin-border); }
+
+/* Modal bits */
+.admin-layout .cs-modal-title { font-size: 17px; font-weight: 700; margin: 0; }
+.cs-modal-text { font-size: 14px; color: var(--admin-text-muted); margin: 0; line-height: 1.5; }
+
+/* Inline status select inside a table cell */
+.cs-inline-select { height: 32px; font-size: 13px; width: auto; min-width: 130px; }
+
+.cs-qr-img { width: 56px; height: 56px; border-radius: 6px; border: 1px solid var(--admin-border); background: #fff; display: block; }
+
+/* Saved toast (product form) */
+.cs-toast {
+  position: fixed;
+  top: 68px;
+  right: 24px;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #0B1B33;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: var(--admin-shadow-lg);
+}
+.cs-toast svg { color: #47CD89; }
+
+/* Product highlights list */
+.cs-highlights { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cs-highlights li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-sm);
+  background: var(--admin-surface-2);
+  font-size: 13.5px;
+  color: var(--admin-text-title);
+}
+
+/* Phones: compact record cards — title across the top, the other fields in
+   a two-column grid (label above value), actions along the bottom. Halves
+   the height of each card compared to one field per row. */
+@media (max-width: 720px) {
+  .admin-table--cards.cs-cards tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+  }
+  .admin-table--cards.cs-cards td { padding: 0; }
+  .admin-table--cards.cs-cards td:first-child,
+  .admin-table--cards.cs-cards td:last-child { grid-column: 1 / -1; }
+  .admin-table--cards.cs-cards td[data-label] {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 2px;
+    text-align: left;
+  }
+  .admin-table--cards.cs-cards td[data-label]::before { font-size: 11.5px; }
+  .admin-table--cards.cs-cards.admin-table--actions td:last-child { margin-top: 2px; padding-top: 8px; }
+  .admin-table--cards.cs-cards .cell-num { text-align: left; }
+}

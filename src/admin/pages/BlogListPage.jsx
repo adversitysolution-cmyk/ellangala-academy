@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import AdminLayout from '../components/AdminLayout';
 import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
 import ActionMenu from '../components/ActionMenu';
+import EmptyState from '../components/EmptyState';
 import { blogService } from '../services/blogService';
+import { resolveBlogImage } from '../../shared/blogImage';
+import { blogContent } from '../../contents/blog.content';
+import '../styles/pages/content-shop.css';
 import {
   FileText,
   Plus,
@@ -12,11 +16,13 @@ import {
   CheckCircle2,
   Clock,
   Archive,
-  Edit,
+  Pencil,
   Trash2,
   Globe,
-  Eye
+  ExternalLink,
+  EyeOff
 } from 'lucide-react';
+
 
 export default function BlogListPage() {
   const navigate = useNavigate();
@@ -54,217 +60,151 @@ export default function BlogListPage() {
     loadBlogs();
   };
 
-  const filteredBlogs = blogs.filter(b => {
+  const q = searchTerm.toLowerCase();
+  const filteredBlogs = blogs.filter((b) => {
     const matchesSearch =
-      b.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      b.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      b.slug.toLowerCase().includes(searchTerm.toLowerCase());
-
+      (b.title || '').toLowerCase().includes(q) ||
+      (b.category || '').toLowerCase().includes(q) ||
+      (b.slug || '').toLowerCase().includes(q);
     const matchesStatus = statusFilter === 'all' || b.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
-  const totalCount = blogs.length;
-  const publishedCount = blogs.filter(b => b.status === 'published').length;
-  const draftCount = blogs.filter(b => b.status === 'draft').length;
-  const archivedCount = blogs.filter(b => b.status === 'archived').length;
+  const counts = {
+    all: blogs.length,
+    published: blogs.filter((b) => b.status === 'published').length,
+    draft: blogs.filter((b) => b.status === 'draft').length,
+    archived: blogs.filter((b) => b.status === 'archived').length
+  };
+  const toggle = (key) => setStatusFilter((cur) => (cur === key ? 'all' : key));
+  const deleting = blogs.find((b) => b.id === deleteModalId);
 
   return (
     <AdminLayout
-      title="Blogs & Insights Management"
-      subtitle="Publish articles, manage SEO meta descriptions, dynamic sitemap entries, and editorial content"
+      title="Blogs"
+      subtitle="Articles on the website, their status and how they appear in search."
       action={
-        <button
-          type="button"
-          onClick={() => navigate('/admin/blogs/new')}
-          className="admin-btn admin-btn--primary"
-        >
-          <Plus size={18} /> Create Article
+        <button type="button" onClick={() => navigate('/admin/blogs/new')} className="admin-btn admin-btn--primary">
+          <Plus size={16} /> New article
         </button>
       }
     >
-      {/* Stat Summary Cards */}
-      <div
-        className="admin-grid admin-grid--4"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: '16px',
-          marginBottom: '24px'
-        }}
-      >
-        <StatCard title="Total Articles" value={totalCount} icon={FileText} color="#2563EB" bgColor="#EFF6FF" />
-        <StatCard title="Published (Indexed)" value={publishedCount} icon={CheckCircle2} color="#059669" bgColor="#ECFDF5" />
-        <StatCard title="Drafts (Unindexed)" value={draftCount} icon={Clock} color="#D97706" bgColor="#FFFBEB" />
-        <StatCard title="Archived" value={archivedCount} icon={Archive} color="#64748B" bgColor="#F1F5F9" />
+      <div className="admin-stats-grid cs-stats">
+        <StatCard title="All articles" value={counts.all} icon={FileText} color="#175CD3" bgColor="#EFF8FF" onClick={() => setStatusFilter('all')} active={statusFilter === 'all'} />
+        <StatCard title="Published" value={counts.published} icon={CheckCircle2} color="#067647" bgColor="#ECFDF3" onClick={() => toggle('published')} active={statusFilter === 'published'} />
+        <StatCard title="Drafts" value={counts.draft} icon={Clock} color="#B54708" bgColor="#FFFAEB" onClick={() => toggle('draft')} active={statusFilter === 'draft'} />
+        <StatCard title="Archived" value={counts.archived} icon={Archive} color="#475467" bgColor="#F2F4F7" onClick={() => toggle('archived')} active={statusFilter === 'archived'} />
       </div>
 
-      {/* Table Container */}
       <div className="admin-card">
-        {/* Filters & Search */}
-        <div style={{ display: 'flex', gap: '16px', marginBottom: '20px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <div style={{ position: 'relative', flex: '1', minWidth: '260px' }}>
-            <Search
-              size={18}
-              style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }}
-            />
+        <div className="admin-toolbar">
+          <div className="admin-search">
+            <Search size={16} />
             <input
-              type="text"
-              placeholder="Search by article title, category, or slug..."
+              type="search"
+              placeholder="Search title, category or URL"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="admin-input"
-              style={{ paddingLeft: '40px' }}
+              aria-label="Search articles"
             />
-          </div>
-
-          <div style={{ width: '180px' }}>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="admin-select"
-            >
-              <option value="all">All Statuses</option>
-              <option value="published">Published</option>
-              <option value="draft">Draft</option>
-              <option value="archived">Archived</option>
-            </select>
           </div>
         </div>
 
-        {/* Blog Table */}
-        <div className="admin-table-wrapper">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Article Title</th>
-                <th>Category</th>
-                <th>Author</th>
-                <th>Status</th>
-                <th>Sitemap / SEO</th>
-                <th style={{ textAlign: 'right' }}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredBlogs.length > 0 ? (
-                filteredBlogs.map((b) => {
+        {filteredBlogs.length === 0 ? (
+          <EmptyState
+            bare
+            icon={FileText}
+            title={blogs.length ? 'No matching articles' : 'No articles yet'}
+            description={blogs.length ? 'Try another search or status.' : 'Use “New article” to write your first one.'}
+          />
+        ) : (
+          <div className="admin-table-wrap">
+            <table className="admin-table admin-table--actions admin-table--cards cs-cards">
+              <thead>
+                <tr>
+                  <th>Article</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                  <th>Search</th>
+                  <th><span className="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredBlogs.map((b) => {
                   const isPublished = b.status === 'published';
                   const isNoindex = b.seo?.noindex;
                   const inSitemap = isPublished && !isNoindex;
+                  const editUrl = `/admin/blogs/${b.id}/edit`;
 
                   return (
                     <tr key={b.id}>
                       <td>
-                        <div style={{ fontWeight: '700', color: '#0F172A', fontSize: '14px' }}>
-                          {b.title}
+                        <div className="cs-item">
+                          <img className="cs-item__thumb" src={resolveBlogImage(b, blogContent.list?.posts || [])} alt="" loading="lazy" />
+                          <div className="cs-item__text">
+                            <Link to={editUrl} className="cell-title admin-clamp-2 cs-item__title" style={{ textDecoration: 'none' }}>{b.title}</Link>
+                            <div className="cell-sub admin-clamp-1">/blog/{b.slug} · {b.author || 'Dr. Naveen Ellangala'}</div>
+                          </div>
                         </div>
-                        <div style={{ fontSize: '12px', color: '#64748B' }}>
-                          /blog/{b.slug}
-                        </div>
                       </td>
-
-                      <td>
-                        <span style={{ fontSize: '12px', fontWeight: '600', color: '#475569', backgroundColor: '#F1F5F9', padding: '4px 8px', borderRadius: '4px' }}>
-                          {b.category}
-                        </span>
-                      </td>
-
-                      <td style={{ fontSize: '13px', color: '#334155' }}>
-                        {b.author || 'Dr. Naveen Ellangala'}
-                      </td>
-
-                      <td>
-                        <StatusBadge status={b.status} />
-                      </td>
-
-                      <td>
+                      <td data-label="Category"><span className="admin-chip">{b.category}</span></td>
+                      <td data-label="Status"><StatusBadge status={b.status} /></td>
+                      <td data-label="Search">
                         {inSitemap ? (
-                          <span style={{ fontSize: '11px', fontWeight: '700', color: '#16A34A', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <Globe size={12} /> In Sitemap
-                          </span>
+                          <span className="cs-indexed"><Globe size={13} /> Indexed</span>
                         ) : (
-                          <span style={{ fontSize: '11px', fontWeight: '600', color: '#94A3B8' }}>
-                            {isNoindex ? 'Noindex' : 'Excluded'}
-                          </span>
+                          <span className="cs-unindexed">{isNoindex ? 'Hidden (noindex)' : 'Not indexed'}</span>
                         )}
                       </td>
-
-                      <td style={{ textAlign: 'right' }}>
-                        <ActionMenu
-                          items={[
-                            {
-                              label: 'Edit Article',
-                              icon: Edit,
-                              onClick: () => navigate(`/admin/blogs/${b.id}/edit`)
-                            },
-                            {
-                              label: isPublished ? 'Unpublish (Draft)' : 'Publish (Live)',
-                              icon: isPublished ? Clock : CheckCircle2,
-                              onClick: () => handlePublishToggle(b)
-                            },
-                            {
-                              label: 'Archive',
-                              icon: Archive,
-                              onClick: () => handleArchive(b.id)
-                            },
-                            {
-                              label: 'Delete',
-                              icon: Trash2,
-                              danger: true,
-                              onClick: () => setDeleteModalId(b.id)
-                            }
-                          ]}
-                        />
+                      <td>
+                        <div className="admin-row-actions">
+                          <Link to={editUrl} className="admin-action-btn admin-action-btn--gold" aria-label={`Edit ${b.title}`} title="Edit">
+                            <Pencil size={16} />
+                          </Link>
+                          {isPublished && (
+                            <a href={`/blog/${b.slug}`} target="_blank" rel="noopener noreferrer" className="admin-action-btn admin-action-btn--primary" aria-label={`View ${b.title} on the website`} title="View on website">
+                              <ExternalLink size={16} />
+                            </a>
+                          )}
+                          <ActionMenu
+                            label={`More actions for ${b.title}`}
+                            items={[
+                              {
+                                label: isPublished ? 'Unpublish (move to drafts)' : 'Publish',
+                                icon: isPublished ? EyeOff : CheckCircle2,
+                                onClick: () => handlePublishToggle(b)
+                              },
+                              b.status !== 'archived' && { label: 'Archive', icon: Archive, onClick: () => handleArchive(b.id) },
+                              { divider: true },
+                              { label: 'Delete', icon: Trash2, danger: true, onClick: () => setDeleteModalId(b.id) }
+                            ]}
+                          />
+                        </div>
                       </td>
                     </tr>
                   );
-                })
-              ) : (
-                <tr>
-                  <td colSpan="6" style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
-                    No blog posts found matching criteria.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
-      {/* Delete Confirmation Modal */}
       {deleteModalId && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 999
-          }}
-        >
-          <div className="admin-card" style={{ maxWidth: '400px', width: '90%' }}>
-            <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#0F172A', marginBottom: '12px' }}>
-              Confirm Article Deletion
-            </h3>
-            <p style={{ fontSize: '14px', color: '#64748B', marginBottom: '20px' }}>
-              Are you sure you want to delete this blog post? It will be removed from public listings and the dynamic sitemap immediately.
-            </p>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-              <button
-                type="button"
-                onClick={() => setDeleteModalId(null)}
-                className="admin-btn admin-btn--secondary"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDelete(deleteModalId)}
-                className="admin-btn admin-btn--danger"
-              >
-                Delete Article
+        <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-blog-title" onClick={() => setDeleteModalId(null)}>
+          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="admin-modal__head"><h2 id="delete-blog-title" className="cs-modal-title">Delete this article?</h2></div>
+            <div className="admin-modal__body">
+              <p className="cs-modal-text">
+                {deleting ? <><strong>{deleting.title}</strong> will </> : 'It will '}
+                be removed from the blog and the sitemap straight away. This can’t be undone.
+              </p>
+            </div>
+            <div className="admin-modal__foot">
+              <button type="button" onClick={() => setDeleteModalId(null)} className="admin-btn">Cancel</button>
+              <button type="button" onClick={() => handleDelete(deleteModalId)} className="admin-btn admin-btn--danger">
+                <Trash2 size={15} /> Delete article
               </button>
             </div>
           </div>

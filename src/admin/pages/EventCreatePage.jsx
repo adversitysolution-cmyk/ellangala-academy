@@ -17,7 +17,7 @@ export default function EventCreatePage() {
   };
 
   return (
-    <AdminLayout title="Create Event" subtitle="Add a new event to Ellangala's Academy.">
+    <AdminLayout title="New event" subtitle="Fill in the details, then publish it or save it as a draft.">
       <EventForm onSubmit={handleSubmit} isEditing={false} />
     </AdminLayout>
   );

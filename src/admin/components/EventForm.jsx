@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import { EVENT_CATEGORIES } from '../../features/events/data/eventSeedData';
-import { Save, Plus, X, ArrowLeft, Image as ImageIcon, Upload, CheckCircle2 } from 'lucide-react';
+import { Save, Plus, X, Upload, CheckCircle2 } from 'lucide-react';
+import '../styles/pages/events.css';
 import { uploadService } from '../services/uploadService';
 import SocialMediaLinksEditor, { socialRowsError } from './SocialMediaLinksEditor';
 
@@ -206,650 +207,396 @@ export default function EventForm({ initialData, onSubmit, isEditing = false }) 
     setTimeout(() => setToastMessage(''), 3000);
   };
 
+  const seoTitleLength = (seoTitle.trim() || title).length;
+  const seoDescLength = (seoDescription.trim() || shortDescription).length;
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', paddingBottom: '100px' }}>
-      {/* Toast Notification */}
+    <div className="evf">
       {toastMessage && (
-        <div
-          style={{
-            position: 'fixed',
-            top: '84px',
-            right: '32px',
-            backgroundColor: '#047857',
-            color: '#FFFFFF',
-            padding: '12px 20px',
-            borderRadius: '8px',
-            boxShadow: '0 10px 25px rgba(0,0,0,0.15)',
-            zIndex: 99999,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            fontWeight: '700',
-            fontSize: '14px'
-          }}
-        >
+        <div className="evf-toast" role="status">
           <CheckCircle2 size={18} />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Header Bar */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <button
-          type="button"
-          onClick={() => navigate('/admin/events')}
-          className="btn-secondary-outline"
-        >
-          <ArrowLeft size={16} />
-          <span>Back to Events</span>
-        </button>
-
-        <div style={{ display: 'flex', gap: '12px' }}>
-          <button
-            type="button"
-            className="btn-secondary-outline"
-            onClick={() => handleSave('draft')}
-          >
-            Save as Draft
-          </button>
-          <button
-            type="button"
-            className="btn-primary-gold"
-            onClick={() => handleSave('published')}
-          >
-            <Save size={16} />
-            <span>{isEditing ? 'Save Changes' : 'Publish Event'}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* 1. Basic Information Card */}
-      <div className="admin-card">
-        <div className="admin-card__header">
-          <h3 className="admin-card__title">Basic Information</h3>
-        </div>
-        <div className="admin-card__body" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div className="row g-3">
-            <div className="col-md-8">
-              <div className="admin-form-group">
-                <label className="admin-label">Event Title *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Bhagavadgita for Meaningful Life"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="admin-input"
-                />
+      <div className="admin-split evf-split">
+        {/* ---------- Main column ---------- */}
+        <div className="admin-stack">
+          <section className="admin-card">
+            <div className="admin-card__header">
+              <div>
+                <h2 className="admin-card__title">Basic information</h2>
+                <div className="admin-card__sub">What the event is, shown at the top of its page.</div>
               </div>
             </div>
-            <div className="col-md-12">
-              <div className="admin-form-group">
-                <label className="admin-label">Old-style URL slug (optional — public links now use the Event ID; old slug links keep working)</label>
-                <input type="text" placeholder="e.g. how-to-be-happy" value={slug} onChange={(e) => setSlug(e.target.value)} className="admin-input" />
-              </div>
-            </div>
-            <div className="col-md-4">
-              <div className="admin-form-group">
-                <label className="admin-label">Category *</label>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="admin-select"
-                >
-                  {EVENT_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>{cat}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div className="row g-3">
-            <div className="col-md-6">
-              <div className="admin-form-group">
-                <label className="admin-label">Subtitle / Series</label>
-                <input
-                  type="text"
-                  placeholder="e.g. 5th Transformational Learning Series"
-                  value={subtitle}
-                  onChange={(e) => setSubtitle(e.target.value)}
-                  className="admin-input"
-                />
-              </div>
-            </div>
-            <div className="col-md-3">
-              <div className="admin-form-group">
-                <label className="admin-label">Language</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Kannada / English"
-                  value={language}
-                  onChange={(e) => setLanguage(e.target.value)}
-                  className="admin-input"
-                />
-              </div>
-            </div>
-            <div className="col-md-3">
-              <div className="admin-form-group">
-                <label className="admin-label">Duration</label>
-                <input
-                  type="text"
-                  placeholder="e.g. 12 Days / 3 Hours"
-                  value={duration}
-                  onChange={(e) => setDuration(e.target.value)}
-                  className="admin-input"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="admin-form-group">
-            <label className="admin-label">Time Display (optional, overrides start–end time on the page)</label>
-            <input type="text" placeholder="e.g. 6:00 AM – 7:00 AM IST" value={timeDisplay} onChange={(e) => setTimeDisplay(e.target.value)} className="admin-input" />
-          </div>
-          <div className="admin-form-group">
-            <label className="admin-label">What You Will Learn (one per line)</label>
-            <textarea rows={5} value={whatYouWillLearn} onChange={(e) => setWhatYouWillLearn(e.target.value)} className="admin-input" />
-          </div>
-          <div className="admin-form-group">
-            <label className="admin-label">Expected Outcomes (one per line)</label>
-            <textarea rows={5} value={expectedOutcomes} onChange={(e) => setExpectedOutcomes(e.target.value)} className="admin-input" />
-          </div>
-          <div className="admin-form-group">
-            <label className="admin-label">Quote</label>
-            <textarea rows={3} value={quote} onChange={(e) => setQuote(e.target.value)} className="admin-input" />
-          </div>
-          <div className="admin-form-group">
-            <label className="admin-label">FAQs (one per line: Question | Answer)</label>
-            <textarea rows={5} value={faqs} onChange={(e) => setFaqs(e.target.value)} className="admin-input" />
-          </div>
-          <div className="admin-form-group">
-            <label className="admin-label">Registration Note (shown under the register button)</label>
-            <input type="text" value={registrationNote} onChange={(e) => setRegistrationNote(e.target.value)} className="admin-input" />
-          </div>
-
-          <div className="admin-form-group">
-            <label className="admin-label">Short Description *</label>
-            <input
-              type="text"
-              required
-              placeholder="Brief 1-2 sentence overview of the event..."
-              value={shortDescription}
-              onChange={(e) => setShortDescription(e.target.value)}
-              className="admin-input"
-            />
-          </div>
-
-          <div className="admin-form-group">
-            <label className="admin-label">Full Description</label>
-            <ReactQuill
-              theme="snow"
-              value={description}
-              onChange={setDescription}
-              modules={DESCRIPTION_QUILL_MODULES}
-              placeholder="Detailed description of topics, schedule and takeaway learnings..."
-              style={{ backgroundColor: '#fff' }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Date & Location Card */}
-      <div className="admin-card">
-        <div className="admin-card__header">
-          <h3 className="admin-card__title">Date &amp; Location</h3>
-        </div>
-        <div className="admin-card__body" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div className="row g-3">
-            <div className="col-md-4">
-              <div className="admin-form-group">
-                <label className="admin-label">Event Start Date *</label>
-                <input
-                  type="date"
-                  required
-                  value={date}
-                  min={isEditing ? undefined : new Date().toLocaleDateString('en-CA')}
-                  onChange={(e) => setDate(e.target.value)}
-                  className="admin-input"
-                />
-              </div>
-            </div>
-            <div className="col-md-4">
-              <div className="admin-form-group">
-                <label className="admin-label">Event End Date</label>
-                <input
-                  type="date"
-                  value={endDate}
-                  min={date}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="admin-input"
-                />
-                <small style={{ color: '#667085', fontSize: '12px' }}>Leave blank for a single-day event. Used on certificates.</small>
-              </div>
-            </div>
-            <div className="col-md-4">
-              <div className="admin-form-group">
-                <label className="admin-label">Start Time *</label>
-                <input
-                  type="time"
-                  required
-                  value={startTime}
-                  onChange={(e) => setStartTime(e.target.value)}
-                  className="admin-input"
-                />
-              </div>
-            </div>
-            <div className="col-md-4">
-              <div className="admin-form-group">
-                <label className="admin-label">End Time *</label>
-                <input
-                  type="time"
-                  required
-                  value={endTime}
-                  onChange={(e) => setEndTime(e.target.value)}
-                  className="admin-input"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="row g-3">
-            <div className="col-md-4">
-              <div className="admin-form-group">
-                <label className="admin-label">Event Mode *</label>
-                <select
-                  value={mode}
-                  onChange={(e) => setMode(e.target.value)}
-                  className="admin-select"
-                >
-                  <option value="Offline">Offline (In-Person)</option>
-                  <option value="Online">Online (Virtual Live)</option>
-                  <option value="Hybrid">Hybrid (In-Person + Online)</option>
-                </select>
-              </div>
-            </div>
-            <div className="col-md-4">
-              <div className="admin-form-group">
-                <label className="admin-label">City *</label>
-                <input
-                  type="text"
-                  placeholder="Bengaluru"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  className="admin-input"
-                />
-              </div>
-            </div>
-            {mode !== 'Online' && (
-              <div className="col-md-4">
+            <div className="admin-card__body evf-fields">
+              <div className="evf-grid evf-grid--3-1">
                 <div className="admin-form-group">
-                  <label className="admin-label">Venue Name</label>
-                  <input
-                    type="text"
-                    placeholder="Ellangala’s Academy Auditorium"
-                    value={venue}
-                    onChange={(e) => setVenue(e.target.value)}
-                    className="admin-input"
+                  <label className="admin-label" htmlFor="evf-title">Event title <span className="evf-req">*</span></label>
+                  <input id="evf-title" type="text" required placeholder="e.g. Bhagavadgita for Meaningful Life"
+                    value={title} onChange={(e) => setTitle(e.target.value)} className="admin-input" />
+                </div>
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="evf-category">Category <span className="evf-req">*</span></label>
+                  <select id="evf-category" value={category} onChange={(e) => setCategory(e.target.value)} className="admin-select">
+                    {EVENT_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>{cat}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="evf-grid evf-grid--2-1-1">
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="evf-subtitle">Subtitle / series</label>
+                  <input id="evf-subtitle" type="text" placeholder="e.g. 5th Transformational Learning Series"
+                    value={subtitle} onChange={(e) => setSubtitle(e.target.value)} className="admin-input" />
+                </div>
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="evf-language">Language</label>
+                  <input id="evf-language" type="text" placeholder="Kannada / English"
+                    value={language} onChange={(e) => setLanguage(e.target.value)} className="admin-input" />
+                </div>
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="evf-duration">Duration</label>
+                  <input id="evf-duration" type="text" placeholder="12 Days / 3 Hours"
+                    value={duration} onChange={(e) => setDuration(e.target.value)} className="admin-input" />
+                </div>
+              </div>
+
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="evf-short">Short description <span className="evf-req">*</span></label>
+                <input id="evf-short" type="text" required placeholder="Brief 1–2 sentence overview of the event…"
+                  value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} className="admin-input" />
+              </div>
+
+              <div className="admin-form-group">
+                <label className="admin-label">Full description</label>
+                <div className="evf-quill">
+                  <ReactQuill
+                    theme="snow"
+                    value={description}
+                    onChange={setDescription}
+                    modules={DESCRIPTION_QUILL_MODULES}
+                    placeholder="Detailed description of topics, schedule and takeaway learnings…"
                   />
                 </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="admin-card">
+            <div className="admin-card__header">
+              <div>
+                <h2 className="admin-card__title">Date &amp; location</h2>
+                <div className="admin-card__sub">End date is used on certificates; leave it blank for a single-day event.</div>
+              </div>
+            </div>
+            <div className="admin-card__body evf-fields">
+              <div className="evf-grid evf-grid--4">
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="evf-date">Start date <span className="evf-req">*</span></label>
+                  <input id="evf-date" type="date" required value={date}
+                    min={isEditing ? undefined : new Date().toLocaleDateString('en-CA')}
+                    onChange={(e) => setDate(e.target.value)} className="admin-input" />
+                </div>
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="evf-enddate">End date</label>
+                  <input id="evf-enddate" type="date" value={endDate} min={date}
+                    onChange={(e) => setEndDate(e.target.value)} className="admin-input" />
+                </div>
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="evf-start">Start time <span className="evf-req">*</span></label>
+                  <input id="evf-start" type="time" required value={startTime}
+                    onChange={(e) => setStartTime(e.target.value)} className="admin-input" />
+                </div>
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="evf-end">End time <span className="evf-req">*</span></label>
+                  <input id="evf-end" type="time" required value={endTime}
+                    onChange={(e) => setEndTime(e.target.value)} className="admin-input" />
+                </div>
+              </div>
+
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="evf-timedisplay">Time shown on the page</label>
+                <input id="evf-timedisplay" type="text" placeholder="e.g. 6:00 AM – 7:00 AM IST" value={timeDisplay}
+                  onChange={(e) => setTimeDisplay(e.target.value)} className="admin-input" />
+                <span className="admin-hint">Optional. Overrides the start–end time on the public page.</span>
+              </div>
+
+              <div className="evf-grid evf-grid--3">
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="evf-mode">Mode <span className="evf-req">*</span></label>
+                  <select id="evf-mode" value={mode} onChange={(e) => setMode(e.target.value)} className="admin-select">
+                    <option value="Offline">Offline (in person)</option>
+                    <option value="Online">Online (live)</option>
+                    <option value="Hybrid">Hybrid (in person + online)</option>
+                  </select>
+                </div>
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="evf-city">City <span className="evf-req">*</span></label>
+                  <input id="evf-city" type="text" placeholder="Bengaluru" value={city}
+                    onChange={(e) => setCity(e.target.value)} className="admin-input" />
+                </div>
+                {mode !== 'Online' && (
+                  <div className="admin-form-group">
+                    <label className="admin-label" htmlFor="evf-venue">Venue</label>
+                    <input id="evf-venue" type="text" placeholder="Ellangala’s Academy Auditorium" value={venue}
+                      onChange={(e) => setVenue(e.target.value)} className="admin-input" />
+                  </div>
+                )}
+              </div>
+
+              {(mode === 'Online' || mode === 'Hybrid') && (
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="evf-meet">Google Meet / live session link</label>
+                  <input id="evf-meet" type="url" placeholder="https://meet.google.com/abc-defg-hij" value={googleMeetLink}
+                    onChange={(e) => setGoogleMeetLink(e.target.value)} className="admin-input" />
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className="admin-card">
+            <div className="admin-card__header">
+              <div>
+                <h2 className="admin-card__title">Program content</h2>
+                <div className="admin-card__sub">Lists take one item per line.</div>
+              </div>
+            </div>
+            <div className="admin-card__body evf-fields">
+              <div className="evf-grid evf-grid--2">
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="evf-learn">What you will learn</label>
+                  <textarea id="evf-learn" rows={5} value={whatYouWillLearn} onChange={(e) => setWhatYouWillLearn(e.target.value)} className="admin-textarea" />
+                </div>
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="evf-outcomes">Expected outcomes</label>
+                  <textarea id="evf-outcomes" rows={5} value={expectedOutcomes} onChange={(e) => setExpectedOutcomes(e.target.value)} className="admin-textarea" />
+                </div>
+              </div>
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="evf-faqs">FAQs</label>
+                <textarea id="evf-faqs" rows={5} value={faqs} onChange={(e) => setFaqs(e.target.value)} className="admin-textarea"
+                  placeholder="Is it online? | Yes, on Google Meet." />
+                <span className="admin-hint">One per line, as <strong>Question | Answer</strong>.</span>
+              </div>
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="evf-quote">Quote</label>
+                <textarea id="evf-quote" rows={2} value={quote} onChange={(e) => setQuote(e.target.value)} className="admin-textarea" />
+              </div>
+
+              <div className="evf-grid evf-grid--2">
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="evf-who">Who is it for?</label>
+                  <div className="evf-inline">
+                    <input id="evf-who" type="text" placeholder="e.g. Working professionals" value={whoInput}
+                      onChange={(e) => setWhoInput(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddWho(); } }}
+                      className="admin-input" />
+                    <button type="button" onClick={handleAddWho} className="admin-btn" aria-label="Add audience tag"><Plus size={16} /> Add</button>
+                  </div>
+                  {whoIsItFor.length > 0 && (
+                    <div className="evf-tags">
+                      {whoIsItFor.map((item) => (
+                        <span key={item} className="admin-chip evf-tag">
+                          {item}
+                          <button type="button" onClick={() => handleRemoveWho(item)} aria-label={`Remove ${item}`}><X size={13} /></button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="evf-highlight">Highlights</label>
+                  <div className="evf-inline">
+                    <input id="evf-highlight" type="text" placeholder="e.g. Guided Mind Gym session" value={highlightInput}
+                      onChange={(e) => setHighlightInput(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddHighlight(); } }}
+                      className="admin-input" />
+                    <button type="button" onClick={handleAddHighlight} className="admin-btn" aria-label="Add highlight"><Plus size={16} /> Add</button>
+                  </div>
+                  {highlights.length > 0 && (
+                    <ul className="evf-list">
+                      {highlights.map((h) => (
+                        <li key={h}>
+                          <span>{h}</span>
+                          <button type="button" onClick={() => handleRemoveHighlight(h)} aria-label={`Remove ${h}`}><X size={14} /></button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="admin-card">
+            <div className="admin-card__header">
+              <h2 className="admin-card__title">Social media &amp; promotion</h2>
+            </div>
+            <div className="admin-card__body">
+              <SocialMediaLinksEditor rows={socialMedia} onChange={setSocialMedia} />
+            </div>
+          </section>
+
+          <section className="admin-card">
+            <button type="button" className="admin-card__header evf-collapse" onClick={() => setShowSeoSection(!showSeoSection)} aria-expanded={showSeoSection}>
+              <div>
+                <h2 className="admin-card__title">Search engine listing</h2>
+                <div className="admin-card__sub">Title, description and image used by Google and when the link is shared.</div>
+              </div>
+              <span className="evf-collapse__toggle">{showSeoSection ? 'Hide' : 'Edit'}</span>
+            </button>
+
+            {showSeoSection && (
+              <div className="admin-card__body evf-fields">
+                <div className="evf-serp" aria-label="Google search preview">
+                  <div className="evf-serp__url">ellangala.com › events › {initialData?.id || 'EVT-(assigned on save)'}</div>
+                  <div className="evf-serp__title">
+                    {seoTitle.trim() || (title ? `${title} | Ellangala’s Academy` : 'Event Title | Ellangala’s Academy')}
+                  </div>
+                  <div className="evf-serp__desc">
+                    {seoDescription.trim() || shortDescription || 'Explore positive psychology and mind training event details.'}
+                  </div>
+                </div>
+
+                <div className="admin-form-group">
+                  <div className="evf-labelrow">
+                    <label className="admin-label" htmlFor="evf-seotitle">SEO title</label>
+                    <span className={`evf-count${seoTitleLength > 60 ? ' is-over' : ''}`}>{seoTitleLength} / 60</span>
+                  </div>
+                  <input id="evf-seotitle" type="text" placeholder="Leave empty to use the event title" value={seoTitle}
+                    onChange={(e) => setSeoTitle(e.target.value)} className="admin-input" />
+                  {seoTitleLength > 60 && <span className="evf-warn">May be cut off in search results.</span>}
+                </div>
+
+                <div className="admin-form-group">
+                  <div className="evf-labelrow">
+                    <label className="admin-label" htmlFor="evf-seodesc">Meta description</label>
+                    <span className={`evf-count${seoDescLength > 160 ? ' is-over' : ''}`}>{seoDescLength} / 160</span>
+                  </div>
+                  <textarea id="evf-seodesc" rows={3} placeholder="Leave empty to use the short description" value={seoDescription}
+                    onChange={(e) => setSeoDescription(e.target.value)} className="admin-textarea" />
+                  {seoDescLength > 160 && <span className="evf-warn">May be cut off by search engines.</span>}
+                </div>
+
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="evf-seoimg">Social / OpenGraph image URL</label>
+                  <input id="evf-seoimg" type="text" placeholder="Leave empty to use the cover image" value={seoImage}
+                    onChange={(e) => setSeoImage(e.target.value)} className="admin-input" />
+                </div>
+
+                <label className="evf-check evf-check--warn" htmlFor="event-noindex">
+                  <input type="checkbox" id="event-noindex" checked={noindex} onChange={(e) => setNoindex(e.target.checked)} />
+                  <span>Hide from search engines and the sitemap (noindex, nofollow)</span>
+                </label>
               </div>
             )}
-          </div>
-
-          {(mode === 'Online' || mode === 'Hybrid') && (
-            <div className="admin-form-group">
-              <label className="admin-label">Google Meet / Live Session Link (Optional)</label>
-              <input
-                type="url"
-                placeholder="e.g. https://meet.google.com/abc-defg-hij"
-                value={googleMeetLink}
-                onChange={(e) => setGoogleMeetLink(e.target.value)}
-                className="admin-input"
-              />
-            </div>
-          )}
+          </section>
         </div>
-      </div>
 
-      {/* 3. Event Cover Image */}
-      <div className="admin-card">
-        <div className="admin-card__header">
-          <h3 className="admin-card__title">Event Cover Image</h3>
-        </div>
-        <div className="admin-card__body">
-          <div className="row g-3 items-center">
-            <div className="col-md-7">
-              <div className="admin-form-group">
-                <label className="admin-label">Image Path / URL *</label>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <input
-                    type="text"
-                    required
-                    placeholder="/assets/images/blog/blog-positive-psychology.png"
-                    value={image}
-                    onChange={(e) => setImage(e.target.value)}
-                    className="admin-input"
-                    style={{ flex: 1 }}
-                  />
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,image/gif"
-                    onChange={handleImageFileChange}
-                    style={{ display: 'none' }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={isUploadingImage}
-                    className="btn-secondary-outline"
-                    style={{ whiteSpace: 'nowrap' }}
-                  >
-                    <Upload size={14} /> {isUploadingImage ? 'Uploading...' : 'Upload'}
-                  </button>
-                </div>
-                {uploadError && <div style={{ fontSize: '11px', color: '#EF4444', marginTop: '6px' }}>{uploadError}</div>}
-                <span style={{ fontSize: '12px', color: '#667085', marginTop: '4px', display: 'block' }}>
-                  Recommended resolution: 1200 × 675 pixels (16:9 ratio).
-                </span>
-              </div>
+        {/* ---------- Side column ---------- */}
+        <aside className="admin-stack evf-side">
+          <section className="admin-card">
+            <div className="admin-card__header">
+              <h2 className="admin-card__title">Cover image</h2>
             </div>
-            <div className="col-md-5">
-              <div style={{ width: '100%', height: '120px', borderRadius: '10px', overflow: 'hidden', backgroundColor: '#0A2347', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div className="admin-card__body evf-fields">
+              <div className="evf-cover">
                 <img
                   src={image}
-                  alt="Preview"
+                  alt="Cover preview"
                   onError={(e) => { e.currentTarget.src = '/assets/images/blog/blog-positive-psychology.png'; }}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
               </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Social media promotion (Instagram / YouTube) */}
-      <div className="admin-card">
-        <div className="admin-card__header">
-          <h3 className="admin-card__title">Social Media &amp; Promotion</h3>
-        </div>
-        <div className="admin-card__body">
-          <SocialMediaLinksEditor rows={socialMedia} onChange={setSocialMedia} />
-        </div>
-      </div>
-
-      {/* 4. Audience & Highlights Card */}
-      <div className="admin-card">
-        <div className="admin-card__header">
-          <h3 className="admin-card__title">Audience &amp; Highlights</h3>
-        </div>
-        <div className="admin-card__body" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div>
-            <label className="admin-label" style={{ marginBottom: '8px' }}>Who Is This Event For?</label>
-            <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
               <input
-                type="text"
-                placeholder="e.g. Working Professionals"
-                value={whoInput}
-                onChange={(e) => setWhoInput(e.target.value)}
-                className="admin-input"
-                style={{ flex: 1 }}
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={handleImageFileChange}
+                hidden
               />
-              <button type="button" onClick={handleAddWho} className="btn-secondary-outline">Add Tag</button>
-            </div>
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-              {whoIsItFor.map((item) => (
-                <span key={item} style={{ backgroundColor: '#FAF8F3', color: '#0A2347', border: '1px solid #E5E7EB', padding: '4px 12px', borderRadius: '20px', fontSize: '13px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  {item}
-                  <X size={14} style={{ cursor: 'pointer' }} onClick={() => handleRemoveWho(item)} />
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="admin-label" style={{ marginBottom: '8px' }}>Event Highlights</label>
-            <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
-              <input
-                type="text"
-                placeholder="e.g. Guided Mind Gym Session"
-                value={highlightInput}
-                onChange={(e) => setHighlightInput(e.target.value)}
-                className="admin-input"
-                style={{ flex: 1 }}
-              />
-              <button type="button" onClick={handleAddHighlight} className="btn-secondary-outline">Add Highlight</button>
-            </div>
-            <ul style={{ paddingLeft: '20px', margin: 0, fontSize: '14px', color: '#334155' }}>
-              {highlights.map((h) => (
-                <li key={h} style={{ marginBottom: '6px' }}>
-                  <span>{h}</span>
-                  <X size={14} style={{ cursor: 'pointer', marginLeft: '8px', color: '#EF4444' }} onClick={() => handleRemoveHighlight(h)} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      {/* 5. Registration & Pricing Card */}
-      <div className="admin-card">
-        <div className="admin-card__header">
-          <h3 className="admin-card__title">Registration &amp; Pricing</h3>
-        </div>
-        <div className="admin-card__body" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div className="row g-3">
-            <div className="col-md-4">
+              <button type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploadingImage} className="admin-btn evf-full">
+                <Upload size={15} /> {isUploadingImage ? 'Uploading…' : 'Upload image'}
+              </button>
+              {uploadError && <span className="evf-warn">{uploadError}</span>}
               <div className="admin-form-group">
-                <label className="admin-label">Pricing Type *</label>
-                <select
-                  value={priceType}
-                  onChange={(e) => setPriceType(e.target.value)}
-                  className="admin-select"
-                >
-                  <option value="Free">Free Event</option>
-                  <option value="Paid">Paid Event</option>
-                  <option value="Enquiry Only">Enquiry Only</option>
-                </select>
+                <label className="admin-label" htmlFor="evf-image">Image path / URL <span className="evf-req">*</span></label>
+                <input id="evf-image" type="text" required placeholder="/assets/images/blog/blog-positive-psychology.png"
+                  value={image} onChange={(e) => setImage(e.target.value)} className="admin-input" />
+                <span className="admin-hint">1200 × 675 px (16:9) works best.</span>
               </div>
             </div>
-            {priceType === 'Paid' && (
-              <div className="col-md-4">
+          </section>
+
+          <section className="admin-card">
+            <div className="admin-card__header">
+              <h2 className="admin-card__title">Registration &amp; pricing</h2>
+            </div>
+            <div className="admin-card__body evf-fields">
+              <div className="evf-grid evf-grid--2">
                 <div className="admin-form-group">
-                  <label className="admin-label">Ticket Price (₹) *</label>
-                  <input
-                    type="number"
-                    placeholder="499"
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value)}
-                    className="admin-input"
-                  />
+                  <label className="admin-label" htmlFor="evf-pricetype">Pricing <span className="evf-req">*</span></label>
+                  <select id="evf-pricetype" value={priceType} onChange={(e) => setPriceType(e.target.value)} className="admin-select">
+                    <option value="Free">Free</option>
+                    <option value="Paid">Paid</option>
+                    <option value="Enquiry Only">Enquiry only</option>
+                  </select>
+                </div>
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="evf-capacity">Capacity</label>
+                  <input id="evf-capacity" type="number" placeholder="e.g. 50" value={capacity}
+                    onChange={(e) => setCapacity(e.target.value)} className="admin-input" />
                 </div>
               </div>
-            )}
-            <div className="col-md-4">
+              {priceType === 'Paid' && (
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="evf-price">Ticket price (₹) <span className="evf-req">*</span></label>
+                  <input id="evf-price" type="number" placeholder="499" value={price}
+                    onChange={(e) => setPrice(e.target.value)} className="admin-input" />
+                </div>
+              )}
               <div className="admin-form-group">
-                <label className="admin-label">Seating Capacity (Optional)</label>
-                <input
-                  type="number"
-                  placeholder="e.g. 50"
-                  value={capacity}
-                  onChange={(e) => setCapacity(e.target.value)}
-                  className="admin-input"
-                />
+                <label className="admin-label" htmlFor="evf-pay">Razorpay / checkout link</label>
+                <input id="evf-pay" type="url" placeholder="https://rzp.io/l/your-event-link" value={razorpayLink}
+                  onChange={(e) => setRazorpayLink(e.target.value)} className="admin-input" />
+              </div>
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="evf-regnote">Registration note</label>
+                <input id="evf-regnote" type="text" value={registrationNote}
+                  onChange={(e) => setRegistrationNote(e.target.value)} className="admin-input" />
+                <span className="admin-hint">Shown under the register button.</span>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div className="admin-form-group">
-            <label className="admin-label">Razorpay Payment Link / Custom Checkout URL (Optional)</label>
-            <input
-              type="url"
-              placeholder="e.g. https://rzp.io/l/your-event-link"
-              value={razorpayLink}
-              onChange={(e) => setRazorpayLink(e.target.value)}
-              className="admin-input"
-            />
-          </div>
-        </div>
+          <section className="admin-card">
+            <div className="admin-card__header">
+              <h2 className="admin-card__title">Advanced</h2>
+            </div>
+            <div className="admin-card__body evf-fields">
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="evf-slug">Old URL slug</label>
+                <input id="evf-slug" type="text" placeholder="e.g. how-to-be-happy" value={slug}
+                  onChange={(e) => setSlug(e.target.value)} className="admin-input" />
+                <span className="admin-hint">Optional. Public links use the event ID; old slug links keep working.</span>
+              </div>
+            </div>
+          </section>
+        </aside>
       </div>
 
-      {/* 6. Dynamic SEO & Metadata Card */}
-      <div className="admin-card">
-        <div
-          className="admin-card__header"
-          style={{ cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
-          onClick={() => setShowSeoSection(!showSeoSection)}
-        >
-          <div>
-            <h3 className="admin-card__title">Search Engine Optimization (SEO)</h3>
-            <div style={{ fontSize: '13px', color: '#64748B' }}>
-              Custom SEO titles, meta descriptions, OpenGraph image & sitemap settings
-            </div>
-          </div>
-          <span style={{ fontSize: '12px', fontWeight: '700', color: '#CA8A38' }}>
-            {showSeoSection ? 'Hide SEO Settings' : 'Edit SEO Settings'}
-          </span>
-        </div>
-
-        {showSeoSection && (
-          <div className="admin-card__body" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            {/* Live Search Preview */}
-            <div
-              style={{
-                backgroundColor: '#F8FAFC',
-                border: '1px solid #E2E8F0',
-                borderRadius: '12px',
-                padding: '16px',
-                fontFamily: 'arial, sans-serif'
-              }}
-            >
-              <div style={{ fontSize: '12px', color: '#4D5156', marginBottom: '4px' }}>
-                Google Search Preview
-              </div>
-              <div style={{ fontSize: '14px', color: '#202124' }}>
-                https://ellangala.com › events › {initialData?.id || 'EVT-(assigned on save)'}
-              </div>
-              <div style={{ fontSize: '18px', color: '#1A0DAB', fontWeight: '500', margin: '4px 0', textDecoration: 'underline' }}>
-                {seoTitle.trim() || (title ? `${title} | Ellangala’s Academy` : 'Event Title | Ellangala’s Academy')}
-              </div>
-              <div style={{ fontSize: '14px', color: '#4D5156' }}>
-                {seoDescription.trim() || shortDescription || 'Explore positive psychology and mind training event details.'}
-              </div>
-            </div>
-
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <label className="admin-label">Custom SEO Title (Optional)</label>
-                <span style={{ fontSize: '11px', color: (seoTitle.trim() || title).length > 60 ? '#EF4444' : '#64748B' }}>
-                  {(seoTitle.trim() || title).length} / 60 chars
-                </span>
-              </div>
-              <input
-                type="text"
-                placeholder="Leave empty to use automatic event title format"
-                value={seoTitle}
-                onChange={(e) => setSeoTitle(e.target.value)}
-                className="admin-input"
-              />
-              {(seoTitle.trim() || title).length > 60 && (
-                <div style={{ fontSize: '11px', color: '#EF4444', marginTop: '4px' }}>
-                  ⚠️ SEO title may be truncated in search engine results.
-                </div>
-              )}
-            </div>
-
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <label className="admin-label">Custom Meta Description (Optional)</label>
-                <span style={{ fontSize: '11px', color: (seoDescription.trim() || shortDescription).length > 160 ? '#EF4444' : '#64748B' }}>
-                  {(seoDescription.trim() || shortDescription).length} / 160 chars
-                </span>
-              </div>
-              <textarea
-                rows={3}
-                placeholder="Leave empty to use short description..."
-                value={seoDescription}
-                onChange={(e) => setSeoDescription(e.target.value)}
-                className="admin-textarea"
-              />
-              {(seoDescription.trim() || shortDescription).length > 160 && (
-                <div style={{ fontSize: '11px', color: '#EF4444', marginTop: '4px' }}>
-                  ⚠️ Meta description may be truncated by search engines.
-                </div>
-              )}
-            </div>
-
-            <div>
-              <label className="admin-label">Custom Social / OpenGraph Image URL (Optional)</label>
-              <input
-                type="text"
-                placeholder="Leave empty to use event cover image"
-                value={seoImage}
-                onChange={(e) => setSeoImage(e.target.value)}
-                className="admin-input"
-              />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px', backgroundColor: '#FFFBEB', borderRadius: '8px', border: '1px solid #FCD34D' }}>
-              <input
-                type="checkbox"
-                id="event-noindex"
-                checked={noindex}
-                onChange={(e) => setNoindex(e.target.checked)}
-                style={{ width: '16px', height: '16px', cursor: 'pointer' }}
-              />
-              <label htmlFor="event-noindex" style={{ fontSize: '13px', fontWeight: '600', color: '#92400E', cursor: 'pointer', margin: 0 }}>
-                Exclude from search engines & dynamic sitemap (noindex, nofollow)
-              </label>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Sticky Bottom Action Bar */}
-      <div
-        style={{
-          position: 'fixed',
-          bottom: 0,
-          left: 'var(--admin-sidebar-width)',
-          right: 0,
-          backgroundColor: '#FFFFFF',
-          borderTop: '1px solid #E5E7EB',
-          padding: '16px 32px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          zIndex: 90,
-          boxShadow: '0 -4px 20px rgba(0,0,0,0.06)'
-        }}
-      >
-        <button
-          type="button"
-          className="btn-secondary-outline"
-          onClick={() => navigate('/admin/events')}
-        >
-          Cancel
+      <div className="admin-savebar">
+        <span className="admin-savebar__note">
+          {isEditing ? `Currently ${status === 'published' ? 'published' : status}` : 'New event'}
+        </span>
+        <button type="button" className="admin-btn" onClick={() => navigate('/admin/events')}>Cancel</button>
+        <button type="button" className="admin-btn" onClick={() => handleSave('draft')}>Save as draft</button>
+        <button type="button" className="admin-btn admin-btn--primary" onClick={() => handleSave('published')}>
+          <Save size={16} />
+          <span>{isEditing ? 'Save & publish' : 'Publish event'}</span>
         </button>
-
-        <div style={{ display: 'flex', gap: '12px' }}>
-          <button
-            type="button"
-            className="btn-secondary-outline"
-            onClick={() => handleSave('draft')}
-          >
-            Save Draft
-          </button>
-          <button
-            type="button"
-            className="btn-primary-gold"
-            onClick={() => handleSave('published')}
-          >
-            <Save size={16} />
-            <span>{isEditing ? 'Save Changes' : 'Publish Event'}</span>
-          </button>
-        </div>
       </div>
     </div>
   );

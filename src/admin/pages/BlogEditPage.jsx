@@ -30,9 +30,9 @@ export default function BlogEditPage() {
 
   if (!blogData) {
     return (
-      <AdminLayout title="Edit Article">
-        <div className="admin-card" style={{ textAlign: 'center', padding: '40px' }}>
-          <p style={{ color: '#64748B' }}>Loading article details...</p>
+      <AdminLayout title="Edit article">
+        <div className="admin-card admin-empty">
+          <p className="admin-empty__text">Loading article…</p>
         </div>
       </AdminLayout>
     );
@@ -40,8 +40,8 @@ export default function BlogEditPage() {
 
   return (
     <AdminLayout
-      title={`Edit Article: ${blogData.title}`}
-      subtitle="Update content, status, and SEO meta tags"
+      title="Edit article"
+      subtitle={blogData.title}
     >
       <BlogForm initialData={blogData} onSubmit={handleSubmit} isSubmitting={isSubmitting} />
     </AdminLayout>

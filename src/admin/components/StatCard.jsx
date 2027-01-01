@@ -1,36 +1,38 @@
 import React from 'react';
 
+// Compact stat: icon, label, value (and an optional note). Pass onClick to
+// make it a filter button; `active` marks the selected one.
 export default function StatCard({
   title,
   value,
   icon: Icon,
-  color = '#CA8A38',
-  bgColor = '#FFF7E8',
+  color = '#B0752D',
+  bgColor = '#FBF3E6',
   subtext,
   subtitle,
-  subtextColor
+  subtextColor,
+  onClick,
+  active = false
 }) {
   const note = subtext || subtitle;
+  const Tag = onClick ? 'button' : 'div';
   return (
-    <div className="admin-stat-card">
-      <div>
-        <div className="admin-stat-card__val">{value}</div>
-        <div className="admin-stat-card__lbl">{title}</div>
-        {note && (
-          <div style={{ fontSize: '12px', color: subtextColor || (subtext ? '#059669' : '#64748B'), fontWeight: '500', marginTop: '6px' }}>
-            {note}
-          </div>
-        )}
-      </div>
-
+    <Tag
+      type={onClick ? 'button' : undefined}
+      onClick={onClick}
+      aria-pressed={onClick ? active : undefined}
+      className={`admin-stat-card${active ? ' is-active' : ''}`}
+    >
       {Icon && (
-        <div
-          className="admin-stat-card__icon"
-          style={{ backgroundColor: bgColor, color: color }}
-        >
-          <Icon size={22} />
-        </div>
+        <span className="admin-stat-card__icon" style={{ backgroundColor: bgColor, color }} aria-hidden="true">
+          <Icon size={19} strokeWidth={1.9} />
+        </span>
       )}
-    </div>
+      <span className="admin-stat-card__text">
+        <span className="admin-stat-card__lbl">{title}</span>
+        <span className="admin-stat-card__val">{value}</span>
+        {note && <span className="admin-stat-card__note" style={subtextColor ? { color: subtextColor } : undefined}>{note}</span>}
+      </span>
+    </Tag>
   );
 }

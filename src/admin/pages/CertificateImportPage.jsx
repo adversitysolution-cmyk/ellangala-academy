@@ -2,18 +2,23 @@ import React, { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import AdminLayout from '../components/AdminLayout';
 import { certificateService } from '../services/certificateService';
-import { UploadCloud, ArrowLeft, ArrowRight, CheckCircle2, AlertTriangle } from 'lucide-react';
-
-const card = { backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '24px' };
+import { UploadCloud, ArrowLeft, ArrowRight, CheckCircle2, AlertTriangle, Check } from 'lucide-react';
+import '../styles/pages/events.css';
 const APP_FIELDS = [
   { key: 'name', label: 'Participant Name', required: true },
   { key: 'email', label: 'Email', required: true },
   { key: 'phone', label: 'Phone', required: false }
 ];
 const STATUS_COLORS = {
-  READY: '#059669', INVALID: '#DC2626', DUPLICATE: '#CA8A38',
-  UNMATCHED: '#8B5CF6', ALREADY_CERTIFIED: '#2563EB', EXCLUDED: '#64748B'
+  READY: '#067647', INVALID: '#B42318', DUPLICATE: '#B54708',
+  UNMATCHED: '#5925DC', ALREADY_CERTIFIED: '#175CD3', EXCLUDED: '#667085'
 };
+const STATUS_TONE = {
+  READY: 'status-published', INVALID: 'status-cancelled', DUPLICATE: 'status-new',
+  UNMATCHED: 'status-scheduled', ALREADY_CERTIFIED: 'status-completed', EXCLUDED: 'status-draft'
+};
+const STEPS = [['upload', 'Upload'], ['map', 'Map columns'], ['review', 'Review & generate']];
+const prettyStatus = (s) => s.replace(/_/g, ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
 
 export default function CertificateImportPage() {
   const { id } = useParams();
@@ -88,142 +93,160 @@ export default function CertificateImportPage() {
   }, {}) || {};
   const eligibleCount = review?.participants?.filter((p) => p.eligible && p.status === 'READY').length || 0;
 
+  const stepIndex = STEPS.findIndex(([k]) => k === step);
+
   return (
-    <AdminLayout title="Upload Attendance Sheet" subtitle="Google Form → Google Sheet → download XLSX/CSV → upload here.">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '960px' }}>
-        <Link to={`/admin/events/${id}/certificates`} style={{ color: '#64748B', fontWeight: 700, fontSize: '14px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-          <ArrowLeft size={16} /> Back to Certificate Dashboard
-        </Link>
-
-        {/* step indicator */}
-        <div style={{ display: 'flex', gap: '8px', fontSize: '12.5px', fontWeight: 700, color: '#94A3B8' }}>
-          {['upload', 'map', 'review'].map((s, i) => (
-            <span key={s} style={{ color: step === s ? '#CA8A38' : (['upload', 'map', 'review'].indexOf(step) > i ? '#059669' : '#94A3B8') }}>
-              {i + 1}. {s.charAt(0).toUpperCase() + s.slice(1)}
-              {i < 2 && <span style={{ margin: '0 6px', color: '#CBD5E1' }}>→</span>}
-            </span>
+    <AdminLayout
+      title="Upload attendance sheet"
+      subtitle="Google Form → Google Sheet → download as XLSX or CSV → upload here."
+      action={<Link to={`/admin/events/${id}/certificates`} className="admin-btn"><ArrowLeft size={15} /> Certificates</Link>}
+    >
+      <div className="admin-stack">
+        <ol className="cti-steps" aria-label="Progress">
+          {STEPS.map(([k, label], i) => (
+            <li key={k} className={i === stepIndex ? 'is-current' : i < stepIndex ? 'is-done' : ''} aria-current={i === stepIndex ? 'step' : undefined}>
+              <span className="cti-steps__num">{i < stepIndex ? <Check size={13} /> : i + 1}</span>
+              <span>{label}</span>
+            </li>
           ))}
-        </div>
+        </ol>
 
-        {error && <div style={{ ...card, color: '#DC2626', padding: '12px 20px', display: 'flex', gap: '8px', alignItems: 'center' }}><AlertTriangle size={16} />{error}</div>}
+        {error && <div className="evc-alert evc-alert--error" role="alert" style={{ display: 'flex', gap: 8, alignItems: 'center' }}><AlertTriangle size={16} />{error}</div>}
 
         {step === 'upload' && (
-          <label style={{ ...card, borderStyle: 'dashed', borderColor: '#CBD5E1', textAlign: 'center', cursor: 'pointer', padding: '48px 24px' }}>
-            <UploadCloud size={40} style={{ color: '#CA8A38' }} />
-            <div style={{ fontWeight: 800, color: '#0A2347', margin: '12px 0 4px' }}>
-              {busy ? 'Uploading…' : 'Choose a .csv, .xlsx or .xls file'}
-            </div>
-            <div style={{ fontSize: '12.5px', color: '#64748B' }}>Max 5 MB. Normally has Full Name, Email, Phone columns.</div>
-            <input type="file" accept=".csv,.xlsx,.xls" style={{ display: 'none' }} disabled={busy}
+          <label className={`cti-drop${busy ? ' is-busy' : ''}`}>
+            <span className="cti-drop__icon"><UploadCloud size={26} /></span>
+            <span className="cti-drop__title">{busy ? 'Uploading…' : 'Choose a .csv, .xlsx or .xls file'}</span>
+            <span className="admin-hint">Up to 5 MB. Usually has Full name, Email and Phone columns.</span>
+            <input type="file" accept=".csv,.xlsx,.xls" hidden disabled={busy}
               onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; handleFile(f); }} />
           </label>
         )}
 
         {step === 'map' && uploadInfo && (
-          <div style={card}>
-            <h3 style={{ margin: '0 0 4px', fontWeight: 800, color: '#0A2347' }}>Map spreadsheet columns</h3>
-            <p style={{ fontSize: '12.5px', color: '#64748B', margin: '0 0 16px' }}>{uploadInfo.totalRows} rows detected in <strong>{uploadInfo.batch.fileName}</strong>.</p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {APP_FIELDS.map((f) => (
-                <div key={f.key} style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                  <div style={{ width: '160px', fontSize: '13.5px', fontWeight: 700, color: '#334155' }}>
-                    {f.label}{f.required || (f.key === 'phone' && phoneRequired) ? <span style={{ color: '#DC2626' }}> *</span> : ''}
+          <section className="admin-card">
+            <div className="admin-card__header">
+              <div>
+                <h2 className="admin-card__title">Match your columns</h2>
+                <div className="admin-card__sub">{uploadInfo.totalRows} rows found in <strong>{uploadInfo.batch.fileName}</strong>.</div>
+              </div>
+            </div>
+            <div className="admin-card__body evf-fields">
+              <div className="cti-map">
+                {APP_FIELDS.map((f) => (
+                  <div key={f.key} className="cti-map__row">
+                    <label className="admin-label" htmlFor={`cti-${f.key}`}>
+                      {f.label}{f.required || (f.key === 'phone' && phoneRequired) ? <span className="evf-req"> *</span> : ''}
+                    </label>
+                    <ArrowRight size={14} className="cti-map__arrow" aria-hidden="true" />
+                    <select id={`cti-${f.key}`} className="admin-select"
+                      value={mapping[f.key]} onChange={(e) => setMapping({ ...mapping, [f.key]: e.target.value })}>
+                      <option value="">{f.key === 'phone' ? 'Ignore' : 'Select a column'}</option>
+                      {uploadInfo.headers.map((h) => <option key={h} value={h}>{h}</option>)}
+                    </select>
                   </div>
-                  <ArrowRight size={14} style={{ color: '#94A3B8' }} />
-                  <select className="admin-select" style={{ maxWidth: '320px' }}
-                    value={mapping[f.key]} onChange={(e) => setMapping({ ...mapping, [f.key]: e.target.value })}>
-                    <option value="">{f.key === 'phone' ? '— Ignore —' : '— Select column —'}</option>
-                    {uploadInfo.headers.map((h) => <option key={h} value={h}>{h}</option>)}
-                  </select>
-                </div>
-              ))}
-              <label style={{ fontSize: '13px', color: '#334155', display: 'flex', gap: '8px', alignItems: 'center', marginTop: '4px' }}>
+                ))}
+              </div>
+              <label className="evf-check" style={{ alignSelf: 'flex-start' }}>
                 <input type="checkbox" checked={phoneRequired} onChange={(e) => setPhoneRequired(e.target.checked)} />
-                Phone is required
+                <span>Phone is required</span>
               </label>
+              <div>
+                <div className="admin-label" style={{ marginBottom: 6 }}>First rows of the sheet</div>
+                <div className="admin-table-wrap cti-sample">
+                  <table className="admin-table">
+                    <thead><tr>{uploadInfo.headers.map((h) => <th key={h}>{h}</th>)}</tr></thead>
+                    <tbody>
+                      {uploadInfo.sampleRows.map((row, i) => (
+                        <tr key={i}>{uploadInfo.headers.map((h) => <td key={h} className="cell-nowrap">{row[h]}</td>)}</tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
-            <div style={{ marginTop: '18px', overflowX: 'auto' }}>
-              <table className="admin-table">
-                <thead><tr>{uploadInfo.headers.map((h) => <th key={h}>{h}</th>)}</tr></thead>
-                <tbody>
-                  {uploadInfo.sampleRows.map((row, i) => (
-                    <tr key={i}>{uploadInfo.headers.map((h) => <td key={h} style={{ fontSize: '12.5px' }}>{row[h]}</td>)}</tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="admin-card__footer" style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button type="button" className="admin-btn admin-btn--primary" onClick={applyMapping} disabled={busy}>
+                {busy ? 'Validating…' : 'Validate & preview'} <ArrowRight size={15} />
+              </button>
             </div>
-            <button type="button" className="btn-primary-gold" style={{ marginTop: '16px' }} onClick={applyMapping} disabled={busy}>
-              {busy ? 'Validating…' : 'Validate & Preview'}
-            </button>
-          </div>
+          </section>
         )}
 
         {step === 'review' && review && (
           <>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px' }}>
-              {['READY', 'UNMATCHED', 'INVALID', 'DUPLICATE', 'ALREADY_CERTIFIED', 'EXCLUDED'].map((s) => (
-                <div key={s} style={{ ...card, padding: '14px 16px' }}>
-                  <div style={{ fontSize: '22px', fontWeight: 800, color: STATUS_COLORS[s] }}>{counts[s] || 0}</div>
-                  <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748B', textTransform: 'capitalize' }}>{s.replace(/_/g, ' ').toLowerCase()}</div>
+            <div className="admin-stats-grid cti-counts" style={{ marginBottom: 0 }}>
+              {['READY', 'UNMATCHED', 'INVALID', 'DUPLICATE', 'ALREADY_CERTIFIED', 'EXCLUDED'].map((st) => (
+                <div key={st} className="admin-stat-card">
+                  <span className="admin-stat-card__text">
+                    <span className="admin-stat-card__lbl">{prettyStatus(st)}</span>
+                    <span className="admin-stat-card__val" style={{ color: STATUS_COLORS[st] }}>{counts[st] || 0}</span>
+                  </span>
                 </div>
               ))}
             </div>
 
-            <div style={{ ...card, padding: 0, overflowX: 'auto' }}>
-              <table className="admin-table">
-                <thead>
-                  <tr><th>Name</th><th>Email</th><th>Phone</th><th>Registration</th><th>Status</th><th style={{ textAlign: 'right' }}>Action</th></tr>
-                </thead>
-                <tbody>
-                  {review.participants.map((p) => (
-                    <tr key={p.id} style={{ opacity: p.status === 'EXCLUDED' ? 0.5 : 1 }}>
-                      <td><input className="admin-input" style={{ minWidth: '140px' }} defaultValue={p.name} onBlur={(e) => e.target.value !== p.name && editField(p, 'name', e.target.value)} /></td>
-                      <td><input className="admin-input" style={{ minWidth: '180px' }} defaultValue={p.email} onBlur={(e) => e.target.value !== p.email && editField(p, 'email', e.target.value)} /></td>
-                      <td><input className="admin-input" style={{ minWidth: '110px' }} defaultValue={p.phone} onBlur={(e) => e.target.value !== p.phone && editField(p, 'phone', e.target.value)} /></td>
-                      <td style={{ fontSize: '12px', color: '#64748B' }}>{p.registrationId || (p.status === 'UNMATCHED' ? 'Not registered' : '—')}</td>
-                      <td>
-                        <span style={{ fontSize: '11.5px', fontWeight: 800, color: STATUS_COLORS[p.status] }}>{p.status.replace(/_/g, ' ')}</span>
-                        {p.validationErrors?.length > 0 && <div style={{ fontSize: '11px', color: '#DC2626' }}>{p.validationErrors.join(', ')}</div>}
-                      </td>
-                      <td style={{ textAlign: 'right' }}>
-                        <button type="button" className="btn-secondary-outline" style={{ padding: '4px 10px', fontSize: '12px' }} onClick={() => toggleExclude(p)}>
-                          {p.status === 'EXCLUDED' ? 'Include' : 'Exclude'}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <section className="admin-card">
+              <div className="admin-table-wrap">
+                <table className="admin-table admin-table--actions admin-table--cards evt-table">
+                  <thead>
+                    <tr><th>Name</th><th>Email</th><th>Phone</th><th>Registration</th><th>Status</th><th><span className="visually-hidden">Include or exclude</span></th></tr>
+                  </thead>
+                  <tbody>
+                    {review.participants.map((p) => (
+                      <tr key={p.id} className={p.status === 'EXCLUDED' ? 'cti-excluded' : undefined}>
+                        <td><input className="admin-input admin-btn--sm" style={{ minWidth: 150, height: 34 }} aria-label="Name" defaultValue={p.name} onBlur={(e) => e.target.value !== p.name && editField(p, 'name', e.target.value)} /></td>
+                        <td data-label="Email"><input className="admin-input" style={{ minWidth: 190, height: 34 }} aria-label="Email" defaultValue={p.email} onBlur={(e) => e.target.value !== p.email && editField(p, 'email', e.target.value)} /></td>
+                        <td data-label="Phone"><input className="admin-input" style={{ minWidth: 120, height: 34 }} aria-label="Phone" defaultValue={p.phone} onBlur={(e) => e.target.value !== p.phone && editField(p, 'phone', e.target.value)} /></td>
+                        <td data-label="Registration" className="cell-muted">{p.registrationId || (p.status === 'UNMATCHED' ? 'Not registered' : '—')}</td>
+                        <td data-label="Status">
+                          <span className={`status-badge ${STATUS_TONE[p.status] || 'status-draft'}`}><span className="status-badge__dot" />{prettyStatus(p.status)}</span>
+                          {p.validationErrors?.length > 0 && <div className="cell-sub" style={{ color: 'var(--admin-red)' }}>{p.validationErrors.join(', ')}</div>}
+                        </td>
+                        <td>
+                          <div className="admin-row-actions">
+                            <button type="button" className="admin-btn admin-btn--sm" onClick={() => toggleExclude(p)}>
+                              {p.status === 'EXCLUDED' ? 'Include' : 'Exclude'}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
 
-            <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-              <button type="button" className="btn-secondary-outline" onClick={() => setStep('map')}>Back to mapping</button>
-              <button type="button" className="btn-primary-gold" disabled={eligibleCount === 0} onClick={() => setShowConfirm(true)}>
-                Generate {eligibleCount} Certificates
+            <div className="admin-savebar" style={{ marginTop: 0 }}>
+              <span className="admin-savebar__note">
+                {eligibleCount === 0 ? <span style={{ color: 'var(--admin-red)' }}>No eligible participants found.</span> : `${eligibleCount} ready for a certificate`}
+              </span>
+              <button type="button" className="admin-btn" onClick={() => setStep('map')}><ArrowLeft size={15} /> Back to mapping</button>
+              <button type="button" className="admin-btn admin-btn--primary" disabled={eligibleCount === 0} onClick={() => setShowConfirm(true)}>
+                Generate {eligibleCount} certificate{eligibleCount === 1 ? '' : 's'}
               </button>
-              {eligibleCount === 0 && <span style={{ fontSize: '12.5px', color: '#DC2626' }}>No eligible participants found.</span>}
             </div>
           </>
         )}
       </div>
 
       {showConfirm && (
-        <div onClick={() => !busy && setShowConfirm(false)} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(8,35,73,0.6)', zIndex: 99999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div onClick={(e) => e.stopPropagation()} style={{ backgroundColor: '#fff', borderRadius: '16px', padding: '28px', maxWidth: '460px', width: '100%' }}>
-            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', color: '#CA8A38', marginBottom: '10px' }}>
-              <CheckCircle2 size={24} /><h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#0A2347' }}>Confirm generation</h3>
+        <div className="admin-modal-backdrop" onClick={() => !busy && setShowConfirm(false)}>
+          <div className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="cti-confirm-title" onClick={(e) => e.stopPropagation()}>
+            <div className="admin-modal__head evm-head">
+              <span className="evm-icon" style={{ background: 'var(--admin-gold-light)', color: 'var(--admin-gold-hover)' }}><CheckCircle2 size={20} /></span>
+              <h2 className="evm-title" id="cti-confirm-title">Generate certificates?</h2>
             </div>
-            <p style={{ fontSize: '14px', color: '#334155', lineHeight: 1.6 }}>
-              You are about to generate certificates for <strong>{eligibleCount} participants</strong>.<br />
-              Event: <strong>{uploadInfo?.event?.title}</strong>
-            </p>
-            <p style={{ fontSize: '12.5px', color: '#64748B' }}>
-              Certificates already issued to a participant will not be duplicated. This runs in the background.
-            </p>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '16px' }}>
-              <button type="button" className="btn-secondary-outline" onClick={() => setShowConfirm(false)} disabled={busy}>Cancel</button>
-              <button type="button" className="btn-primary-gold" onClick={generate} disabled={busy}>
-                {busy ? 'Starting…' : `Generate ${eligibleCount} Certificates`}
+            <div className="admin-modal__body evf-fields">
+              <p className="evm-text" style={{ color: 'var(--admin-text-main)' }}>
+                Certificates for <strong>{eligibleCount} participant{eligibleCount === 1 ? '' : 's'}</strong> of <strong>{uploadInfo?.event?.title}</strong>.
+              </p>
+              <p className="evm-text">Anyone who already has a certificate won’t get a duplicate. This runs in the background.</p>
+            </div>
+            <div className="admin-modal__foot">
+              <button type="button" className="admin-btn" onClick={() => setShowConfirm(false)} disabled={busy}>Cancel</button>
+              <button type="button" className="admin-btn admin-btn--primary" onClick={generate} disabled={busy}>
+                {busy ? 'Starting…' : `Generate ${eligibleCount}`}
               </button>
             </div>
           </div>

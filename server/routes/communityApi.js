@@ -281,6 +281,27 @@ function publicComment({ authorEmail, visitorId, ...comment }) {
   return comment;
 }
 
+// POST /api/admin/community/posts/:id/comments
+// Admin reply to a post's discussion. /api/admin/* requires an admin session
+// (server/index.js), so no member login is needed; the reply is posted as the
+// academy. The public route below only accepts signed-in members, which is
+// why admin replies used to fail with "Please sign in to continue".
+router.post('/admin/community/posts/:id/comments', async (req, res) => {
+  const { content, authorName } = req.body || {};
+  if (typeof content !== 'string' || !content.trim() || content.length > 2000) {
+    return res.status(400).json({ error: 'Enter a reply of up to 2,000 characters.' });
+  }
+  const post = await getCommunityPostById(req.params.id, { includeDrafts: true });
+  if (!post) return res.status(404).json({ error: 'Post not found.' });
+  const comment = await createCommunityComment({
+    postId: post.id,
+    authorName: typeof authorName === 'string' && authorName.trim() ? authorName.trim().slice(0, 80) : 'Dr. Naveen Ellangala',
+    authorEmail: '',
+    content: content.trim()
+  });
+  res.status(201).json(comment);
+});
+
 // POST /api/community/posts/:id/comments
 router.post('/community/posts/:id/comments', requireMember, async (req, res) => {
   const { name: authorName, email: authorEmail, id: visitorId } = req.member;

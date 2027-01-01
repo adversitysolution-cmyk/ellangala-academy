@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import AdminLayout from '../components/AdminLayout';
 import CommunityPostForm from '../components/CommunityPostForm';
+import EmptyState from '../components/EmptyState';
 import { communityAdminService } from '../services/communityAdminService';
 
 export default function CommunityPostEditPage() {
@@ -35,19 +36,15 @@ export default function CommunityPostEditPage() {
 
   return (
     <AdminLayout
-      title="Edit Community Post"
-      subtitle={post ? `Editing: ${post.title}` : 'Update community post details'}
+      title="Edit post"
+      subtitle={post ? post.title : undefined}
     >
       {loading ? (
-        <div style={{ padding: '60px', textAlign: 'center', color: '#64748B' }}>
-          Loading post data...
-        </div>
+        <div className="admin-card admin-empty">Loading post…</div>
       ) : post ? (
         <CommunityPostForm initialData={post} onSubmit={handleSubmit} isSubmitting={isSubmitting} />
       ) : (
-        <div style={{ padding: '60px', textAlign: 'center', color: '#EF4444' }}>
-          Post not found.
-        </div>
+        <EmptyState title="Post not found" description="It may have been deleted." />
       )}
     </AdminLayout>
   );

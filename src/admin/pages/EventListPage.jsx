@@ -4,6 +4,8 @@ import AdminLayout from '../components/AdminLayout';
 import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
 import ActionMenu from '../components/ActionMenu';
+import EmptyState from '../components/EmptyState';
+import '../styles/pages/events.css';
 import { eventService, formatEventTimeRange } from '../../features/events/services/eventService';
 import { enrollmentService } from '../services/enrollmentService';
 import { EVENT_CATEGORIES } from '../../features/events/data/eventSeedData';
@@ -12,7 +14,6 @@ import {
   Search,
   CalendarDays,
   Clock,
-  CheckCircle,
   Users,
   Eye,
   Edit,
@@ -20,17 +21,18 @@ import {
   Copy,
   Trash2,
   Award,
-  AlertTriangle
+  AlertTriangle,
+  History,
+  FileEdit,
+  X
 } from 'lucide-react';
 
-function formatDate(dateStr) {
-  if (!dateStr) return '-';
-  try {
-    const d = new Date(dateStr);
-    return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
-  } catch {
-    return dateStr;
-  }
+// "2027-01-15" → { m: 'JAN', d: '15', y: '2027' } without timezone shifts.
+function dateParts(dateStr) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateStr || '');
+  if (!m) return { m: '—', d: '—', y: '' };
+  const month = new Date(Number(m[1]), Number(m[2]) - 1, 1).toLocaleDateString('en-US', { month: 'short' });
+  return { m: month, d: String(Number(m[3])), y: m[1] };
 }
 
 export default function EventListPage() {
@@ -69,6 +71,16 @@ export default function EventListPage() {
   const totalRegistrationsAllEvents = events.reduce((sum, evt) => sum + getRegistrationCount(evt.id, evt.title), 0);
   const upcomingCount = events.filter(evt => evt.date >= today && evt.status !== 'completed').length;
   const publishedCount = events.filter(evt => evt.status === 'published').length;
+  const pastCount = events.filter(evt => evt.date < today || evt.status === 'completed').length;
+  const draftCount = events.filter(evt => evt.status === 'draft').length;
+  const filtersActive = categoryFilter !== 'All' || modeFilter !== 'All' || statusFilter !== 'All' || searchQuery || tabFilter !== 'All';
+  const clearFilters = () => {
+    setSearchQuery('');
+    setTabFilter('All');
+    setCategoryFilter('All');
+    setModeFilter('All');
+    setStatusFilter('All');
+  };
 
   const filteredEvents = events.filter((evt) => {
     const matchesSearch =
@@ -125,348 +137,214 @@ export default function EventListPage() {
   };
 
   const primaryAddButton = (
-    <Link to="/admin/events/new" className="btn-primary-gold">
-      <Plus size={18} />
-      <span>Add Event</span>
+    <Link to="/admin/events/new" className="admin-btn admin-btn--primary">
+      <Plus size={17} />
+      <span>Add event</span>
     </Link>
   );
+
+  // The stat cards double as the list's quick filters (they replace the old tab row).
+  const quickFilters = [
+    { key: 'All', title: 'All events', value: events.length, icon: CalendarDays, color: '#B0752D', bgColor: '#FBF3E6', note: `${publishedCount} published` },
+    { key: 'Upcoming', title: 'Upcoming', value: upcomingCount, icon: Clock, color: '#5925DC', bgColor: '#F4F3FF' },
+    { key: 'Past', title: 'Past', value: pastCount, icon: History, color: '#475467', bgColor: '#F2F4F7' },
+    { key: 'Drafts', title: 'Drafts', value: draftCount, icon: FileEdit, color: '#B54708', bgColor: '#FFFAEB' }
+  ];
 
   return (
     <AdminLayout
       title="Events"
-      subtitle="Create, publish and manage workshops, MindGym sessions and Academy experiences."
+      subtitle="Workshops, MindGym sessions and Academy programs: publish, track registrations and issue certificates."
       action={primaryAddButton}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
-        {/* 4 Summary KPI Cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px' }}>
+      <div className="admin-stats-grid evl-stats evt-stats">
+        {quickFilters.map((q) => (
           <StatCard
-            title="Total Events"
-            value={events.length}
-            icon={CalendarDays}
-            color="#CA8A38"
-            bgColor="#FFF7E8"
+            key={q.key}
+            title={q.title}
+            value={q.value}
+            icon={q.icon}
+            color={q.color}
+            bgColor={q.bgColor}
+            subtitle={q.note}
+            onClick={() => setTabFilter(q.key)}
+            active={tabFilter === q.key}
           />
-          <StatCard
-            title="Upcoming"
-            value={upcomingCount}
-            icon={Clock}
-            color="#8B5CF6"
-            bgColor="#F3E8FF"
-          />
-          <StatCard
-            title="Published"
-            value={publishedCount}
-            icon={CheckCircle}
-            color="#059669"
-            bgColor="#ECFDF5"
-          />
-          <StatCard
-            title="Registrations"
-            value={totalRegistrationsAllEvents}
-            icon={Users}
-            color="#2563EB"
-            bgColor="#EFF6FF"
-          />
-        </div>
-
-        {/* Event Management Card */}
-        <div className="admin-card">
-          <div className="admin-card__header">
-            <div>
-              <h3 className="admin-card__title">Event Management</h3>
-              <p style={{ fontSize: '13px', color: '#667085', margin: '2px 0 0' }}>View and manage all Academy events.</p>
-            </div>
-            <span style={{ fontSize: '12px', fontWeight: '800', backgroundColor: '#FFF7E8', color: '#CA8A38', padding: '4px 12px', borderRadius: '12px' }}>
-              {filteredEvents.length} Events
-            </span>
-          </div>
-
-          <div className="admin-card__body">
-            {/* Search Bar */}
-            <div style={{ position: 'relative', width: '100%', marginBottom: '20px' }}>
-              <Search
-                size={18}
-                style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }}
-              />
-              <input
-                type="text"
-                placeholder="Search events by title, category, city or venue..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="admin-input"
-                style={{ paddingLeft: '44px' }}
-              />
-            </div>
-
-            {/* Quick Filter Tabs */}
-            <div className="admin-tabs">
-              {['All', 'Upcoming', 'Past', 'Drafts'].map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setTabFilter(tab)}
-                  className={`admin-tab-btn ${tabFilter === tab ? 'active' : ''}`}
-                >
-                  {tab === 'All' ? 'All Events' : tab}
-                </button>
-              ))}
-            </div>
-
-            {/* Secondary Filter Controls */}
-            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '20px' }}>
-              <select
-                value={categoryFilter}
-                onChange={(e) => setCategoryFilter(e.target.value)}
-                className="admin-select"
-                style={{ width: 'auto', height: '38px', fontSize: '13px' }}
-              >
-                <option value="All">Category ▾</option>
-                {EVENT_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>{cat}</option>
-                ))}
-              </select>
-
-              <select
-                value={modeFilter}
-                onChange={(e) => setModeFilter(e.target.value)}
-                className="admin-select"
-                style={{ width: 'auto', height: '38px', fontSize: '13px' }}
-              >
-                <option value="All">Mode ▾</option>
-                <option value="offline">Offline</option>
-                <option value="online">Online</option>
-                <option value="hybrid">Hybrid</option>
-              </select>
-
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="admin-select"
-                style={{ width: 'auto', height: '38px', fontSize: '13px' }}
-              >
-                <option value="All">Status ▾</option>
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="cancelled">Cancelled</option>
-                <option value="completed">Completed</option>
-              </select>
-
-              {(categoryFilter !== 'All' || modeFilter !== 'All' || statusFilter !== 'All' || searchQuery || tabFilter !== 'All') && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery('');
-                    setTabFilter('All');
-                    setCategoryFilter('All');
-                    setModeFilter('All');
-                    setStatusFilter('All');
-                  }}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#EF4444',
-                    fontSize: '13px',
-                    fontWeight: '700',
-                    cursor: 'pointer'
-                  }}
-                >
-                  Clear Filters
-                </button>
-              )}
-            </div>
-
-            {/* Table */}
-            <div style={{ overflowX: 'auto' }}>
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Event</th>
-                    <th>Date</th>
-                    <th>Category</th>
-                    <th>Location</th>
-                    <th>Registrations</th>
-                    <th>Status</th>
-                    <th style={{ textAlign: 'right' }}>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredEvents.length === 0 ? (
-                    <tr>
-                      <td colSpan="7" style={{ padding: '40px 20px', textAlign: 'center', color: '#667085' }}>
-                        No events found matching your criteria.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredEvents.map((evt) => {
-                      const regCount = getRegistrationCount(evt.id, evt.title);
-                      return (
-                        <tr key={evt.id}>
-                          {/* Event Column */}
-                          <td>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                              <div style={{ width: '52px', height: '52px', borderRadius: '10px', overflow: 'hidden', backgroundColor: '#0A2347', flexShrink: 0 }}>
-                                <img
-                                  src={evt.image}
-                                  alt={evt.title}
-                                  onError={(e) => { e.currentTarget.src = '/assets/images/blog/blog-positive-psychology.png'; }}
-                                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                                />
-                              </div>
-                              <div>
-                                <Link to={`/admin/events/${evt.id}/edit`} style={{ fontWeight: '700', color: '#0A2347', textDecoration: 'none', fontSize: '14.5px' }}>
-                                  {evt.title}
-                                </Link>
-                                <div style={{ fontSize: '12px', color: '#667085', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                  <span>{evt.id}</span>
-                                  {evt.featured && (
-                                    <span style={{ fontSize: '10px', fontWeight: '800', backgroundColor: '#FFF7E8', color: '#CA8A38', padding: '1px 6px', borderRadius: '4px' }}>
-                                      Featured
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          </td>
-
-                          {/* Date */}
-                          <td>
-                            <div style={{ fontWeight: '700', color: '#0A2347', fontSize: '13.5px' }}>
-                              {formatDate(evt.date)}
-                            </div>
-                            <div style={{ fontSize: '12px', color: '#667085', marginTop: '2px' }}>
-                              {formatEventTimeRange(evt.startTime, evt.endTime, evt.timeDisplay)}
-                            </div>
-                          </td>
-
-                          {/* Category */}
-                          <td>
-                            <span style={{ backgroundColor: '#FAF8F3', color: '#1E293B', padding: '4px 10px', borderRadius: '6px', fontSize: '12.5px', fontWeight: '600', border: '1px solid #E5E7EB' }}>
-                              {evt.category}
-                            </span>
-                          </td>
-
-                          {/* Location */}
-                          <td>
-                            <div style={{ fontWeight: '600', color: '#0A2347', fontSize: '13px' }}>
-                              {evt.mode === 'Online' ? 'Online Event' : evt.venue}
-                            </div>
-                            <div style={{ fontSize: '12px', color: '#667085' }}>
-                              {evt.mode === 'Online' ? 'Virtual Session' : `${evt.city}${evt.mode === 'Hybrid' ? ' + Online' : ''}`}
-                            </div>
-                          </td>
-
-                          {/* Registrations */}
-                          <td>
-                            <Link
-                              to={`/admin/events/${evt.id}/registrations`}
-                              style={{
-                                fontSize: '12.5px',
-                                fontWeight: '700',
-                                color: regCount > 0 ? '#CA8A38' : '#667085',
-                                textDecoration: 'none',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '6px'
-                              }}
-                            >
-                              <Users size={14} />
-                              <span>{evt.capacity ? `${regCount} / ${evt.capacity}` : `${regCount} Registrations`}</span>
-                            </Link>
-                          </td>
-
-                          {/* Status */}
-                          <td>
-                            <StatusBadge status={evt.status} />
-                          </td>
-
-                          {/* Actions Popover */}
-                          <td style={{ textAlign: 'right' }}>
-                            <ActionMenu
-                              items={[
-                                { label: 'View Event', icon: Eye, to: `/events/${evt.id}`, target: '_blank' },
-                                { label: 'Edit Event', icon: Edit, to: `/admin/events/${evt.id}/edit` },
-                                { label: 'View Registrations', icon: Users, to: `/admin/events/${evt.id}/registrations` },
-                                { label: 'Certificates', icon: Award, to: `/admin/events/${evt.id}/certificates` },
-                                { divider: true },
-                                {
-                                  label: evt.status === 'published' ? 'Unpublish Event' : 'Publish Event',
-                                  icon: Power,
-                                  onClick: () => handleTogglePublish(evt)
-                                },
-                                { label: 'Duplicate Event', icon: Copy, onClick: () => handleDuplicate(evt.id) },
-                                { divider: true },
-                                { label: 'Delete Event', icon: Trash2, danger: true, onClick: () => setDeleteModalId(evt.id) }
-                              ]}
-                            />
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+        ))}
+        <StatCard
+          title="Registrations"
+          value={totalRegistrationsAllEvents}
+          icon={Users}
+          color="#175CD3"
+          bgColor="#EFF8FF"
+          subtitle="across all events"
+        />
       </div>
 
-      {/* Delete Confirmation Modal */}
+      <section className="admin-card">
+        <div className="admin-toolbar">
+          <label className="admin-search">
+            <Search size={16} />
+            <input
+              type="search"
+              placeholder="Search title, category, city or venue"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="admin-input"
+              aria-label="Search events"
+            />
+          </label>
+          <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="admin-select" aria-label="Category">
+            <option value="All">All categories</option>
+            {EVENT_CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>{cat}</option>
+            ))}
+          </select>
+          <select value={modeFilter} onChange={(e) => setModeFilter(e.target.value)} className="admin-select" aria-label="Mode">
+            <option value="All">All modes</option>
+            <option value="offline">Offline</option>
+            <option value="online">Online</option>
+            <option value="hybrid">Hybrid</option>
+          </select>
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="admin-select" aria-label="Status">
+            <option value="All">All statuses</option>
+            <option value="draft">Draft</option>
+            <option value="published">Published</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="completed">Completed</option>
+          </select>
+          {filtersActive && (
+            <button type="button" className="admin-btn admin-btn--ghost admin-btn--sm evl-clear" onClick={clearFilters}>
+              <X size={14} /> Clear
+            </button>
+          )}
+          <span className="admin-toolbar__spacer" />
+          <span className="evl-count">{filteredEvents.length} of {events.length}</span>
+        </div>
+
+        {filteredEvents.length === 0 ? (
+          <EmptyState
+            bare
+            icon={CalendarDays}
+            title={events.length ? 'No events match these filters' : 'No events yet'}
+            description={events.length ? 'Try a different search or clear the filters.' : 'Create your first workshop or session.'}
+            action={events.length
+              ? <button type="button" className="admin-btn" onClick={clearFilters}>Clear filters</button>
+              : primaryAddButton}
+          />
+        ) : (
+          <div className="admin-table-wrap">
+            <table className="admin-table admin-table--actions admin-table--cards evt-table">
+              <thead>
+                <tr>
+                  <th>Event</th>
+                  <th>Time</th>
+                  <th>Location</th>
+                  <th>Registrations</th>
+                  <th>Status</th>
+                  <th><span className="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredEvents.map((evt) => {
+                  const regCount = getRegistrationCount(evt.id, evt.title);
+                  const dp = dateParts(evt.date);
+                  const isPast = evt.date < today || evt.status === 'completed';
+                  const pct = evt.capacity ? Math.min(100, Math.round((regCount / evt.capacity) * 100)) : 0;
+                  const location = evt.mode === 'Online'
+                    ? 'Online'
+                    : `${evt.venue || evt.city || '—'}${evt.mode === 'Hybrid' ? ' + online' : ''}`;
+                  return (
+                    <tr key={evt.id}>
+                      <td>
+                        <div className="evl-event">
+                          <span className={`evl-date${isPast ? ' is-past' : ''}`} title={`${dp.d} ${dp.m} ${dp.y}`} aria-hidden="true">
+                            <span className="evl-date__m">{dp.m}</span>
+                            <span className="evl-date__d">{dp.d}</span>
+                          </span>
+                          <div style={{ minWidth: 0 }}>
+                            <Link to={`/admin/events/${evt.id}/edit`} className="evl-title admin-clamp-2">{evt.title}</Link>
+                            <div className="evl-sub">
+                              <span>{dp.d} {dp.m} {dp.y}</span>
+                              <span className="evl-dot" aria-hidden="true" />
+                              <span>{evt.category}</span>
+                              <span className="evl-dot" aria-hidden="true" />
+                              <span>{evt.id}</span>
+                              {evt.featured && <><span className="evl-dot" aria-hidden="true" /><span className="evl-featured">Featured</span></>}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td data-label="Time" className="cell-nowrap cell-muted">
+                        {formatEventTimeRange(evt.startTime, evt.endTime, evt.timeDisplay)}
+                      </td>
+                      <td data-label="Location">
+                        <div>
+                          <div className="admin-clamp-2 evl-loc" title={location}>{location}</div>
+                          {evt.mode !== 'Online' && evt.city && evt.venue && (
+                            <div className="cell-sub">{evt.city}</div>
+                          )}
+                        </div>
+                      </td>
+                      <td data-label="Registrations">
+                        <Link to={`/admin/events/${evt.id}/registrations`} className="evl-reg" title="View registrations">
+                          <span className="evl-reg__num">
+                            {regCount}{evt.capacity ? <small> / {evt.capacity}</small> : <small> registered</small>}
+                          </span>
+                          {evt.capacity ? (
+                            <span className="evl-bar" aria-hidden="true"><span className={pct >= 100 ? 'is-full' : ''} style={{ width: `${pct}%` }} /></span>
+                          ) : null}
+                        </Link>
+                      </td>
+                      <td data-label="Status"><StatusBadge status={evt.status} /></td>
+                      <td>
+                        <div className="admin-row-actions">
+                          <Link to={`/admin/events/${evt.id}/edit`} className="admin-action-btn admin-action-btn--gold" title="Edit" aria-label={`Edit ${evt.title}`}>
+                            <Edit size={16} />
+                          </Link>
+                          <Link to={`/admin/events/${evt.id}/registrations`} className="admin-action-btn admin-action-btn--primary" title="Registrations" aria-label={`Registrations for ${evt.title}`}>
+                            <Users size={16} />
+                          </Link>
+                          <a href={`/events/${evt.id}`} target="_blank" rel="noopener noreferrer" className="admin-action-btn" title="View on site" aria-label={`View ${evt.title} on the site`}>
+                            <Eye size={16} />
+                          </a>
+                          <ActionMenu
+                            label={`More actions for ${evt.title}`}
+                            items={[
+                              { label: 'Certificates', icon: Award, to: `/admin/events/${evt.id}/certificates` },
+                              { label: evt.status === 'published' ? 'Unpublish' : 'Publish', icon: Power, onClick: () => handleTogglePublish(evt) },
+                              { label: 'Duplicate', icon: Copy, onClick: () => handleDuplicate(evt.id) },
+                              { divider: true },
+                              { label: 'Delete', icon: Trash2, danger: true, onClick: () => setDeleteModalId(evt.id) }
+                            ]}
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
       {deleteModalId && (
-        <div
-          onClick={() => setDeleteModalId(null)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(8, 35, 73, 0.6)',
-            zIndex: 99999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '20px'
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '16px',
-              padding: '30px',
-              maxWidth: '440px',
-              width: '100%',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.15)'
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', color: '#DC2626', marginBottom: '16px' }}>
-              <AlertTriangle size={28} />
-              <h3 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: '#0A2347' }}>Delete Event?</h3>
+        <div className="admin-modal-backdrop" onClick={() => setDeleteModalId(null)}>
+          <div className="admin-modal" role="alertdialog" aria-modal="true" aria-labelledby="evt-del-title" onClick={(e) => e.stopPropagation()}>
+            <div className="admin-modal__head evm-head">
+              <span className="evm-icon"><AlertTriangle size={20} /></span>
+              <h2 className="evm-title" id="evt-del-title">Delete this event?</h2>
             </div>
-            <p style={{ fontSize: '14px', color: '#667085', lineHeight: '1.6', marginBottom: '24px' }}>
-              This event will be permanently removed. This action cannot be undone.
-            </p>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-              <button
-                type="button"
-                className="btn-secondary-outline"
-                onClick={() => setDeleteModalId(null)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleDeleteConfirm}
-                style={{
-                  backgroundColor: '#DC2626',
-                  color: '#FFFFFF',
-                  border: 'none',
-                  padding: '10px 20px',
-                  borderRadius: '8px',
-                  fontSize: '14px',
-                  fontWeight: '700',
-                  cursor: 'pointer'
-                }}
-              >
-                Delete Event
+            <div className="admin-modal__body">
+              <p className="evm-text">
+                “{events.find((e) => e.id === deleteModalId)?.title || deleteModalId}” will be permanently removed. This can’t be undone.
+              </p>
+            </div>
+            <div className="admin-modal__foot">
+              <button type="button" className="admin-btn" onClick={() => setDeleteModalId(null)} autoFocus>Cancel</button>
+              <button type="button" className="admin-btn evm-danger-solid" onClick={handleDeleteConfirm}>
+                <Trash2 size={15} /> Delete event
               </button>
             </div>
           </div>

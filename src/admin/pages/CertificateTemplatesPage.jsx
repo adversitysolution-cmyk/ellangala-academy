@@ -3,9 +3,9 @@ import AdminLayout from '../components/AdminLayout';
 import EmptyState from '../components/EmptyState';
 import { certificateService } from '../services/certificateService';
 import { uploadService } from '../services/uploadService';
-import { Plus, Save, FileText } from 'lucide-react';
-
-const card = { backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '24px' };
+import StatusBadge from '../components/StatusBadge';
+import { Plus, Save, FileText, Pencil, Upload, Award } from 'lucide-react';
+import '../styles/pages/events.css';
 const PLACEHOLDERS = ['{{participant_name}}', '{{event_name}}', '{{event_date_text}}', '{{start_date}}', '{{end_date}}',
   '{{organization_name}}', '{{venue}}', '{{certificate_id}}', '{{issue_date}}', '{{verification_url}}'];
 
@@ -67,170 +67,243 @@ export default function CertificateTemplatesPage() {
     setSaving(false);
   };
 
+  const copyPlaceholder = (p) => { try { navigator.clipboard.writeText(p); } catch { /* ignore */ } };
+  const isOverlay = form?.renderMode === 'overlay';
+
   return (
     <AdminLayout
-      title="Certificate Templates"
-      subtitle="Reusable certificate design + content. Event name and dates are filled in automatically at generation."
-      action={!form && <button type="button" className="btn-primary-gold" onClick={() => setForm({ ...EMPTY })}><Plus size={16} /> New Template</button>}
+      title={form ? (form.id ? `Edit template: ${form.name || 'Untitled'}` : 'New certificate template') : 'Certificate templates'}
+      subtitle={form
+        ? 'Event name and dates are filled in automatically when certificates are generated.'
+        : 'Reusable certificate designs. Pick one per event on its Certificates page.'}
+      action={!form && <button type="button" className="admin-btn admin-btn--primary" onClick={() => setForm({ ...EMPTY })}><Plus size={16} /> New template</button>}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '820px' }}>
-        {error && <div style={{ ...card, color: '#DC2626', padding: '12px 20px' }}>{error}</div>}
+      {error && <div className="evc-alert evc-alert--error" style={{ marginBottom: 16 }} role="alert">{error}</div>}
 
-        {form ? (
-          <div style={card}>
-            <h3 style={{ margin: '0 0 16px', fontWeight: 800, color: '#0A2347' }}>{form.id ? 'Edit' : 'New'} Template</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
-              {[
-                ['name', 'Template Name'], ['organizationName', 'Organization / Academy Name'],
-                ['signatoryName', 'Signatory Name'], ['signatoryTitle', 'Signatory Title'],
-                ['address', 'Address'], ['headingText', 'Certificate Heading']
-              ].map(([k, label]) => (
-                <label key={k} style={{ fontSize: '13px', fontWeight: 700, color: '#334155' }}>
-                  {label}
-                  <input className="admin-input" style={{ marginTop: '4px' }} value={form[k] || ''} onChange={(e) => set(k, e.target.value)} />
-                </label>
-              ))}
-            </div>
-
-            <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#334155', marginTop: '14px' }}>
-              Body Text
-              <textarea className="admin-textarea" rows={4} style={{ marginTop: '4px' }} value={form.bodyText} onChange={(e) => set('bodyText', e.target.value)} />
-            </label>
-            <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#334155', marginTop: '14px' }}>
-              Qualifications (optional, shown below the seal)
-              <textarea className="admin-textarea" rows={2} maxLength={200} style={{ marginTop: '4px' }} value={form.qualifications || ''} onChange={(e) => set('qualifications', e.target.value)} />
-            </label>
-            <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '6px' }}>
-              Placeholders: {PLACEHOLDERS.map((p) => <code key={p} style={{ background: '#F1F5F9', padding: '1px 5px', borderRadius: '4px', marginRight: '4px' }}>{p}</code>)}
-            </div>
-
-            <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#334155', marginTop: '16px' }}>
-              Render mode
-              <select className="admin-select" style={{ marginTop: '4px' }} value={form.renderMode || 'classic'} onChange={(e) => set('renderMode', e.target.value)}>
-                <option value="classic">Classic — generate the layout (uses the fields above)</option>
-                <option value="overlay">Overlay — stamp onto an uploaded blank design</option>
-              </select>
-            </label>
-            {form.renderMode === 'overlay' && (
-              <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '6px' }}>
-                Upload a <strong>blank</strong> version of your certificate as the <strong>Background</strong>
-                (PNG/JPG, A4 portrait) — frame, logos, headings, the “Mr./Ms.” line and signature, but
-                <strong> no participant name, programme name or dates</strong>. Those are stamped on per event:
-                participant name, the body sentence (below), a QR code and the certificate number. Tune
-                positions in PDF points (blank = default); generate one test and adjust.
-              </div>
-            )}
-            {form.renderMode === 'overlay' && (
-              <div style={{ marginTop: '12px' }}>
-                <div style={{ fontSize: '13px', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>
-                  Body lines (overlay) — stacked &amp; centred; the 2nd line prints in gold
-                </div>
-                {[
-                  ['body.pre', 'has successfully completed the'],
-                  ['body.title', '“{{event_name}}”'],
-                  ['body.mid', 'course at {{organization_name}},'],
-                  ['body.post', '{{event_date_text}}.']
-                ].map(([path, ph]) => (
-                  <input
-                    key={path} className="admin-input" style={{ marginBottom: '6px' }}
-                    placeholder={ph}
-                    value={getPath(form.overlayConfig, path) ?? ''}
-                    onChange={(e) => set('overlayConfig', setPath(form.overlayConfig, path, e.target.value || ''))}
-                  />
-                ))}
-              </div>
-            )}
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginTop: '16px' }}>
-              {[['logoUrl', 'Logo'], ['signatureUrl', 'Signature'], ['sealUrl', 'Seal'], ['backgroundUrl', form.renderMode === 'overlay' ? 'Background (blank design — PDF or PNG)' : 'Background']].map(([k, label]) => {
-                const isBg = k === 'backgroundUrl' && form.renderMode === 'overlay';
-                return (
-                  <div key={k}>
-                    <div style={{ fontSize: '13px', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>{label}</div>
-                    {form[k] && !/\.pdf($|\?)/i.test(form[k])
-                      ? <img src={form[k]} alt={label} style={{ maxHeight: '48px', display: 'block', marginBottom: '4px' }} />
-                      : (form[k] ? <div style={{ fontSize: '11px', color: '#64748B', marginBottom: '4px' }}>PDF: {form[k].split('/').pop()}</div> : null)}
-                    <input type="file" accept={isBg ? 'image/*,application/pdf' : 'image/*'} onChange={(e) => uploadAsset(k, e.target.files?.[0])} style={{ fontSize: '12px' }} />
+      {form ? (
+        <>
+          <div className="admin-split">
+            <div className="admin-stack">
+              <section className="admin-card">
+                <div className="admin-card__header"><h2 className="admin-card__title">Details</h2></div>
+                <div className="admin-card__body">
+                  <div className="evf-grid evf-grid--2">
+                    {[
+                      ['name', 'Template name'], ['organizationName', 'Organization / academy name'],
+                      ['signatoryName', 'Signatory name'], ['signatoryTitle', 'Signatory title'],
+                      ['address', 'Address'], ['headingText', 'Certificate heading']
+                    ].map(([k, label]) => (
+                      <div className="admin-form-group" key={k}>
+                        <label className="admin-label" htmlFor={`ct-${k}`}>{label}{k === 'name' && <span className="evf-req"> *</span>}</label>
+                        <input id={`ct-${k}`} className="admin-input" value={form[k] || ''} onChange={(e) => set(k, e.target.value)} />
+                      </div>
+                    ))}
                   </div>
-                );
-              })}
+                </div>
+              </section>
+
+              <section className="admin-card">
+                <div className="admin-card__header"><h2 className="admin-card__title">Text</h2></div>
+                <div className="admin-card__body evf-fields">
+                  <div className="admin-form-group">
+                    <label className="admin-label" htmlFor="ct-body">Body text</label>
+                    <textarea id="ct-body" className="admin-textarea" rows={4} value={form.bodyText} onChange={(e) => set('bodyText', e.target.value)} />
+                  </div>
+                  <div className="admin-form-group">
+                    <label className="admin-label" htmlFor="ct-qual">Qualifications</label>
+                    <textarea id="ct-qual" className="admin-textarea" rows={2} maxLength={200} value={form.qualifications || ''} onChange={(e) => set('qualifications', e.target.value)} />
+                    <span className="admin-hint">Optional, shown below the seal.</span>
+                  </div>
+                  <div className="admin-form-group">
+                    <label className="admin-label" htmlFor="ct-mode">Render mode</label>
+                    <select id="ct-mode" className="admin-select" value={form.renderMode || 'classic'} onChange={(e) => set('renderMode', e.target.value)}>
+                      <option value="classic">Classic: generate the layout from these fields</option>
+                      <option value="overlay">Overlay: stamp onto an uploaded blank design</option>
+                    </select>
+                  </div>
+                  {isOverlay && (
+                    <div className="evc-alert evc-alert--info">
+                      Upload a <strong>blank</strong> version of your certificate as the <strong>Background</strong> (PNG/JPG, A4 portrait):
+                      frame, logos, headings, the “Mr./Ms.” line and signature, but <strong>no participant name, programme name or dates</strong>.
+                      Those are stamped on per event: participant name, the body lines below, a QR code and the certificate number.
+                      Positions are in PDF points (blank = default); generate one test and adjust.
+                    </div>
+                  )}
+                  {isOverlay && (
+                    <div className="admin-form-group">
+                      <span className="admin-label">Body lines (overlay)</span>
+                      <span className="admin-hint" style={{ marginTop: -2 }}>Stacked and centred; the 2nd line prints in gold.</span>
+                      {[
+                        ['body.pre', 'has successfully completed the'],
+                        ['body.title', '“{{event_name}}”'],
+                        ['body.mid', 'course at {{organization_name}},'],
+                        ['body.post', '{{event_date_text}}.']
+                      ].map(([path, ph]) => (
+                        <input
+                          key={path} className="admin-input"
+                          placeholder={ph}
+                          aria-label={`Body line ${path.split('.')[1]}`}
+                          value={getPath(form.overlayConfig, path) ?? ''}
+                          onChange={(e) => set('overlayConfig', setPath(form.overlayConfig, path, e.target.value || ''))}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              <section className="admin-card">
+                <div className="admin-card__header"><h2 className="admin-card__title">Images</h2></div>
+                <div className="admin-card__body">
+                  <div className="ct-assets">
+                    {[['logoUrl', 'Logo'], ['signatureUrl', 'Signature'], ['sealUrl', 'Seal'], ['backgroundUrl', isOverlay ? 'Background (blank design, PDF or PNG)' : 'Background']].map(([k, label]) => {
+                      const isBg = k === 'backgroundUrl' && isOverlay;
+                      const inputId = `ct-file-${k}`;
+                      return (
+                        <div key={k} className="ct-asset">
+                          <div className="ct-asset__preview">
+                            {form[k] && !/\.pdf($|\?)/i.test(form[k])
+                              ? <img src={form[k]} alt={label} />
+                              : <span>{form[k] ? `PDF: ${form[k].split('/').pop()}` : 'None'}</span>}
+                          </div>
+                          <div className="ct-asset__meta">
+                            <span className="admin-label">{label}</span>
+                            <label htmlFor={inputId} className="admin-btn admin-btn--sm"><Upload size={14} /> {form[k] ? 'Replace' : 'Upload'}</label>
+                            <input id={inputId} type="file" hidden accept={isBg ? 'image/*,application/pdf' : 'image/*'} onChange={(e) => uploadAsset(k, e.target.files?.[0])} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </section>
+
+              {isOverlay && (
+                <section className="admin-card">
+                  <div className="admin-card__header">
+                    <div>
+                      <h2 className="admin-card__title">Overlay positions</h2>
+                      <div className="admin-card__sub">PDF points from the top left. Leave blank to use the default shown.</div>
+                    </div>
+                  </div>
+                  <div className="admin-card__body evf-fields">
+                    <div className="ct-num-grid">
+                      {OVERLAY_FIELDS.map(([path, label, def]) => (
+                        <div className="admin-form-group" key={path}>
+                          <label className="admin-label" htmlFor={`ct-${path}`}>{label}</label>
+                          <input
+                            id={`ct-${path}`} className="admin-input" type="number" step="any"
+                            placeholder={String(def)}
+                            value={getPath(form.overlayConfig, path) ?? ''}
+                            onChange={(e) => set('overlayConfig', setPath(form.overlayConfig, path, e.target.value === '' ? '' : Number(e.target.value)))}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="admin-form-group">
+                      <span className="admin-label">Erase box</span>
+                      <span className="admin-hint">Only if the uploaded design still has old body text baked in: cover it with a box in the paper colour. Leave blank for a truly blank design.</span>
+                      <div className="ct-num-grid">
+                        {ERASE_FIELDS.map(([path, label]) => (
+                          <div className="admin-form-group" key={path}>
+                            <label className="admin-label" htmlFor={`ct-${path}`}>{label}</label>
+                            <input
+                              id={`ct-${path}`} className="admin-input" type="number" step="any"
+                              value={getPath(form.overlayConfig, path) ?? ''}
+                              onChange={(e) => set('overlayConfig', setPath(form.overlayConfig, path, e.target.value === '' ? '' : Number(e.target.value)))}
+                            />
+                          </div>
+                        ))}
+                        <div className="admin-form-group">
+                          <label className="admin-label" htmlFor="ct-erase-color">Erase colour</label>
+                          <input
+                            id="ct-erase-color" className="admin-input" placeholder="#FBFCFB"
+                            value={getPath(form.overlayConfig, 'erase.color') ?? ''}
+                            onChange={(e) => set('overlayConfig', setPath(form.overlayConfig, 'erase.color', e.target.value || ''))}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              )}
             </div>
 
-            {form.renderMode === 'overlay' && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px', marginTop: '14px' }}>
-                {OVERLAY_FIELDS.map(([path, label, def]) => (
-                  <label key={path} style={{ fontSize: '12px', fontWeight: 600, color: '#475569' }}>
-                    {label}
-                    <input
-                      className="admin-input" type="number" step="any" style={{ marginTop: '3px' }}
-                      placeholder={String(def)}
-                      value={getPath(form.overlayConfig, path) ?? ''}
-                      onChange={(e) => set('overlayConfig', setPath(form.overlayConfig, path, e.target.value === '' ? '' : Number(e.target.value)))}
-                    />
+            <aside className="admin-stack evf-side">
+              <section className="admin-card">
+                <div className="admin-card__header"><h2 className="admin-card__title">Availability</h2></div>
+                <div className="admin-card__body">
+                  <label className="evf-check" htmlFor="ct-active">
+                    <input id="ct-active" type="checkbox" checked={!!form.isActive} onChange={(e) => set('isActive', e.target.checked)} />
+                    <span>Active: can be chosen for events</span>
                   </label>
-                ))}
-              </div>
-            )}
-            {form.renderMode === 'overlay' && (
-              <div style={{ marginTop: '12px' }}>
-                <div style={{ fontSize: '11.5px', color: '#64748B', marginBottom: '6px' }}>
-                  <strong>Erase box</strong> — only if the uploaded design still has old body text baked in.
-                  Set X/Y/W/H (points) to cover it, and a paper colour to match. Leave blank for a truly blank design.
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '10px' }}>
-                  {ERASE_FIELDS.map(([path, label]) => (
-                    <label key={path} style={{ fontSize: '12px', fontWeight: 600, color: '#475569' }}>
-                      {label}
-                      <input
-                        className="admin-input" type="number" step="any" style={{ marginTop: '3px' }}
-                        value={getPath(form.overlayConfig, path) ?? ''}
-                        onChange={(e) => set('overlayConfig', setPath(form.overlayConfig, path, e.target.value === '' ? '' : Number(e.target.value)))}
-                      />
-                    </label>
+              </section>
+              <section className="admin-card">
+                <div className="admin-card__header">
+                  <div>
+                    <h2 className="admin-card__title">Placeholders</h2>
+                    <div className="admin-card__sub">Click one to copy it, then paste it into the text.</div>
+                  </div>
+                </div>
+                <div className="admin-card__body ct-placeholders">
+                  {PLACEHOLDERS.map((p) => (
+                    <button type="button" key={p} className="evc-code ct-ph" onClick={() => copyPlaceholder(p)} title="Copy">{p}</button>
                   ))}
-                  <label style={{ fontSize: '12px', fontWeight: 600, color: '#475569' }}>
-                    Erase colour
-                    <input
-                      className="admin-input" style={{ marginTop: '3px' }} placeholder="#FBFCFB"
-                      value={getPath(form.overlayConfig, 'erase.color') ?? ''}
-                      onChange={(e) => set('overlayConfig', setPath(form.overlayConfig, 'erase.color', e.target.value || ''))}
-                    />
-                  </label>
                 </div>
-              </div>
-            )}
-
-            <label style={{ fontSize: '13px', color: '#334155', display: 'flex', gap: '8px', alignItems: 'center', marginTop: '14px' }}>
-              <input type="checkbox" checked={!!form.isActive} onChange={(e) => set('isActive', e.target.checked)} /> Active (available for events)
-            </label>
-
-            <div style={{ display: 'flex', gap: '10px', marginTop: '18px' }}>
-              <button type="button" className="btn-primary-gold" onClick={save} disabled={saving}><Save size={15} /> {saving ? 'Saving…' : 'Save Template'}</button>
-              <button type="button" className="btn-secondary-outline" onClick={() => setForm(null)}>Cancel</button>
-            </div>
+              </section>
+            </aside>
           </div>
-        ) : templates.length === 0 ? (
-          <EmptyState title="No certificate template configured." description="Create a template to enable certificate generation for your events." />
-        ) : (
-          <div style={{ ...card, padding: 0, overflowX: 'auto' }}>
-            <table className="admin-table">
-              <thead><tr><th>Template</th><th>Organization</th><th>Active</th><th style={{ textAlign: 'right' }}>Actions</th></tr></thead>
+
+          <div className="admin-savebar">
+            <span className="admin-savebar__note">{form.id ? 'Editing an existing template' : 'New template'}</span>
+            <button type="button" className="admin-btn" onClick={() => setForm(null)}>Cancel</button>
+            <button type="button" className="admin-btn admin-btn--primary" onClick={save} disabled={saving}>
+              <Save size={15} /> {saving ? 'Saving…' : 'Save template'}
+            </button>
+          </div>
+        </>
+      ) : templates.length === 0 ? (
+        <EmptyState
+          icon={Award}
+          title="No certificate templates yet"
+          description="Create a template to enable certificate generation for your events."
+          action={<button type="button" className="admin-btn admin-btn--primary" onClick={() => setForm({ ...EMPTY })}><Plus size={16} /> New template</button>}
+        />
+      ) : (
+        <section className="admin-card">
+          <div className="admin-table-wrap">
+            <table className="admin-table admin-table--actions admin-table--cards evt-table">
+              <thead><tr><th>Template</th><th>Organization</th><th>Mode</th><th>Status</th><th><span className="visually-hidden">Actions</span></th></tr></thead>
               <tbody>
                 {templates.map((t) => (
                   <tr key={t.id}>
-                    <td style={{ fontWeight: 700, color: '#0A2347', display: 'flex', alignItems: 'center', gap: '8px' }}><FileText size={15} /> {t.name}</td>
-                    <td style={{ color: '#475569' }}>{t.organizationName}</td>
-                    <td>{t.isActive ? 'Yes' : 'No'}</td>
-                    <td style={{ textAlign: 'right' }}>
-                      <button type="button" className="btn-secondary-outline" style={{ padding: '4px 12px', fontSize: '12.5px' }} onClick={() => setForm(t)}>Edit</button>
+                    <td>
+                      <div className="evl-event" style={{ minWidth: 0 }}>
+                        <span className="admin-stat-card__icon" style={{ background: '#FBF3E6', color: '#B0752D', width: 34, height: 34 }} aria-hidden="true"><FileText size={16} /></span>
+                        <div>
+                          <div className="evr-person">{t.name}</div>
+                          {t.headingText && <div className="cell-sub">{t.headingText}</div>}
+                        </div>
+                      </div>
+                    </td>
+                    <td data-label="Organization" className="cell-muted">{t.organizationName || '—'}</td>
+                    <td data-label="Mode"><span className="admin-chip">{t.renderMode === 'overlay' ? 'Overlay' : 'Classic'}</span></td>
+                    <td data-label="Status"><StatusBadge status={t.isActive ? 'published' : 'draft'} /></td>
+                    <td>
+                      <div className="admin-row-actions">
+                        <button type="button" className="admin-btn admin-btn--sm" onClick={() => setForm(t)} aria-label={`Edit ${t.name}`}>
+                          <Pencil size={14} /> Edit
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        )}
-      </div>
+        </section>
+      )}
     </AdminLayout>
   );
 }

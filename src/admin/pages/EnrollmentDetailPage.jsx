@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import AdminLayout from '../components/AdminLayout';
 import StatusBadge from '../components/StatusBadge';
+import EmptyState from '../components/EmptyState';
+import '../styles/pages/people.css';
 import { enrollmentService } from '../services/enrollmentService';
-import { ArrowLeft, Save, User, Phone, Mail, MapPin, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Save, Phone, Mail, MapPin, CheckCircle2, ClipboardList } from 'lucide-react';
 
 function formatDate(dateStr) {
   if (!dateStr) return '-';
@@ -34,144 +36,131 @@ export default function EnrollmentDetailPage() {
 
   if (!enrollment) {
     return (
-      <AdminLayout title="Enrollment Details" subtitle="Record not found">
-        <div className="admin-card" style={{ padding: '40px', textAlign: 'center' }}>
-          <h3>Enrollment Record Not Found</h3>
-          <p style={{ color: '#667085', margin: '12px 0 20px' }}>The requested enrollment ID could not be found.</p>
-          <Link to="/admin/enrollments" className="btn-primary-gold">Back to Enrollments</Link>
-        </div>
+      <AdminLayout title="Enrollment not found">
+        <EmptyState
+          icon={ClipboardList}
+          title="This enrollment could not be found"
+          description="It may have been deleted, or the link is wrong."
+          action={<Link to="/admin/enrollments" className="admin-btn"><ArrowLeft size={16} /> Back to enrollments</Link>}
+        />
       </AdminLayout>
     );
   }
 
   const handleSave = async () => {
     await enrollmentService.updateEnrollmentStatus(enrollment.id, status, internalNotes);
-    setToastMessage('Enrollment record updated successfully.');
+    setEnrollment((prev) => ({ ...prev, status, internalNotes }));
+    setToastMessage('Saved.');
     setTimeout(() => setToastMessage(''), 3000);
   };
 
+  const dirty = status !== (enrollment.status || 'New') || internalNotes !== (enrollment.internalNotes || '');
+
   return (
     <AdminLayout
-      title={`Enrollment: ${enrollment.id}`}
-      subtitle={`Submitted ${formatDate(enrollment.submittedAt)}`}
+      title={enrollment.fullName || 'Enrollment'}
+      subtitle={`${enrollment.id} · received ${formatDate(enrollment.submittedAt)}`}
+      action={<StatusBadge status={status} />}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '1000px' }}>
-        {/* Toast Notification */}
-        {toastMessage && (
-          <div
-            style={{
-              position: 'fixed',
-              top: '84px',
-              right: '32px',
-              backgroundColor: '#047857',
-              color: '#FFFFFF',
-              padding: '12px 20px',
-              borderRadius: '8px',
-              boxShadow: '0 10px 25px rgba(0,0,0,0.15)',
-              zIndex: 99999,
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              fontWeight: '700',
-              fontSize: '14px'
-            }}
-          >
-            <CheckCircle2 size={18} />
-            <span>{toastMessage}</span>
-          </div>
-        )}
-
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Link to="/admin/enrollments" className="btn-secondary-outline">
-            <ArrowLeft size={16} />
-            <span>Back to All Enrollments</span>
-          </Link>
-          <StatusBadge status={status} />
+      {toastMessage && (
+        <div
+          role="status"
+          style={{
+            position: 'fixed', top: 68, right: 24, zIndex: 1300,
+            display: 'flex', alignItems: 'center', gap: 8,
+            padding: '10px 14px', borderRadius: 10,
+            background: 'var(--admin-navy-dark)', color: '#fff',
+            fontSize: 13.5, fontWeight: 600, boxShadow: 'var(--admin-shadow-lg)'
+          }}
+        >
+          <CheckCircle2 size={17} color="#75E0A7" />
+          <span>{toastMessage}</span>
         </div>
+      )}
 
-        <div className="row gy-4">
-          {/* Contact Information Card */}
-          <div className="col-md-6">
-            <div className="admin-card" style={{ height: '100%' }}>
-              <div className="admin-card__header">
-                <h3 className="admin-card__title">Contact Information</h3>
-              </div>
-              <div className="admin-card__body" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <User size={18} style={{ color: '#CA8A38' }} />
-                  <div>
-                    <div style={{ fontSize: '12px', color: '#667085', fontWeight: '700' }}>FULL NAME</div>
-                    <div style={{ fontSize: '15px', fontWeight: '700', color: '#0A2347' }}>{enrollment.fullName}</div>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <Phone size={18} style={{ color: '#CA8A38' }} />
-                  <div>
-                    <div style={{ fontSize: '12px', color: '#667085', fontWeight: '700' }}>PHONE NUMBER</div>
-                    <div style={{ fontSize: '15px', fontWeight: '700', color: '#0A2347' }}>{enrollment.phone}</div>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <Mail size={18} style={{ color: '#CA8A38' }} />
-                  <div>
-                    <div style={{ fontSize: '12px', color: '#667085', fontWeight: '700' }}>EMAIL ADDRESS</div>
-                    <div style={{ fontSize: '15px', fontWeight: '700', color: '#0A2347' }}>{enrollment.email}</div>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <MapPin size={18} style={{ color: '#CA8A38' }} />
-                  <div>
-                    <div style={{ fontSize: '12px', color: '#667085', fontWeight: '700' }}>CITY / LOCATION</div>
-                    <div style={{ fontSize: '15px', fontWeight: '700', color: '#0A2347' }}>{enrollment.city || '-'}</div>
-                  </div>
-                </div>
-              </div>
+      <div className="people-detail-grid">
+        <div className="admin-stack">
+          <section className="admin-card">
+            <div className="admin-card__header">
+              <h2 className="admin-card__title">Enquiry</h2>
+              <span className="admin-chip">{enrollment.type || enrollment.sourceType || 'Workshop'}</span>
             </div>
-          </div>
-
-          {/* Interested Program & Message */}
-          <div className="col-md-6">
-            <div className="admin-card" style={{ height: '100%' }}>
-              <div className="admin-card__header">
-                <h3 className="admin-card__title">Interested Program / Service</h3>
-              </div>
-              <div className="admin-card__body" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <div>
-                  <div style={{ fontSize: '12px', color: '#667085', fontWeight: '700' }}>PROGRAM / EVENT</div>
-                  <div style={{ fontSize: '16px', fontWeight: '800', color: '#0A2347', marginTop: '4px' }}>
-                    {enrollment.interest || enrollment.program}
-                  </div>
+            <div className="admin-card__body">
+              <dl className="people-facts">
+                <div className="people-facts--wide">
+                  <dt>Program / event</dt>
+                  <dd style={{ fontWeight: 600 }}>{enrollment.interest || enrollment.program || '—'}</dd>
                 </div>
-
-                <div>
-                  <div style={{ fontSize: '12px', color: '#667085', fontWeight: '700' }}>ENQUIRY TYPE</div>
-                  <span style={{ backgroundColor: '#FAF8F3', color: '#0A2347', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', border: '1px solid #E5E7EB', display: 'inline-block', marginTop: '4px' }}>
-                    {enrollment.type || enrollment.sourceType || 'Workshop'}
-                  </span>
-                </div>
-
-                {enrollment.message && (
-                  <div>
-                    <div style={{ fontSize: '12px', color: '#667085', fontWeight: '700' }}>CUSTOMER MESSAGE</div>
-                    <div style={{ backgroundColor: '#FAF8F3', padding: '14px', borderRadius: '8px', border: '1px solid #E5E7EB', fontSize: '14px', color: '#334155', marginTop: '4px', fontStyle: 'italic' }}>
-                      "{enrollment.message}"
+                {Number(enrollment.amount) > 0 && (
+                  <>
+                    <div>
+                      <dt>Amount</dt>
+                      <dd>₹{enrollment.amount}</dd>
                     </div>
+                    <div>
+                      <dt>Payment</dt>
+                      <dd style={{ color: enrollment.paymentStatus === 'Paid' ? 'var(--admin-green)' : 'var(--admin-amber)', fontWeight: 600 }}>
+                        {enrollment.paymentStatus || '—'}
+                      </dd>
+                    </div>
+                  </>
+                )}
+                {enrollment.attendeesCount > 1 && (
+                  <div>
+                    <dt>Attendees</dt>
+                    <dd>{enrollment.attendeesCount}</dd>
                   </div>
+                )}
+              </dl>
+              {enrollment.message && (
+                <div style={{ marginTop: 16 }}>
+                  <h3 className="people-section-label">Message</h3>
+                  <p className="people-message">{enrollment.message}</p>
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className="admin-card">
+            <div className="admin-card__header">
+              <h2 className="admin-card__title">Contact</h2>
+              <div className="people-quick-contact">
+                {enrollment.phone && (
+                  <a href={`tel:${enrollment.phone}`} className="admin-btn admin-btn--sm"><Phone size={14} /> Call</a>
+                )}
+                {enrollment.email && (
+                  <a href={`mailto:${enrollment.email}`} className="admin-btn admin-btn--sm"><Mail size={14} /> Email</a>
                 )}
               </div>
             </div>
-          </div>
+            <div className="admin-card__body">
+              <dl className="people-facts">
+                <div>
+                  <dt>Phone</dt>
+                  <dd>{enrollment.phone || '—'}</dd>
+                </div>
+                <div>
+                  <dt>Email</dt>
+                  <dd>{enrollment.email || '—'}</dd>
+                </div>
+                <div>
+                  <dt>City</dt>
+                  <dd><span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><MapPin size={14} color="var(--admin-text-faint)" />{enrollment.city || '—'}</span></dd>
+                </div>
+              </dl>
+            </div>
+          </section>
         </div>
 
-        {/* Status & Internal Notes Card */}
-        <div className="admin-card">
+        <section className="admin-card" style={{ position: 'sticky', top: 72 }}>
           <div className="admin-card__header">
-            <h3 className="admin-card__title">Status &amp; Internal Notes</h3>
+            <h2 className="admin-card__title">Follow-up</h2>
           </div>
-          <div className="admin-card__body" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            <div className="admin-form-group" style={{ maxWidth: '300px' }}>
-              <label className="admin-label">Update Enquiry Status</label>
+          <div className="admin-card__body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div className="admin-form-group">
+              <label className="admin-label" htmlFor="enr-status">Status</label>
               <select
+                id="enr-status"
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
                 className="admin-select"
@@ -185,28 +174,23 @@ export default function EnrollmentDetailPage() {
             </div>
 
             <div className="admin-form-group">
-              <label className="admin-label">Internal Notes (Visible only to Admin)</label>
+              <label className="admin-label" htmlFor="enr-notes">Internal notes</label>
               <textarea
-                rows={4}
-                placeholder="Add notes about calls, email responses, follow-up dates..."
+                id="enr-notes"
+                rows={6}
+                placeholder="Calls, replies, next follow-up date…"
                 value={internalNotes}
                 onChange={(e) => setInternalNotes(e.target.value)}
                 className="admin-textarea"
               />
+              <span className="admin-hint">Only admins see these notes.</span>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <button
-                type="button"
-                className="btn-primary-gold"
-                onClick={handleSave}
-              >
-                <Save size={16} />
-                <span>Save Changes</span>
-              </button>
-            </div>
+            <button type="button" className="admin-btn admin-btn--primary" onClick={handleSave} disabled={!dirty}>
+              <Save size={16} /> Save changes
+            </button>
           </div>
-        </div>
+        </section>
       </div>
     </AdminLayout>
   );

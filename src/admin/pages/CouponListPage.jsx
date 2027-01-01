@@ -3,7 +3,19 @@ import AdminLayout from '../components/AdminLayout';
 import StatCard from '../components/StatCard';
 import ActionMenu from '../components/ActionMenu';
 import { couponService } from '../services/couponService';
-import { Plus, TicketPercent, CheckCircle, TrendingUp, Edit, Trash2, AlertTriangle } from 'lucide-react';
+import EmptyState from '../components/EmptyState';
+import { Plus, TicketPercent, CheckCircle, TrendingUp, Pencil, Trash2, PauseCircle } from 'lucide-react';
+import '../styles/pages/content-shop.css';
+
+// Active / inactive pill (StatusBadge has no on/off state).
+function ActiveBadge({ active }) {
+  return (
+    <span className={`status-badge ${active ? 'status-published' : 'status-draft'}`}>
+      <span className="status-badge__dot" />
+      <span>{active ? 'Active' : 'Inactive'}</span>
+    </span>
+  );
+}
 
 const BLANK = {
   code: '', type: 'percent', value: '', minSubtotal: '', maxDiscount: '',
@@ -82,185 +94,178 @@ export default function CouponListPage() {
 
   const discountLabel = (c) => (c.type === 'fixed' ? `₹${c.value} off` : `${c.value}% off`);
 
+  const today = new Date().toISOString().slice(0, 10);
+  const isExpired = (c) => Boolean(c.expiresAt) && c.expiresAt < today;
+  const deleting = coupons.find((c) => c.id === deleteId);
+
   return (
     <AdminLayout
       title="Coupons"
-      subtitle="Create and manage discount codes for the book shop checkout."
+      subtitle="Discount codes for the book shop checkout."
       action={
-        <button className="btn-primary-gold" onClick={openNew}>
-          <Plus size={18} />
-          <span>Add Coupon</span>
+        <button type="button" className="admin-btn admin-btn--primary" onClick={openNew}>
+          <Plus size={16} /> New coupon
         </button>
       }
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px' }}>
-          <StatCard title="Total Coupons" value={coupons.length} icon={TicketPercent} color="#CA8A38" bgColor="#FFF7E8" />
-          <StatCard title="Active" value={activeCount} icon={CheckCircle} color="#059669" bgColor="#ECFDF5" />
-          <StatCard title="Total Redemptions" value={totalRedemptions} icon={TrendingUp} color="#8B5CF6" bgColor="#F3E8FF" />
-        </div>
+      <div className="admin-stats-grid">
+        <StatCard title="All coupons" value={coupons.length} icon={TicketPercent} color="#B0752D" bgColor="#FBF3E6" />
+        <StatCard title="Active" value={activeCount} icon={CheckCircle} color="#067647" bgColor="#ECFDF3" />
+        <StatCard title="Times redeemed" value={totalRedemptions} icon={TrendingUp} color="#5925DC" bgColor="#F4F3FF" />
+      </div>
 
-        <div className="admin-card">
-          <div className="admin-card__header">
-            <h3 className="admin-card__title">Discount Codes</h3>
-            <span style={{ fontSize: '12px', fontWeight: '800', backgroundColor: '#FFF7E8', color: '#CA8A38', padding: '4px 12px', borderRadius: '12px' }}>
-              {coupons.length} Coupons
-            </span>
-          </div>
-          <div className="admin-card__body">
-            <div style={{ overflowX: 'auto' }}>
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Code</th>
-                    <th>Discount</th>
-                    <th>Min. Cart</th>
-                    <th>Used</th>
-                    <th>Expires</th>
-                    <th>Status</th>
-                    <th style={{ textAlign: 'right' }}>Actions</th>
+      <div className="admin-card">
+        {coupons.length === 0 ? (
+          <EmptyState
+            bare
+            icon={TicketPercent}
+            title="No coupons yet"
+            description="Use “New coupon” to create a code such as WELCOME10 for a checkout discount."
+          />
+        ) : (
+          <div className="admin-table-wrap">
+            <table className="admin-table admin-table--actions admin-table--cards cs-cards">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Discount</th>
+                  <th>Min. cart</th>
+                  <th>Used</th>
+                  <th>Expires</th>
+                  <th>Status</th>
+                  <th><span className="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {coupons.map((c) => (
+                  <tr key={c.id}>
+                    <td>
+                      <span className="cs-code">{c.code}</span>
+                      {c.description && <div className="cell-sub admin-clamp-1">{c.description}</div>}
+                    </td>
+                    <td data-label="Discount" className="cell-nowrap">
+                      <span className="cs-strong">{discountLabel(c)}</span>
+                      {c.type === 'percent' && c.maxDiscount > 0 && <span className="cs-muted"> · max ₹{c.maxDiscount}</span>}
+                    </td>
+                    <td data-label="Min. cart" className="cs-num">{c.minSubtotal > 0 ? `₹${c.minSubtotal}` : <span className="cs-muted">None</span>}</td>
+                    <td data-label="Used" className="cs-num">{c.usedCount || 0}{c.usageLimit > 0 ? <span className="cs-muted"> / {c.usageLimit}</span> : ''}</td>
+                    <td data-label="Expires" className="cell-nowrap">
+                      {c.expiresAt ? (isExpired(c) ? <span className="cs-stock-out">Expired {c.expiresAt}</span> : c.expiresAt) : <span className="cs-muted">Never</span>}
+                    </td>
+                    <td data-label="Status"><ActiveBadge active={c.active} /></td>
+                    <td>
+                      <div className="admin-row-actions">
+                        <button type="button" className="admin-action-btn admin-action-btn--gold" onClick={() => openEdit(c)} aria-label={`Edit ${c.code}`} title="Edit">
+                          <Pencil size={16} />
+                        </button>
+                        <ActionMenu
+                          label={`More actions for ${c.code}`}
+                          items={[
+                            { label: c.active ? 'Deactivate' : 'Activate', icon: c.active ? PauseCircle : CheckCircle, onClick: () => toggleActive(c) },
+                            { divider: true },
+                            { label: 'Delete', icon: Trash2, danger: true, onClick: () => setDeleteId(c.id) }
+                          ]}
+                        />
+                      </div>
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {coupons.length === 0 ? (
-                    <tr><td colSpan="7" style={{ padding: '40px 20px', textAlign: 'center', color: '#667085' }}>No coupons yet. Click “Add Coupon” to create one.</td></tr>
-                  ) : (
-                    coupons.map((c) => (
-                      <tr key={c.id}>
-                        <td>
-                          <div style={{ fontWeight: '700', color: '#0A2347', fontSize: '14px' }}>{c.code}</div>
-                          {c.description && <div style={{ fontSize: '12px', color: '#667085' }}>{c.description}</div>}
-                        </td>
-                        <td style={{ fontWeight: '600' }}>
-                          {discountLabel(c)}
-                          {c.type === 'percent' && c.maxDiscount > 0 && (
-                            <span style={{ fontSize: '12px', color: '#667085' }}> (max ₹{c.maxDiscount})</span>
-                          )}
-                        </td>
-                        <td>{c.minSubtotal > 0 ? `₹${c.minSubtotal}` : '—'}</td>
-                        <td>{c.usedCount}{c.usageLimit > 0 ? ` / ${c.usageLimit}` : ''}</td>
-                        <td>{c.expiresAt || '—'}</td>
-                        <td>
-                          <span style={{
-                            fontSize: '12px', fontWeight: '700', padding: '3px 10px', borderRadius: '10px',
-                            backgroundColor: c.active ? '#ECFDF5' : '#FEF2F2',
-                            color: c.active ? '#059669' : '#DC2626'
-                          }}>
-                            {c.active ? 'Active' : 'Inactive'}
-                          </span>
-                        </td>
-                        <td style={{ textAlign: 'right' }}>
-                          <ActionMenu
-                            items={[
-                              { label: 'Edit', icon: Edit, onClick: () => openEdit(c) },
-                              { label: c.active ? 'Deactivate' : 'Activate', icon: CheckCircle, onClick: () => toggleActive(c) },
-                              { divider: true },
-                              { label: 'Delete', icon: Trash2, danger: true, onClick: () => setDeleteId(c.id) }
-                            ]}
-                          />
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
+        )}
       </div>
 
       {formOpen && (
-        <div onClick={() => setFormOpen(false)} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(8,35,73,0.6)', zIndex: 99999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div onClick={(e) => e.stopPropagation()} style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '28px', maxWidth: '520px', width: '100%', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 40px rgba(0,0,0,0.15)' }}>
-            <h3 style={{ fontSize: '20px', fontWeight: '800', margin: '0 0 20px', color: '#0A2347' }}>
-              {editing ? `Edit ${editing.code}` : 'New Coupon'}
-            </h3>
-            <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div>
-                <label className="admin-label">Coupon Code *</label>
-                <input className="admin-input" required value={form.code}
+        <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="coupon-form-title" onClick={() => setFormOpen(false)}>
+          <form className="admin-modal" style={{ maxWidth: 540 }} onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+            <div className="admin-modal__head">
+              <h2 id="coupon-form-title" className="cs-modal-title">{editing ? `Edit ${editing.code}` : 'New coupon'}</h2>
+            </div>
+            <div className="admin-modal__body cs-stack">
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="c-code">Code</label>
+                <input id="c-code" className="admin-input cs-mono" required value={form.code}
                   onChange={(e) => set('code', e.target.value.toUpperCase())}
                   placeholder="WELCOME10" style={{ textTransform: 'uppercase' }} />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div>
-                  <label className="admin-label">Type *</label>
-                  <select className="admin-select" value={form.type} onChange={(e) => set('type', e.target.value)}>
+              <div className="cs-row">
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="c-type">Type</label>
+                  <select id="c-type" className="admin-select" value={form.type} onChange={(e) => set('type', e.target.value)}>
                     <option value="percent">Percentage (%)</option>
                     <option value="fixed">Fixed amount (₹)</option>
                   </select>
                 </div>
-                <div>
-                  <label className="admin-label">{form.type === 'fixed' ? 'Amount (₹) *' : 'Percent (%) *'}</label>
-                  <input className="admin-input" required type="number" min="1" value={form.value}
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="c-value">{form.type === 'fixed' ? 'Amount (₹)' : 'Percent (%)'}</label>
+                  <input id="c-value" className="admin-input" required type="number" min="1" value={form.value}
                     onChange={(e) => set('value', e.target.value)} placeholder={form.type === 'fixed' ? '100' : '10'} />
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div>
-                  <label className="admin-label">Min. cart subtotal (₹)</label>
-                  <input className="admin-input" type="number" min="0" value={form.minSubtotal}
-                    onChange={(e) => set('minSubtotal', e.target.value)} placeholder="0 = none" />
+              <div className="cs-row">
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="c-min">Min. cart (₹)</label>
+                  <input id="c-min" className="admin-input" type="number" min="0" value={form.minSubtotal}
+                    onChange={(e) => set('minSubtotal', e.target.value)} placeholder="No minimum" />
                 </div>
-                <div>
-                  <label className="admin-label">Max discount (₹){form.type === 'fixed' ? ' — n/a' : ''}</label>
-                  <input className="admin-input" type="number" min="0" value={form.maxDiscount}
-                    onChange={(e) => set('maxDiscount', e.target.value)} placeholder="0 = no cap" disabled={form.type === 'fixed'} />
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="c-max">Max discount (₹)</label>
+                  <input id="c-max" className="admin-input" type="number" min="0" value={form.maxDiscount}
+                    onChange={(e) => set('maxDiscount', e.target.value)} placeholder={form.type === 'fixed' ? 'Not used for fixed' : 'No cap'} disabled={form.type === 'fixed'} />
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div>
-                  <label className="admin-label">Usage limit</label>
-                  <input className="admin-input" type="number" min="0" value={form.usageLimit}
-                    onChange={(e) => set('usageLimit', e.target.value)} placeholder="0 = unlimited" />
+              <div className="cs-row">
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="c-limit">Usage limit</label>
+                  <input id="c-limit" className="admin-input" type="number" min="0" value={form.usageLimit}
+                    onChange={(e) => set('usageLimit', e.target.value)} placeholder="Unlimited" />
                 </div>
-                <div>
-                  <label className="admin-label">Expires on</label>
-                  <input className="admin-input" type="date" value={form.expiresAt}
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="c-exp">Expires on</label>
+                  <input id="c-exp" className="admin-input" type="date" value={form.expiresAt}
                     onChange={(e) => set('expiresAt', e.target.value)} />
                 </div>
               </div>
 
-              <div>
-                <label className="admin-label">Description (internal)</label>
-                <input className="admin-input" value={form.description}
-                  onChange={(e) => set('description', e.target.value)} placeholder="Festive season offer" />
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="c-desc">Internal note</label>
+                <input id="c-desc" className="admin-input" value={form.description}
+                  onChange={(e) => set('description', e.target.value)} placeholder="e.g. Festive season offer" />
               </div>
 
-              <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', cursor: 'pointer' }}>
-                <input type="checkbox" checked={form.active} onChange={(e) => set('active', e.target.checked)} />
-                <span>Active (customers can use this code)</span>
+              <label className="cs-check" htmlFor="c-active">
+                <input id="c-active" type="checkbox" checked={form.active} onChange={(e) => set('active', e.target.checked)} />
+                <span><strong>Active</strong><span>Customers can use this code at checkout.</span></span>
               </label>
 
-              {formError && <p style={{ color: '#DC2626', fontSize: '13px', margin: 0 }}>{formError}</p>}
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '4px' }}>
-                <button type="button" className="btn-secondary-outline" onClick={() => setFormOpen(false)}>Cancel</button>
-                <button type="submit" className="btn-primary-gold" disabled={saving}>
-                  <span>{saving ? 'Saving…' : editing ? 'Save Changes' : 'Create Coupon'}</span>
-                </button>
-              </div>
-            </form>
-          </div>
+              {formError && <p className="cs-error" style={{ margin: 0 }}>{formError}</p>}
+            </div>
+            <div className="admin-modal__foot">
+              <button type="button" className="admin-btn" onClick={() => setFormOpen(false)}>Cancel</button>
+              <button type="submit" className="admin-btn admin-btn--primary" disabled={saving}>
+                {saving ? 'Saving…' : editing ? 'Save changes' : 'Create coupon'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
       {deleteId && (
-        <div onClick={() => setDeleteId(null)} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(8,35,73,0.6)', zIndex: 99999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div onClick={(e) => e.stopPropagation()} style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '30px', maxWidth: '440px', width: '100%' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', color: '#DC2626', marginBottom: '16px' }}>
-              <AlertTriangle size={28} />
-              <h3 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: '#0A2347' }}>Delete Coupon?</h3>
+        <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-coupon-title" onClick={() => setDeleteId(null)}>
+          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="admin-modal__head"><h2 id="delete-coupon-title" className="cs-modal-title">Delete this coupon?</h2></div>
+            <div className="admin-modal__body">
+              <p className="cs-modal-text">
+                Customers will no longer be able to use {deleting ? <span className="cs-code">{deleting.code}</span> : 'this code'}. This can’t be undone.
+              </p>
             </div>
-            <p style={{ fontSize: '14px', color: '#667085', lineHeight: '1.6', marginBottom: '24px' }}>
-              Customers will no longer be able to use this code. This cannot be undone.
-            </p>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-              <button type="button" className="btn-secondary-outline" onClick={() => setDeleteId(null)}>Cancel</button>
-              <button type="button" onClick={confirmDelete} style={{ backgroundColor: '#DC2626', color: '#FFFFFF', border: 'none', padding: '10px 20px', borderRadius: '8px', fontSize: '14px', fontWeight: '700', cursor: 'pointer' }}>Delete</button>
+            <div className="admin-modal__foot">
+              <button type="button" className="admin-btn" onClick={() => setDeleteId(null)}>Cancel</button>
+              <button type="button" className="admin-btn admin-btn--danger" onClick={confirmDelete}><Trash2 size={15} /> Delete coupon</button>
             </div>
           </div>
         </div>

@@ -22,8 +22,8 @@ export default function BlogCreatePage() {
 
   return (
     <AdminLayout
-      title="Create New Article"
-      subtitle="Publish new Positive Psychology insights, articles, and SEO metadata"
+      title="New article"
+      subtitle="Write, preview and publish a blog article."
     >
       <BlogForm onSubmit={handleSubmit} isSubmitting={isSubmitting} />
     </AdminLayout>

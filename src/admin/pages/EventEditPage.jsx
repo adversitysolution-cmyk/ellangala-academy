@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import AdminLayout from '../components/AdminLayout';
 import EventForm from '../components/EventForm';
+import EmptyState from '../components/EmptyState';
+import { CalendarX2, Loader2 } from 'lucide-react';
 import { eventService } from '../../features/events/services/eventService';
 
 export default function EventEditPage() {
@@ -29,28 +31,30 @@ export default function EventEditPage() {
 
   if (loading) {
     return (
-      <AdminLayout title="Edit Event">
-        <div style={{ backgroundColor: '#FFFFFF', padding: '40px', borderRadius: '12px', textAlign: 'center' }}>
-          <p style={{ color: '#64748B' }}>Loading event details...</p>
-        </div>
+      <AdminLayout title="Edit event">
+        <EmptyState icon={Loader2} title="Loading event…" description="" />
       </AdminLayout>
     );
   }
 
   if (!event) {
     return (
-      <AdminLayout title="Edit Event" subtitle="Event not found">
-        <div style={{ backgroundColor: '#FFFFFF', padding: '40px', borderRadius: '12px', textAlign: 'center' }}>
-          <h3>Event Not Found</h3>
-          <p style={{ color: '#64748B', margin: '12px 0 20px' }}>The requested event ID could not be found.</p>
-          <Link to="/admin/events" className="thm-btn">Back to Events</Link>
-        </div>
+      <AdminLayout title="Edit event">
+        <EmptyState
+          icon={CalendarX2}
+          title="Event not found"
+          description={`No event with the ID “${id}”. It may have been deleted.`}
+          action={<Link to="/admin/events" className="admin-btn">Back to events</Link>}
+        />
       </AdminLayout>
     );
   }
 
   return (
-    <AdminLayout title={`Edit: ${event.title}`} subtitle={`ID: ${event.id} • URL: /events/${event.id}`}>
+    <AdminLayout
+      title={event.title}
+      subtitle={<>Event {event.id} · <a href={`/events/${event.id}`} target="_blank" rel="noopener noreferrer" className="evr-link">ellangala.com/events/{event.id}</a></>}
+    >
       <EventForm initialData={event} onSubmit={handleSubmit} isEditing={true} />
     </AdminLayout>
   );

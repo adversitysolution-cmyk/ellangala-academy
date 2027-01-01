@@ -3,25 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import ReactQuill from 'react-quill-new';
 import DOMPurify from 'dompurify';
 import 'react-quill-new/dist/quill.snow.css';
-import {
-  FileText,
-  Globe,
-  Sparkles,
-  AlertTriangle,
-  ArrowLeft,
-  Check,
-  Eye,
-  Search,
-  Upload,
-  User,
-  Clock,
-  Tag
-} from 'lucide-react';
+import { Globe, AlertTriangle, Check, Eye, Search, Upload, ChevronDown } from 'lucide-react';
 import { siteConfig } from '../../seo/siteConfig';
 import { uploadService } from '../services/uploadService';
 import { normalizeArticleHtml } from '../../shared/articleHtml';
 import { blogEditorBody } from '../../shared/blogBody';
 import { ARTICLE_QUILL_MODULES as QUILL_MODULES } from './quillConfig';
+import '../styles/pages/content-shop.css';
 
 
 export default function BlogForm({ initialData = null, onSubmit, isSubmitting = false }) {
@@ -50,6 +38,7 @@ export default function BlogForm({ initialData = null, onSubmit, isSubmitting = 
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const fileInputRef = useRef(null);
+  const editorRef = useRef(null);
 
   useEffect(() => {
     if (initialData) {
@@ -137,59 +126,25 @@ export default function BlogForm({ initialData = null, onSubmit, isSubmitting = 
   const titleOverLimit = effectiveTitle.length > 60;
   const descOverLimit = effectiveDesc.length > 160;
 
+  const isNew = !initialData;
+  const submitLabel = isSubmitting
+    ? 'Saving…'
+    : formData.status === 'published'
+      ? (isNew ? 'Publish article' : 'Save & publish')
+      : (isNew ? 'Save article' : 'Save changes');
+
+
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: '1280px', margin: '0 auto' }}>
-      {/* Top Header Controls */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: '24px'
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => navigate('/admin/blogs')}
-          className="btn-secondary-outline"
-        >
-          <ArrowLeft size={16} /> Back to Blogs
-        </button>
-
-        <div style={{ display: 'flex', gap: '12px' }}>
-          <button
-            type="button"
-            onClick={() => navigate('/admin/blogs')}
-            className="btn-secondary-outline"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="btn-primary-gold"
-          >
-            <Check size={16} /> {isSubmitting ? 'Saving...' : (initialData ? 'Update Article' : 'Publish Article')}
-          </button>
-        </div>
-      </div>
-
-      <div className="blog-form-grid">
-        {/* Main Content Column */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          {/* Card 1: Article Main Info */}
+    <form onSubmit={handleSubmit}>
+      <div className="admin-split">
+        {/* Main column: the article itself */}
+        <div className="cs-stack cs-stack--lg">
           <div className="admin-card">
-            <div className="admin-card__header">
-              <div>
-                <div className="admin-card__title">Article Content</div>
-                <div className="admin-card__sub">Title, excerpt, and main body text</div>
-              </div>
-            </div>
-
-            <div className="admin-card__body" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              <div>
-                <label className="admin-label">Article Title</label>
+            <div className="admin-card__body cs-stack">
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="blog-title">Title</label>
                 <input
+                  id="blog-title"
                   type="text"
                   required
                   value={formData.title}
@@ -199,13 +154,12 @@ export default function BlogForm({ initialData = null, onSubmit, isSubmitting = 
                 />
               </div>
 
-              <div>
-                <label className="admin-label">URL Slug</label>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '13px', color: '#64748B', fontWeight: '600' }}>
-                    {siteConfig.url}/blog/
-                  </span>
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="blog-slug">URL</label>
+                <div className="cs-prefix">
+                  <span className="cs-prefix__text">{siteConfig.url.replace(/^https?:\/\//, '')}/blog/</span>
                   <input
+                    id="blog-slug"
                     type="text"
                     required
                     value={formData.slug}
@@ -216,21 +170,25 @@ export default function BlogForm({ initialData = null, onSubmit, isSubmitting = 
                 </div>
               </div>
 
-              <div>
-                <label className="admin-label">Short Excerpt / Summary</label>
+              <div className="admin-form-group">
+                <div className="cs-label-row">
+                  <label className="admin-label" htmlFor="blog-excerpt">Summary</label>
+                  <span className="cs-count">{formData.excerpt.length} chars</span>
+                </div>
                 <textarea
+                  id="blog-excerpt"
                   required
                   rows={3}
                   value={formData.excerpt}
                   onChange={(e) => handleChange('excerpt', e.target.value)}
-                  placeholder="A concise summary of the article displayed in listing cards and search previews..."
+                  placeholder="One or two sentences shown on blog cards and in search results."
                   className="admin-textarea"
                 />
               </div>
 
-              <div>
+              <div ref={editorRef}>
                 <div className="blog-editor__label-row">
-                  <label className="admin-label" style={{ margin: 0 }}>Full Content / Article Body</label>
+                  <label className="admin-label" style={{ margin: 0 }}>Article</label>
                   <div className="blog-editor__tabs" role="tablist" aria-label="Editor view">
                     <button type="button" role="tab" aria-selected={!showPreview} className={!showPreview ? 'is-active' : ''} onClick={() => setShowPreview(false)}>
                       Write
@@ -270,159 +228,111 @@ export default function BlogForm({ initialData = null, onSubmit, isSubmitting = 
             </div>
           </div>
 
-          {/* Card 2: Dynamic SEO & Metadata Section */}
+          {/* Search appearance */}
           <div className="admin-card">
-            <div
-              className="admin-card__header"
-              style={{ cursor: 'pointer' }}
+            <button
+              type="button"
+              className="admin-card__header cs-card-toggle"
+              aria-expanded={showSeoSection}
               onClick={() => setShowSeoSection(!showSeoSection)}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <Globe size={20} color="#CA8A38" />
-                <div>
-                  <div className="admin-card__title">Search Engine Optimization (SEO)</div>
-                  <div className="admin-card__sub">Customize SEO meta tags, OpenGraph preview & canonical settings</div>
-                </div>
-              </div>
-
-              <span style={{ fontSize: '12px', fontWeight: '700', color: '#CA8A38' }}>
-                {showSeoSection ? 'Hide SEO' : 'Edit SEO'}
+              <span className="cs-card-title-row">
+                <Globe size={18} />
+                <span>
+                  <span className="admin-card__title" style={{ display: 'block' }}>Search appearance</span>
+                  <span className="admin-card__sub" style={{ display: 'block' }}>How the article shows up on Google and when shared</span>
+                </span>
               </span>
-            </div>
+              <ChevronDown size={18} className="cs-chev" />
+            </button>
 
             {showSeoSection && (
-              <div className="admin-card__body" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                {/* Live Google Search Result Preview */}
-                <div
-                  style={{
-                    backgroundColor: '#F8FAFC',
-                    border: '1px solid #E2E8F0',
-                    borderRadius: '12px',
-                    padding: '16px',
-                    fontFamily: 'arial, sans-serif'
-                  }}
-                >
-                  <div style={{ fontSize: '12px', color: '#4D5156', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Search size={13} color="#4D5156" /> Google Search Preview
-                  </div>
-                  <div style={{ fontSize: '14px', color: '#202124', lineHeight: '1.3' }}>
-                    https://ellangala.com › insights › {effectiveSlug}
-                  </div>
-                  <div style={{ fontSize: '18px', color: '#1A0DAB', fontWeight: '500', margin: '4px 0', textDecoration: 'underline', cursor: 'pointer' }}>
-                    {effectiveTitle}
-                  </div>
-                  <div style={{ fontSize: '14px', color: '#4D5156', lineHeight: '1.4' }}>
-                    {effectiveDesc}
-                  </div>
+              <div className="admin-card__body cs-stack">
+                <div className="cs-serp">
+                  <div className="cs-serp__kicker"><Search size={12} /> Google preview</div>
+                  <div className="cs-serp__url">{effectiveUrl}</div>
+                  <div className="cs-serp__title">{effectiveTitle}</div>
+                  <div className="cs-serp__desc">{effectiveDesc}</div>
                 </div>
 
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <label className="admin-label">Custom SEO Title (Optional)</label>
-                    <span style={{ fontSize: '11px', color: titleOverLimit ? '#EF4444' : '#64748B' }}>
-                      {effectiveTitle.length} / 60 chars
-                    </span>
+                <div className="admin-form-group">
+                  <div className="cs-label-row">
+                    <label className="admin-label" htmlFor="seo-title">SEO title <span className="cs-muted" style={{ fontWeight: 400 }}>(optional)</span></label>
+                    <span className={`cs-count${titleOverLimit ? ' is-over' : ''}`}>{effectiveTitle.length} / 60</span>
                   </div>
                   <input
+                    id="seo-title"
                     type="text"
                     value={formData.seo.title}
                     onChange={(e) => handleSeoChange('title', e.target.value)}
-                    placeholder="Leave empty to use automatic title format"
+                    placeholder="Leave empty to use the article title"
                     className="admin-input"
                   />
-                  {titleOverLimit && (
-                    <div style={{ fontSize: '11px', color: '#EF4444', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <AlertTriangle size={12} /> SEO title may be too long for search result displays.
-                    </div>
-                  )}
+                  {titleOverLimit && <div className="cs-warn"><AlertTriangle size={12} /> Google may cut off titles longer than 60 characters.</div>}
                 </div>
 
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <label className="admin-label">Custom Meta Description (Optional)</label>
-                    <span style={{ fontSize: '11px', color: descOverLimit ? '#EF4444' : '#64748B' }}>
-                      {effectiveDesc.length} / 160 chars
-                    </span>
+                <div className="admin-form-group">
+                  <div className="cs-label-row">
+                    <label className="admin-label" htmlFor="seo-desc">Meta description <span className="cs-muted" style={{ fontWeight: 400 }}>(optional)</span></label>
+                    <span className={`cs-count${descOverLimit ? ' is-over' : ''}`}>{effectiveDesc.length} / 160</span>
                   </div>
                   <textarea
+                    id="seo-desc"
                     rows={3}
                     value={formData.seo.description}
                     onChange={(e) => handleSeoChange('description', e.target.value)}
-                    placeholder="Leave empty to use article excerpt as meta description..."
+                    placeholder="Leave empty to use the summary"
                     className="admin-textarea"
                   />
-                  {descOverLimit && (
-                    <div style={{ fontSize: '11px', color: '#EF4444', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <AlertTriangle size={12} /> SEO description may be truncated by search engines.
-                    </div>
-                  )}
+                  {descOverLimit && <div className="cs-warn"><AlertTriangle size={12} /> Google may cut off descriptions longer than 160 characters.</div>}
                 </div>
 
-                <div>
-                  <label className="admin-label">Custom Social / OG Image URL (Optional)</label>
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="seo-image">Social share image URL <span className="cs-muted" style={{ fontWeight: 400 }}>(optional)</span></label>
                   <input
+                    id="seo-image"
                     type="text"
                     value={formData.seo.image}
                     onChange={(e) => handleSeoChange('image', e.target.value)}
-                    placeholder="Leave empty to use default cover image"
+                    placeholder="Leave empty to use the cover image"
                     className="admin-input"
                   />
                 </div>
 
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    padding: '12px',
-                    backgroundColor: '#FFFBEB',
-                    borderRadius: '8px',
-                    border: '1px solid #FCD34D'
-                  }}
-                >
+                <label className="cs-check" htmlFor="noindex-check">
                   <input
                     type="checkbox"
                     id="noindex-check"
                     checked={formData.seo.noindex}
                     onChange={(e) => handleSeoChange('noindex', e.target.checked)}
-                    style={{ width: '16px', height: '16px', cursor: 'pointer' }}
                   />
-                  <label htmlFor="noindex-check" style={{ fontSize: '13px', fontWeight: '600', color: '#92400E', cursor: 'pointer', margin: 0 }}>
-                    Hide from search engines & sitemap (noindex, nofollow)
-                  </label>
-                </div>
+                  <span>
+                    <strong>Hide from search engines</strong>
+                    <span>Adds noindex and leaves the article out of the sitemap.</span>
+                  </span>
+                </label>
               </div>
             )}
           </div>
         </div>
 
-        {/* Sidebar Settings Column */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          {/* Status & Publishing */}
+        {/* Side column: publishing settings */}
+        <div className="cs-stack cs-stack--lg">
           <div className="admin-card">
-            <div className="admin-card__header"><div className="admin-card__title">Publishing Status</div></div>
-
-            <div className="admin-card__body" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div>
-                <label className="admin-label">Status</label>
-                <select
-                  value={formData.status}
-                  onChange={(e) => handleChange('status', e.target.value)}
-                  className="admin-select"
-                >
-                  <option value="published">Published (Live & Indexed)</option>
-                  <option value="draft">Draft (Private / Unindexed)</option>
+            <div className="admin-card__header"><h2 className="admin-card__title">Publishing</h2></div>
+            <div className="admin-card__body cs-stack">
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="blog-status">Status</label>
+                <select id="blog-status" value={formData.status} onChange={(e) => handleChange('status', e.target.value)} className="admin-select">
+                  <option value="published">Published — live and indexed</option>
+                  <option value="draft">Draft — not visible</option>
                   <option value="archived">Archived</option>
                 </select>
               </div>
 
-              <div>
-                <label className="admin-label">Category</label>
-                <select
-                  value={formData.category}
-                  onChange={(e) => handleChange('category', e.target.value)}
-                  className="admin-select"
-                >
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="blog-category">Category</label>
+                <select id="blog-category" value={formData.category} onChange={(e) => handleChange('category', e.target.value)} className="admin-select">
                   <option value="Positive Psychology">Positive Psychology</option>
                   <option value="Indian Culture & Wisdom">Indian Culture & Wisdom</option>
                   <option value="Positive Parenting">Positive Parenting</option>
@@ -431,42 +341,39 @@ export default function BlogForm({ initialData = null, onSubmit, isSubmitting = 
                 </select>
               </div>
 
-              <div>
-                <label className="admin-label">Author Name</label>
-                <input
-                  type="text"
-                  value={formData.author}
-                  onChange={(e) => handleChange('author', e.target.value)}
-                  className="admin-input"
-                />
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="blog-author">Author</label>
+                <input id="blog-author" type="text" value={formData.author} onChange={(e) => handleChange('author', e.target.value)} className="admin-input" />
               </div>
 
-              <div>
-                <label className="admin-label">Estimated Read Time</label>
-                <input
-                  type="text"
-                  value={formData.readTime}
-                  onChange={(e) => handleChange('readTime', e.target.value)}
-                  placeholder="e.g. 8 Mins Read"
-                  className="admin-input"
-                />
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="blog-readtime">Read time</label>
+                <input id="blog-readtime" type="text" value={formData.readTime} onChange={(e) => handleChange('readTime', e.target.value)} placeholder="e.g. 8 Mins Read" className="admin-input" />
               </div>
             </div>
           </div>
 
-          {/* Cover Image Preview */}
           <div className="admin-card">
-            <div className="admin-card__header"><div className="admin-card__title">Cover Image</div></div>
-
-            <div className="admin-card__body">
-              <label className="admin-label">Image URL / Asset Path</label>
-              <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+            <div className="admin-card__header"><h2 className="admin-card__title">Cover image</h2></div>
+            <div className="admin-card__body cs-stack">
+              <div className="cs-media-preview">
+                {formData.image ? (
+                  <img
+                    src={formData.image}
+                    alt="Cover preview"
+                    onError={(e) => { e.target.src = '/assets/images/blog/blog-mind-gym.png'; }}
+                  />
+                ) : (
+                  <span>No cover image</span>
+                )}
+              </div>
+              <div className="cs-input-action">
                 <input
                   type="text"
+                  aria-label="Cover image URL"
                   value={formData.image}
                   onChange={(e) => handleChange('image', e.target.value)}
                   className="admin-input"
-                  style={{ flex: 1 }}
                 />
                 <input
                   ref={fileInputRef}
@@ -476,47 +383,24 @@ export default function BlogForm({ initialData = null, onSubmit, isSubmitting = 
                   style={{ display: 'none' }}
                   id="blog-cover-upload"
                 />
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isUploadingImage}
-                  className="btn-secondary-outline"
-                  style={{ whiteSpace: 'nowrap' }}
-                >
-                  <Upload size={14} /> {isUploadingImage ? 'Uploading...' : 'Upload'}
+                <button type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploadingImage} className="admin-btn">
+                  <Upload size={15} /> {isUploadingImage ? 'Uploading…' : 'Upload'}
                 </button>
               </div>
-              {uploadError && (
-                <div style={{ fontSize: '11px', color: '#EF4444', marginBottom: '8px' }}>{uploadError}</div>
-              )}
-
-              <div
-                style={{
-                  width: '100%',
-                  height: '160px',
-                  borderRadius: '8px',
-                  overflow: 'hidden',
-                  backgroundColor: '#F1F5F9',
-                  border: '1px solid #E2E8F0',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
-              >
-                {formData.image ? (
-                  <img
-                    src={formData.image}
-                    alt="Cover preview"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    onError={(e) => { e.target.src = '/assets/images/blog/blog-mind-gym.png'; }}
-                  />
-                ) : (
-                  <span style={{ fontSize: '12px', color: '#94A3B8' }}>No Cover Image</span>
-                )}
-              </div>
+              {uploadError && <div className="cs-error">{uploadError}</div>}
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="admin-savebar">
+        <span className="admin-savebar__note">
+          {formData.status === 'published' ? 'Live at ' : 'Not public · '}/blog/{effectiveSlug}
+        </span>
+        <button type="button" onClick={() => navigate('/admin/blogs')} className="admin-btn">Cancel</button>
+        <button type="submit" disabled={isSubmitting} className="admin-btn admin-btn--primary">
+          <Check size={15} /> {submitLabel}
+        </button>
       </div>
     </form>
   );
