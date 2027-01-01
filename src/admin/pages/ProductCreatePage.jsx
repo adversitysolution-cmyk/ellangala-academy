@@ -17,7 +17,7 @@ export default function ProductCreatePage() {
   };
 
   return (
-    <AdminLayout title="Add Product" subtitle="Add a new book or resource to the shop.">
+    <AdminLayout title="New product" subtitle="Add a book or resource to the shop.">
       <ProductForm onSubmit={handleSubmit} isEditing={false} />
     </AdminLayout>
   );

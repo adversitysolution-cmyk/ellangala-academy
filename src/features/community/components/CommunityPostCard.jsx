@@ -14,6 +14,7 @@ import CommunityShareModal from './CommunityShareModal';
 import { communityService } from '../services/communityService';
 import { useCommunityAuth } from '../context/CommunityAuthContext';
 import { useAdminAuth } from '../../../admin/context/AdminAuthContext';
+import CommunityPostBody from './CommunityPostBody';
 
 // titleAs: 'h1' when the card is the whole page (single post), else 'h3'.
 export default function CommunityPostCard({ post, onPostUpdated, titleAs: TitleTag = 'h3' }) {
@@ -172,11 +173,7 @@ export default function CommunityPostCard({ post, onPostUpdated, titleAs: TitleT
 
       {/* Post Body text */}
       {post.content && (
-        <div className="community-feed-post-body">
-          {post.content.split('\n\n').map((para, idx) => (
-            <p key={idx}>{para}</p>
-          ))}
-        </div>
+        <CommunityPostBody content={post.content} collapsible={TitleTag !== 'h1'} />
       )}
 
       {/* Post Media (Image, Audio Waveform, Gallery, Video) */}

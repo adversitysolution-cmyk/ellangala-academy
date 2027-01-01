@@ -3,7 +3,9 @@ import AdminLayout from '../components/AdminLayout';
 import StatCard from '../components/StatCard';
 import ActionMenu from '../components/ActionMenu';
 import { qrLinkService } from '../services/qrLinkService';
-import { Plus, QrCode, CheckCircle, MousePointerClick, Edit, Trash2, AlertTriangle, Copy, Download } from 'lucide-react';
+import EmptyState from '../components/EmptyState';
+import { Plus, QrCode, CheckCircle, MousePointerClick, Pencil, Trash2, Copy, Download, Check, PauseCircle } from 'lucide-react';
+import '../styles/pages/content-shop.css';
 
 const BLANK = { label: '', slug: '', targetUrl: '', active: true };
 
@@ -79,175 +81,161 @@ export default function QrLinksPage() {
     a.click();
   };
 
+  const deleting = links.find((l) => l.id === deleteId);
+
   return (
     <AdminLayout
-      title="QR Links"
-      subtitle="Generate a permanent QR code once — change where it points to anytime without reprinting it."
+      title="QR links"
+      subtitle="Print a QR code once, then change where it points at any time."
       action={
-        <button className="btn-primary-gold" onClick={openNew}>
-          <Plus size={18} />
-          <span>Add QR Link</span>
+        <button type="button" className="admin-btn admin-btn--primary" onClick={openNew}>
+          <Plus size={16} /> New QR link
         </button>
       }
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px' }}>
-          <StatCard title="Total QR Links" value={links.length} icon={QrCode} color="#CA8A38" bgColor="#FFF7E8" />
-          <StatCard title="Active" value={activeCount} icon={CheckCircle} color="#059669" bgColor="#ECFDF5" />
-          <StatCard title="Total Scans" value={totalScans} icon={MousePointerClick} color="#8B5CF6" bgColor="#F3E8FF" />
-        </div>
+      <div className="admin-stats-grid">
+        <StatCard title="All QR links" value={links.length} icon={QrCode} color="#B0752D" bgColor="#FBF3E6" />
+        <StatCard title="Active" value={activeCount} icon={CheckCircle} color="#067647" bgColor="#ECFDF3" />
+        <StatCard title="Total scans" value={totalScans} icon={MousePointerClick} color="#5925DC" bgColor="#F4F3FF" />
+      </div>
 
-        <div className="admin-card">
-          <div className="admin-card__header">
-            <h3 className="admin-card__title">Dynamic QR Codes</h3>
-            <span style={{ fontSize: '12px', fontWeight: '800', backgroundColor: '#FFF7E8', color: '#CA8A38', padding: '4px 12px', borderRadius: '12px' }}>
-              {links.length} Links
-            </span>
-          </div>
-          <div className="admin-card__body">
-            <div style={{ overflowX: 'auto' }}>
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>QR</th>
-                    <th>Label</th>
-                    <th>Destination</th>
-                    <th>Scans</th>
-                    <th>Status</th>
-                    <th style={{ textAlign: 'right' }}>Actions</th>
+      <div className="admin-card">
+        {links.length === 0 ? (
+          <EmptyState
+            bare
+            icon={QrCode}
+            title="No QR links yet"
+            description="Use “New QR link” to make one for a poster, banner or book, and point it anywhere."
+          />
+        ) : (
+          <div className="admin-table-wrap">
+            <table className="admin-table admin-table--actions admin-table--cards cs-cards">
+              <thead>
+                <tr>
+                  <th>QR link</th>
+                  <th>Points to</th>
+                  <th className="cell-num">Scans</th>
+                  <th>Status</th>
+                  <th><span className="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {links.map((l) => (
+                  <tr key={l.id}>
+                    <td>
+                      <div className="cs-item">
+                        <img className="cs-qr-img" src={l.qrDataUrl} alt={`QR code for ${l.label}`} width={56} height={56} />
+                        <div className="cs-item__text">
+                          <div className="cell-title admin-clamp-1">{l.label}</div>
+                          <div className="cell-sub cs-mono admin-clamp-1">{(l.redirectUrl || '').replace(/^https?:\/\//, '')}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td data-label="Points to" style={{ maxWidth: 320 }}>
+                      <a href={l.targetUrl} target="_blank" rel="noopener noreferrer" className="admin-clamp-1" style={{ wordBreak: 'break-all', color: 'var(--admin-blue)', textDecoration: 'none', fontSize: 13 }}>
+                        {l.targetUrl}
+                      </a>
+                    </td>
+                    <td data-label="Scans" className="cell-num">{l.clickCount || 0}</td>
+                    <td data-label="Status">
+                      <span className={`status-badge ${l.active ? 'status-published' : 'status-draft'}`}>
+                        <span className="status-badge__dot" />
+                        <span>{l.active ? 'Active' : 'Inactive'}</span>
+                      </span>
+                    </td>
+                    <td>
+                      <div className="admin-row-actions">
+                        <button type="button" className="admin-action-btn admin-action-btn--primary" onClick={() => copyLink(l)}
+                          aria-label={copiedId === l.id ? 'Link copied' : `Copy link for ${l.label}`} title={copiedId === l.id ? 'Copied' : 'Copy QR link'}>
+                          {copiedId === l.id ? <Check size={16} /> : <Copy size={16} />}
+                        </button>
+                        <button type="button" className="admin-action-btn" onClick={() => downloadQr(l)} aria-label={`Download QR for ${l.label}`} title="Download QR image">
+                          <Download size={16} />
+                        </button>
+                        <button type="button" className="admin-action-btn admin-action-btn--gold" onClick={() => openEdit(l)} aria-label={`Edit ${l.label}`} title="Edit destination">
+                          <Pencil size={16} />
+                        </button>
+                        <ActionMenu
+                          label={`More actions for ${l.label}`}
+                          items={[
+                            { label: l.active ? 'Deactivate' : 'Activate', icon: l.active ? PauseCircle : CheckCircle, onClick: () => toggleActive(l) },
+                            { divider: true },
+                            { label: 'Delete', icon: Trash2, danger: true, onClick: () => setDeleteId(l.id) }
+                          ]}
+                        />
+                      </div>
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {links.length === 0 ? (
-                    <tr><td colSpan="6" style={{ padding: '40px 20px', textAlign: 'center', color: '#667085' }}>No QR links yet. Click “Add QR Link” to create one.</td></tr>
-                  ) : (
-                    links.map((l) => (
-                      <tr key={l.id}>
-                        <td>
-                          <img src={l.qrDataUrl} alt={`QR code for ${l.label}`} width={48} height={48} style={{ borderRadius: '6px', border: '1px solid #EAECF0' }} />
-                        </td>
-                        <td>
-                          <div style={{ fontWeight: '700', color: '#0A2347', fontSize: '14px' }}>{l.label}</div>
-                          <div style={{ fontSize: '12px', color: '#667085', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            {l.redirectUrl.replace(/^https?:\/\//, '')}
-                            <button
-                              type="button"
-                              onClick={() => copyLink(l)}
-                              title="Copy permanent QR link"
-                              style={{ border: 'none', background: 'none', cursor: 'pointer', color: copiedId === l.id ? '#059669' : '#98A2B3', padding: 0, display: 'flex' }}
-                            >
-                              <Copy size={13} />
-                            </button>
-                            {copiedId === l.id && <span style={{ color: '#059669', fontSize: '11px' }}>Copied</span>}
-                          </div>
-                        </td>
-                        <td style={{ maxWidth: '280px' }}>
-                          <a href={l.targetUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#0A2347', fontSize: '13px', wordBreak: 'break-all' }}>
-                            {l.targetUrl}
-                          </a>
-                        </td>
-                        <td>{l.clickCount}</td>
-                        <td>
-                          <span style={{
-                            fontSize: '12px', fontWeight: '700', padding: '3px 10px', borderRadius: '10px',
-                            backgroundColor: l.active ? '#ECFDF5' : '#FEF2F2',
-                            color: l.active ? '#059669' : '#DC2626'
-                          }}>
-                            {l.active ? 'Active' : 'Inactive'}
-                          </span>
-                        </td>
-                        <td style={{ textAlign: 'right' }}>
-                          <ActionMenu
-                            items={[
-                              { label: 'Edit destination', icon: Edit, onClick: () => openEdit(l) },
-                              { label: 'Download QR', icon: Download, onClick: () => downloadQr(l) },
-                              { label: l.active ? 'Deactivate' : 'Activate', icon: CheckCircle, onClick: () => toggleActive(l) },
-                              { divider: true },
-                              { label: 'Delete', icon: Trash2, danger: true, onClick: () => setDeleteId(l.id) }
-                            ]}
-                          />
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
+        )}
       </div>
 
       {formOpen && (
-        <div onClick={() => setFormOpen(false)} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(8,35,73,0.6)', zIndex: 99999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div onClick={(e) => e.stopPropagation()} style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '28px', maxWidth: '520px', width: '100%', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 40px rgba(0,0,0,0.15)' }}>
-            <h3 style={{ fontSize: '20px', fontWeight: '800', margin: '0 0 8px', color: '#0A2347' }}>
-              {editing ? `Edit ${editing.label}` : 'New QR Link'}
-            </h3>
-            {!editing && (
-              <p style={{ fontSize: '13px', color: '#667085', margin: '0 0 20px', lineHeight: '1.5' }}>
-                The QR code is generated once and never changes. You can update where it points to anytime below.
-              </p>
-            )}
-            <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div>
-                <label className="admin-label">Label *</label>
-                <input className="admin-input" required value={form.label}
-                  onChange={(e) => set('label', e.target.value)}
-                  placeholder="WhatsApp community banner" />
+        <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qr-form-title" onClick={() => setFormOpen(false)}>
+          <form className="admin-modal" style={{ maxWidth: 520 }} onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+            <div className="admin-modal__head">
+              <h2 id="qr-form-title" className="cs-modal-title">{editing ? `Edit ${editing.label}` : 'New QR link'}</h2>
+              {!editing && <p className="cs-modal-text" style={{ marginTop: 6, fontSize: 13.5 }}>The QR code never changes; you can change where it points later.</p>}
+            </div>
+            <div className="admin-modal__body cs-stack">
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="q-label">Label</label>
+                <input id="q-label" className="admin-input" required value={form.label}
+                  onChange={(e) => set('label', e.target.value)} placeholder="e.g. WhatsApp community banner" />
               </div>
 
               {!editing && (
-                <div>
-                  <label className="admin-label">Permanent slug (optional)</label>
-                  <input className="admin-input" value={form.slug}
-                    onChange={(e) => set('slug', e.target.value)}
-                    placeholder="auto-generated from label if left blank" />
-                  <p style={{ fontSize: '12px', color: '#98A2B3', margin: '6px 0 0' }}>
-                    This becomes part of the printed QR's URL (ellangala.com/q/your-slug) and can't be changed later — the destination below can.
-                  </p>
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="q-slug">Permanent short name <span className="cs-muted" style={{ fontWeight: 400 }}>(optional)</span></label>
+                  <div className="cs-prefix">
+                    <span className="cs-prefix__text">ellangala.com/q/</span>
+                    <input id="q-slug" className="admin-input" value={form.slug}
+                      onChange={(e) => set('slug', e.target.value)} placeholder="made from the label if blank" />
+                  </div>
+                  <span className="admin-hint">Printed inside the QR code, so it can’t be changed later.</span>
                 </div>
               )}
 
-              <div>
-                <label className="admin-label">Destination link *</label>
-                <input className="admin-input" required type="url" value={form.targetUrl}
-                  onChange={(e) => set('targetUrl', e.target.value)}
-                  placeholder="https://chat.whatsapp.com/..." />
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="q-target">Destination</label>
+                <input id="q-target" className="admin-input" required type="url" value={form.targetUrl}
+                  onChange={(e) => set('targetUrl', e.target.value)} placeholder="https://chat.whatsapp.com/..." />
               </div>
 
               {editing && (
-                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', cursor: 'pointer' }}>
-                  <input type="checkbox" checked={form.active} onChange={(e) => set('active', e.target.checked)} />
-                  <span>Active (scanning the QR redirects visitors)</span>
+                <label className="cs-check" htmlFor="q-active">
+                  <input id="q-active" type="checkbox" checked={form.active} onChange={(e) => set('active', e.target.checked)} />
+                  <span><strong>Active</strong><span>Scanning the code takes visitors to the destination.</span></span>
                 </label>
               )}
 
-              {formError && <p style={{ color: '#DC2626', fontSize: '13px', margin: 0 }}>{formError}</p>}
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '4px' }}>
-                <button type="button" className="btn-secondary-outline" onClick={() => setFormOpen(false)}>Cancel</button>
-                <button type="submit" className="btn-primary-gold" disabled={saving}>
-                  <span>{saving ? 'Saving…' : editing ? 'Save Changes' : 'Create QR Link'}</span>
-                </button>
-              </div>
-            </form>
-          </div>
+              {formError && <p className="cs-error" style={{ margin: 0 }}>{formError}</p>}
+            </div>
+            <div className="admin-modal__foot">
+              <button type="button" className="admin-btn" onClick={() => setFormOpen(false)}>Cancel</button>
+              <button type="submit" className="admin-btn admin-btn--primary" disabled={saving}>
+                {saving ? 'Saving…' : editing ? 'Save changes' : 'Create QR link'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
       {deleteId && (
-        <div onClick={() => setDeleteId(null)} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(8,35,73,0.6)', zIndex: 99999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div onClick={(e) => e.stopPropagation()} style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '30px', maxWidth: '440px', width: '100%' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', color: '#DC2626', marginBottom: '16px' }}>
-              <AlertTriangle size={28} />
-              <h3 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: '#0A2347' }}>Delete QR Link?</h3>
+        <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-qr-title" onClick={() => setDeleteId(null)}>
+          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="admin-modal__head"><h2 id="delete-qr-title" className="cs-modal-title">Delete this QR link?</h2></div>
+            <div className="admin-modal__body">
+              <p className="cs-modal-text">
+                Every printed copy of {deleting ? <strong>{deleting.label}</strong> : 'this QR code'} will stop working. This can’t be undone.
+              </p>
             </div>
-            <p style={{ fontSize: '14px', color: '#667085', lineHeight: '1.6', marginBottom: '24px' }}>
-              Any printed QR code using this link will stop working. This cannot be undone.
-            </p>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-              <button type="button" className="btn-secondary-outline" onClick={() => setDeleteId(null)}>Cancel</button>
-              <button type="button" onClick={confirmDelete} style={{ backgroundColor: '#DC2626', color: '#FFFFFF', border: 'none', padding: '10px 20px', borderRadius: '8px', fontSize: '14px', fontWeight: '700', cursor: 'pointer' }}>Delete</button>
+            <div className="admin-modal__foot">
+              <button type="button" className="admin-btn" onClick={() => setDeleteId(null)}>Cancel</button>
+              <button type="button" className="admin-btn admin-btn--danger" onClick={confirmDelete}><Trash2 size={15} /> Delete QR link</button>
             </div>
           </div>
         </div>

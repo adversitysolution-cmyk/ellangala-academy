@@ -44,15 +44,17 @@ router.post('/admin/notifications/mark-all-read', async (req, res) => {
 });
 
 // DELETE /api/admin/notifications/:id - Delete single notification
+// Declared before /:id so "clear-all" isn't taken as a notification id.
+router.delete('/admin/notifications/clear-all', async (req, res) => {
+  const result = await clearReadNotifications();
+  res.json(result);
+});
+
 router.delete('/admin/notifications/:id', async (req, res) => {
   const result = await deleteNotification(req.params.id);
   res.json(result);
 });
 
 // DELETE /api/admin/notifications/clear-all - Clear all read notifications
-router.delete('/admin/notifications/clear-all', async (req, res) => {
-  const result = await clearReadNotifications();
-  res.json(result);
-});
 
 export default router;

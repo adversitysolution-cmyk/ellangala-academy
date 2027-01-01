@@ -867,20 +867,7 @@
   line-height: 1.35;
 }
 
-.community-feed-post-body {
-  font-size: 14px;
-  color: #44403C;
-  line-height: 1.6;
-  margin: 0;
-}
-
-.community-feed-post-body p {
-  margin: 0 0 10px 0;
-}
-
-.community-feed-post-body p:last-child {
-  margin: 0;
-}
+/* Post body styles live in feedPostBody.css (shared with the admin preview). */
 
 /* Post Media: Images, Videos, Audio & Aspect Ratio Containers */
 .community-post-media-wrap {

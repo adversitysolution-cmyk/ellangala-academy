@@ -1,0 +1,137 @@
+/* A feed post's text (components/CommunityPostBody.jsx). Also used by the
+   admin post editor's live preview, so it shows exactly what the feed shows. */
+.community-feed-post-body {
+  font-family: 'DM Sans', 'Noto Sans Kannada', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  color: #3F3A35;
+  line-height: 1.75;
+  margin: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.community-feed-post-body > :first-child { margin-top: 0; }
+.community-feed-post-body > :last-child { margin-bottom: 0; }
+
+.community-feed-post-body p {
+  margin: 0 0 12px 0;
+}
+
+.community-feed-post-body strong,
+.community-feed-post-body b {
+  color: #1E1A16;
+  font-weight: 700;
+}
+
+.community-feed-post-body h2,
+.community-feed-post-body h3 {
+  font-family: 'DM Sans', 'Noto Sans Kannada', sans-serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #1E1A16;
+  line-height: 1.45;
+  margin: 18px 0 8px;
+}
+
+.community-feed-post-body ul,
+.community-feed-post-body ol {
+  margin: 4px 0 14px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.community-feed-post-body li {
+  position: relative;
+  padding-left: 26px;
+}
+
+/* Gold dot bullets */
+.community-feed-post-body ul > li::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 0.72em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #CA8A38;
+}
+
+/* Numbered items in a small gold circle */
+.community-feed-post-body ol {
+  counter-reset: feed-ol;
+}
+.community-feed-post-body ol > li {
+  counter-increment: feed-ol;
+  padding-left: 32px;
+}
+.community-feed-post-body ol > li::before {
+  content: counter(feed-ol);
+  position: absolute;
+  left: 0;
+  top: 0.2em;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FCF4E6;
+  color: #B87B28;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
+/* Quill's list markup: <ol><li data-list="bullet"> for bullets */
+.community-feed-post-body ol > li[data-list="bullet"] {
+  counter-increment: none;
+  padding-left: 26px;
+}
+.community-feed-post-body ol > li[data-list="bullet"]::before {
+  content: "";
+  left: 8px;
+  top: 0.72em;
+  width: 7px;
+  height: 7px;
+  background: #CA8A38;
+}
+.community-feed-post-body .ql-ui { display: none; }
+
+.community-feed-post-body blockquote {
+  margin: 14px 0;
+  padding: 10px 16px;
+  border-left: 3px solid #CA8A38;
+  background: #FCF8EE;
+  border-radius: 0 10px 10px 0;
+  color: #1E1A16;
+  font-style: italic;
+}
+
+.community-feed-post-body a {
+  color: #B87B28;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Long posts in the feed list are folded with a fade */
+.community-feed-post-body.is-folded {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+
+.community-feed-post-more {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #B87B28;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.community-feed-post-more:hover { text-decoration: underline; }
+.community-feed-post-more:focus-visible { outline: 2px solid #CA8A38; outline-offset: 3px; border-radius: 4px; }

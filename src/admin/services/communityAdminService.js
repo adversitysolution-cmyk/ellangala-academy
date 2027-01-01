@@ -92,21 +92,12 @@ export const communityAdminService = {
     return adminFetch(`/admin/community/comments?${params.toString()}`);
   },
 
-  async postComment(postId, { authorName = 'Dr. Naveen Ellangala', authorEmail = 'admin@ellangala.com', content }) {
-    const res = await fetch(`${API_BASE}/community/posts/${encodeURIComponent(postId)}/comments`, {
+  // Admin reply (admin session; posted as the academy).
+  async postComment(postId, { authorName = 'Dr. Naveen Ellangala', content }) {
+    return adminFetch(`/admin/community/posts/${encodeURIComponent(postId)}/comments`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        authorName,
-        authorEmail,
-        content
-      })
+      body: JSON.stringify({ authorName, content })
     });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || 'Failed to submit admin reply.');
-    }
-    return res.json();
   },
 
   async updateCommentStatus(id, status) {

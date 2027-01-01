@@ -4,7 +4,10 @@ import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
 import ActionMenu from '../components/ActionMenu';
 import { orderService } from '../services/orderService';
-import { ShoppingBag, MessageSquare, Clock, CheckCircle, Search, Eye, Truck, PackageCheck, XCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import EmptyState from '../components/EmptyState';
+import { ShoppingBag, Clock, CheckCircle, Search, Eye, Truck, PackageCheck, XCircle, IndianRupee } from 'lucide-react';
+import '../styles/pages/content-shop.css';
 
 function formatDate(dateStr) {
   if (!dateStr) return '-';
@@ -43,158 +46,121 @@ export default function OrderListPage() {
       (o.phone || '').toLowerCase().includes(q);
 
     const matchesTab =
-      tabFilter === 'All' || o.status.toLowerCase() === tabFilter.toLowerCase();
+      tabFilter === 'All' || (o.status || '').toLowerCase() === tabFilter.toLowerCase();
 
     return matchesSearch && matchesTab;
   });
 
+  const countOf = (status) => orders.filter((o) => (o.status || '').toLowerCase() === status.toLowerCase()).length;
+  const openCount = countOf('New') + countOf('Processing') + countOf('Shipped');
+  const orderValue = orders
+    .filter((o) => (o.status || '').toLowerCase() !== 'cancelled')
+    .reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
+  const tabs = ['All', 'New', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
+
   return (
     <AdminLayout
-      title="Book Orders"
-      subtitle="Track and manage customer book orders from the Academy shop."
+      title="Orders"
+      subtitle="Book orders from the shop, from payment to delivery."
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
-        {/* Summary Cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px' }}>
-          <StatCard
-            title="Total Orders"
-            value={orders.length}
+      <div className="admin-stats-grid">
+        <StatCard title="All orders" value={orders.length} icon={ShoppingBag} color="#B0752D" bgColor="#FBF3E6" />
+        <StatCard title="To fulfil" value={openCount} subtitle="New, processing or shipped" icon={Clock} color="#B54708" bgColor="#FFFAEB" />
+        <StatCard title="Delivered" value={countOf('Delivered')} icon={CheckCircle} color="#067647" bgColor="#ECFDF3" />
+        <StatCard title="Order value" value={`₹${orderValue.toLocaleString('en-IN')}`} subtitle="Excluding cancelled" icon={IndianRupee} color="#175CD3" bgColor="#EFF8FF" />
+      </div>
+
+      <div className="admin-card">
+        <div className="admin-tabs" style={{ margin: 0, padding: '0 12px' }} role="tablist" aria-label="Filter orders by status">
+          {tabs.map((tab) => {
+            const n = tab === 'All' ? orders.length : countOf(tab);
+            return (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={tabFilter === tab}
+                onClick={() => setTabFilter(tab)}
+                className={`admin-tab-btn ${tabFilter === tab ? 'active' : ''}`}
+              >
+                {tab} <span className="admin-tab-count">{n}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="admin-toolbar">
+          <div className="admin-search">
+            <Search size={16} />
+            <input
+              type="search"
+              placeholder="Search order ID, name or phone"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="admin-input"
+              aria-label="Search orders"
+            />
+          </div>
+        </div>
+
+        {filtered.length === 0 ? (
+          <EmptyState
+            bare
             icon={ShoppingBag}
-            color="#CA8A38"
-            bgColor="#FFF7E8"
+            title={orders.length ? 'No matching orders' : 'No orders yet'}
+            description={orders.length ? 'Try another search or status.' : 'Orders placed in the shop will show up here.'}
           />
-          <StatCard
-            title="New Orders"
-            value={orders.filter(o => o.status === 'New').length}
-            icon={MessageSquare}
-            color="#2563EB"
-            bgColor="#EFF6FF"
-          />
-          <StatCard
-            title="Processing"
-            value={orders.filter(o => o.status === 'Processing').length}
-            icon={Clock}
-            color="#8B5CF6"
-            bgColor="#F3E8FF"
-          />
-          <StatCard
-            title="Delivered"
-            value={orders.filter(o => o.status === 'Delivered').length}
-            icon={CheckCircle}
-            color="#059669"
-            bgColor="#ECFDF5"
-          />
-        </div>
-
-        {/* Orders Card */}
-        <div className="admin-card">
-          <div className="admin-card__header">
-            <div>
-              <h3 className="admin-card__title">Book Orders Roster</h3>
-              <p style={{ fontSize: '13px', color: '#667085', margin: '2px 0 0' }}>Manage fulfillment and delivery status.</p>
-            </div>
-            <span style={{ fontSize: '12px', fontWeight: '800', backgroundColor: '#FFF7E8', color: '#CA8A38', padding: '4px 12px', borderRadius: '12px' }}>
-              {filtered.length} Orders
-            </span>
-          </div>
-
-          <div className="admin-card__body">
-            {/* Search Bar */}
-            <div style={{ position: 'relative', width: '100%', marginBottom: '20px' }}>
-              <Search
-                size={18}
-                style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }}
-              />
-              <input
-                type="text"
-                placeholder="Search by order ID, customer name or phone..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="admin-input"
-                style={{ paddingLeft: '44px' }}
-              />
-            </div>
-
-            {/* Quick Filter Tabs */}
-            <div className="admin-tabs">
-              {['All', 'New', 'Processing', 'Delivered', 'Cancelled'].map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setTabFilter(tab)}
-                  className={`admin-tab-btn ${tabFilter === tab ? 'active' : ''}`}
-                >
-                  {tab === 'All' ? 'All Orders' : tab}
-                </button>
-              ))}
-            </div>
-
-            {/* Table */}
-            <div style={{ overflowX: 'auto' }}>
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Order</th>
-                    <th>Customer</th>
-                    <th>Items</th>
-                    <th>Total</th>
-                    <th>Payment</th>
-                    <th>Order Status</th>
-                    <th style={{ textAlign: 'right' }}>Actions</th>
+        ) : (
+          <div className="admin-table-wrap">
+            <table className="admin-table admin-table--actions admin-table--cards cs-cards">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th className="cell-num">Total</th>
+                  <th>Payment</th>
+                  <th>Status</th>
+                  <th><span className="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((o) => (
+                  <tr key={o.id}>
+                    <td>
+                      <Link to={`/admin/orders/${o.id}`} className="cell-title cs-mono" style={{ textDecoration: 'none' }}>{o.id}</Link>
+                      <div className="cell-sub">{formatDate(o.createdAt)}</div>
+                    </td>
+                    <td data-label="Customer">
+                      <div className="cs-strong">{o.customerName}</div>
+                      <div className="cell-sub">{o.phone}</div>
+                    </td>
+                    <td data-label="Items" className="cell-nowrap">{o.items?.length || 1} {(o.items?.length || 1) === 1 ? 'book' : 'books'}</td>
+                    <td data-label="Total" className="cell-num cs-strong">₹{o.totalAmount}</td>
+                    <td data-label="Payment"><StatusBadge status={o.paymentStatus || 'Paid'} /></td>
+                    <td data-label="Status"><StatusBadge status={o.status} /></td>
+                    <td>
+                      <div className="admin-row-actions">
+                        <Link to={`/admin/orders/${o.id}`} className="admin-action-btn admin-action-btn--primary" aria-label={`Open order ${o.id}`} title="Open order">
+                          <Eye size={16} />
+                        </Link>
+                        <ActionMenu
+                          label={`Update status of ${o.id}`}
+                          items={[
+                            { label: 'Mark processing', icon: Clock, onClick: () => handleStatusChange(o.id, 'Processing') },
+                            { label: 'Mark shipped', icon: Truck, onClick: () => handleStatusChange(o.id, 'Shipped') },
+                            { label: 'Mark delivered', icon: PackageCheck, onClick: () => handleStatusChange(o.id, 'Delivered') },
+                            { divider: true },
+                            { label: 'Cancel order', icon: XCircle, danger: true, onClick: () => handleStatusChange(o.id, 'Cancelled') }
+                          ]}
+                        />
+                      </div>
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {filtered.length === 0 ? (
-                    <tr>
-                      <td colSpan="7" style={{ padding: '40px 20px', textAlign: 'center', color: '#667085' }}>
-                        No orders found.
-                      </td>
-                    </tr>
-                  ) : (
-                    filtered.map((o) => (
-                      <tr key={o.id}>
-                        <td>
-                          <div style={{ fontWeight: '800', color: '#0A2347' }}>{o.id}</div>
-                          <div style={{ fontSize: '12px', color: '#667085' }}>{formatDate(o.createdAt)}</div>
-                        </td>
-                        <td>
-                          <div style={{ fontWeight: '700', color: '#0A2347' }}>{o.customerName}</div>
-                          <div style={{ fontSize: '12.5px', color: '#667085' }}>{o.phone}</div>
-                        </td>
-                        <td>
-                          <span style={{ backgroundColor: '#FAF8F3', color: '#0A2347', padding: '4px 10px', borderRadius: '6px', fontSize: '12.5px', fontWeight: '700', border: '1px solid #E5E7EB' }}>
-                            {o.items?.length || 1} Book(s)
-                          </span>
-                        </td>
-                        <td style={{ fontWeight: '800', color: '#0A2347' }}>
-                          ₹{o.totalAmount}
-                        </td>
-                        <td>
-                          <StatusBadge status={o.paymentStatus || 'Paid'} />
-                        </td>
-                        <td>
-                          <StatusBadge status={o.status} />
-                        </td>
-                        <td style={{ textAlign: 'right' }}>
-                          <ActionMenu
-                            items={[
-                              { label: 'View Order', icon: Eye, to: `/admin/orders/${o.id}` },
-                              { divider: true },
-                              { label: 'Mark Processing', icon: Clock, onClick: () => handleStatusChange(o.id, 'Processing') },
-                              { label: 'Mark Shipped', icon: Truck, onClick: () => handleStatusChange(o.id, 'Shipped') },
-                              { label: 'Mark Delivered', icon: PackageCheck, onClick: () => handleStatusChange(o.id, 'Delivered') },
-                              { label: 'Cancel Order', icon: XCircle, danger: true, onClick: () => handleStatusChange(o.id, 'Cancelled') }
-                            ]}
-                          />
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
+        )}
       </div>
     </AdminLayout>
   );

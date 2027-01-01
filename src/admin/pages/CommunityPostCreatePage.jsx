@@ -22,8 +22,8 @@ export default function CommunityPostCreatePage() {
 
   return (
     <AdminLayout
-      title="Create Community Post"
-      subtitle="Publish positive psychology wisdom, announcements, and media to the community feed"
+      title="New post"
+      subtitle="Write a reflection, quote or announcement for the community feed."
     >
       <CommunityPostForm onSubmit={handleSubmit} isSubmitting={isSubmitting} />
     </AdminLayout>

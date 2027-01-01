@@ -3,9 +3,12 @@ import { Link } from 'react-router-dom';
 import AdminLayout from '../components/AdminLayout';
 import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
-import ActionMenu from '../components/ActionMenu';
+import EmptyState from '../components/EmptyState';
 import { productService } from '../services/productService';
-import { Plus, Search, BookOpen, CheckCircle, Tag, Eye, Edit, Trash2, AlertTriangle } from 'lucide-react';
+import { Plus, Search, BookOpen, CheckCircle, Tag, Pencil, Trash2, ExternalLink, Clock } from 'lucide-react';
+import '../styles/pages/content-shop.css';
+
+const FALLBACK_COVER = '/assets/images/books/Bhagavadgeetha for Meaningful Life.png';
 
 export default function ProductListPage() {
   const [products, setProducts] = useState([]);
@@ -23,10 +26,11 @@ export default function ProductListPage() {
 
   const publishedCount = products.filter(p => p.status === 'published').length;
   const saleCount = products.filter(p => p.sale).length;
+  const draftCount = products.filter(p => p.status === 'draft').length;
 
   const filteredProducts = products.filter((p) => {
     const matchesSearch =
-      p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (p.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (p.category || '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'All' || p.status === statusFilter.toLowerCase();
     return matchesSearch && matchesStatus;
@@ -40,147 +44,131 @@ export default function ProductListPage() {
     }
   };
 
-  const primaryAddButton = (
-    <Link to="/admin/products/new" className="btn-primary-gold">
-      <Plus size={18} />
-      <span>Add Product</span>
-    </Link>
-  );
+  const toggle = (key) => setStatusFilter((cur) => (cur === key ? 'All' : key));
+  const stockCell = (p) => {
+    if (p.stock === null || p.stock === undefined || p.stock === '') return <span className="cs-muted">Not tracked</span>;
+    const n = Number(p.stock);
+    if (n <= 0) return <span className="cs-stock-out">Out of stock</span>;
+    if (n <= 5) return <span className="cs-stock-low">{n} left</span>;
+    return <span className="cs-num">{n}</span>;
+  };
+  const deleting = products.find((p) => p.id === deleteModalId);
 
   return (
     <AdminLayout
       title="Products"
-      subtitle="Manage books and resources available in the shop."
-      action={primaryAddButton}
+      subtitle="Books and resources in the shop."
+      action={
+        <Link to="/admin/products/new" className="admin-btn admin-btn--primary">
+          <Plus size={16} /> New product
+        </Link>
+      }
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px' }}>
-          <StatCard title="Total Products" value={products.length} icon={BookOpen} color="#CA8A38" bgColor="#FFF7E8" />
-          <StatCard title="Published" value={publishedCount} icon={CheckCircle} color="#059669" bgColor="#ECFDF5" />
-          <StatCard title="On Sale" value={saleCount} icon={Tag} color="#8B5CF6" bgColor="#F3E8FF" />
+      <div className="admin-stats-grid">
+        <StatCard title="All products" value={products.length} icon={BookOpen} color="#B0752D" bgColor="#FBF3E6" onClick={() => setStatusFilter('All')} active={statusFilter === 'All'} />
+        <StatCard title="Published" value={publishedCount} icon={CheckCircle} color="#067647" bgColor="#ECFDF3" onClick={() => toggle('published')} active={statusFilter === 'published'} />
+        <StatCard title="Drafts" value={draftCount} icon={Clock} color="#B54708" bgColor="#FFFAEB" onClick={() => toggle('draft')} active={statusFilter === 'draft'} />
+        <StatCard title="On sale" value={saleCount} icon={Tag} color="#5925DC" bgColor="#F4F3FF" />
+      </div>
+
+      <div className="admin-card">
+        <div className="admin-toolbar">
+          <div className="admin-search">
+            <Search size={16} />
+            <input
+              type="search"
+              placeholder="Search title or category"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="admin-input"
+              aria-label="Search products"
+            />
+          </div>
         </div>
 
-        <div className="admin-card">
-          <div className="admin-card__header">
-            <div>
-              <h3 className="admin-card__title">Product Management</h3>
-              <p style={{ fontSize: '13px', color: '#667085', margin: '2px 0 0' }}>View and manage all shop products.</p>
-            </div>
-            <span style={{ fontSize: '12px', fontWeight: '800', backgroundColor: '#FFF7E8', color: '#CA8A38', padding: '4px 12px', borderRadius: '12px' }}>
-              {filteredProducts.length} Products
-            </span>
-          </div>
-
-          <div className="admin-card__body">
-            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '20px' }}>
-              <div style={{ position: 'relative', flex: '1', minWidth: '260px' }}>
-                <Search size={18} style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
-                <input
-                  type="text"
-                  placeholder="Search products by title or category..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="admin-input"
-                  style={{ paddingLeft: '44px' }}
-                />
-              </div>
-              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="admin-select" style={{ width: 'auto', height: '38px', fontSize: '13px' }}>
-                <option value="All">Status ▾</option>
-                <option value="published">Published</option>
-                <option value="draft">Draft</option>
-              </select>
-            </div>
-
-            <div style={{ overflowX: 'auto' }}>
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Product</th>
-                    <th>Category</th>
-                    <th>Price</th>
-                    <th>Status</th>
-                    <th style={{ textAlign: 'right' }}>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredProducts.length === 0 ? (
-                    <tr>
-                      <td colSpan="5" style={{ padding: '40px 20px', textAlign: 'center', color: '#667085' }}>
-                        No products found matching your criteria.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredProducts.map((p) => (
-                      <tr key={p.id}>
-                        <td>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                            <div style={{ width: '48px', height: '48px', borderRadius: '8px', overflow: 'hidden', backgroundColor: '#0A2347', flexShrink: 0 }}>
-                              <img
-                                src={p.image || p.img || '/assets/images/books/Bhagavadgeetha for Meaningful Life.png'}
-                                alt={p.title}
-                                onError={(e) => { e.currentTarget.src = '/assets/images/books/Bhagavadgeetha for Meaningful Life.png'; }}
-                                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                              />
-                            </div>
-                            <div>
-                              <Link to={`/admin/products/${p.id}/edit`} style={{ fontWeight: '700', color: '#0A2347', textDecoration: 'none', fontSize: '14.5px' }}>
-                                {p.title}
-                              </Link>
-                              <div style={{ fontSize: '12px', color: '#667085', marginTop: '2px' }}>
-                                {p.id}{p.sale && ' · On Sale'}
-                              </div>
-                            </div>
+        {filteredProducts.length === 0 ? (
+          <EmptyState
+            bare
+            icon={BookOpen}
+            title={products.length ? 'No matching products' : 'No products yet'}
+            description={products.length ? 'Try another search or status.' : 'Add a book or resource to start selling.'}
+          />
+        ) : (
+          <div className="admin-table-wrap">
+            <table className="admin-table admin-table--actions admin-table--cards cs-cards">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th className="cell-num">Price</th>
+                  <th>Stock</th>
+                  <th>Status</th>
+                  <th><span className="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredProducts.map((p) => (
+                  <tr key={p.id}>
+                    <td>
+                      <div className="cs-item">
+                        <img
+                          className="cs-item__thumb cs-item__thumb--book"
+                          src={p.image || p.img || FALLBACK_COVER}
+                          alt=""
+                          loading="lazy"
+                          onError={(e) => { e.currentTarget.src = FALLBACK_COVER; }}
+                        />
+                        <div className="cs-item__text">
+                          <Link to={`/admin/products/${p.id}/edit`} className="cell-title admin-clamp-2 cs-item__title" style={{ textDecoration: 'none' }}>
+                            {p.title}
+                          </Link>
+                          <div className="cell-sub admin-clamp-1">
+                            {[p.author, p.type].filter(Boolean).join(' · ') || p.id}
+                            {p.sale && <> · <span style={{ color: 'var(--admin-violet)', fontWeight: 600 }}>On sale</span></>}
                           </div>
-                        </td>
-                        <td>
-                          <span style={{ backgroundColor: '#FAF8F3', color: '#1E293B', padding: '4px 10px', borderRadius: '6px', fontSize: '12.5px', fontWeight: '600', border: '1px solid #E5E7EB' }}>
-                            {p.category}
-                          </span>
-                        </td>
-                        <td style={{ fontWeight: '700', color: '#0A2347', fontSize: '13.5px' }}>{p.price}</td>
-                        <td><StatusBadge status={p.status} /></td>
-                        <td style={{ textAlign: 'right' }}>
-                          <ActionMenu
-                            items={[
-                              { label: 'View Product', icon: Eye, to: `/shop/${p.id}`, target: '_blank' },
-                              { label: 'Edit Product', icon: Edit, to: `/admin/products/${p.id}/edit` },
-                              { divider: true },
-                              { label: 'Delete Product', icon: Trash2, danger: true, onClick: () => setDeleteModalId(p.id) }
-                            ]}
-                          />
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td data-label="Category"><span className="admin-chip">{p.category}</span></td>
+                    <td data-label="Price" className="cell-num cs-strong cell-nowrap">
+                      {p.price}
+                      {p.discount && <div className="cell-sub">{p.discount}</div>}
+                    </td>
+                    <td data-label="Stock" className="cell-nowrap">{stockCell(p)}</td>
+                    <td data-label="Status"><StatusBadge status={p.status} /></td>
+                    <td>
+                      <div className="admin-row-actions">
+                        <Link to={`/admin/products/${p.id}/edit`} className="admin-action-btn admin-action-btn--gold" aria-label={`Edit ${p.title}`} title="Edit">
+                          <Pencil size={16} />
+                        </Link>
+                        <a href={`/shop/${p.id}`} target="_blank" rel="noopener noreferrer" className="admin-action-btn admin-action-btn--primary" aria-label={`View ${p.title} in the shop`} title="View in shop">
+                          <ExternalLink size={16} />
+                        </a>
+                        <button type="button" className="admin-action-btn admin-action-btn--danger" onClick={() => setDeleteModalId(p.id)} aria-label={`Delete ${p.title}`} title="Delete">
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
+        )}
       </div>
 
       {deleteModalId && (
-        <div
-          onClick={() => setDeleteModalId(null)}
-          style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(8, 35, 73, 0.6)', zIndex: 99999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}
-        >
-          <div onClick={(e) => e.stopPropagation()} style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '30px', maxWidth: '440px', width: '100%', boxShadow: '0 20px 40px rgba(0,0,0,0.15)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', color: '#DC2626', marginBottom: '16px' }}>
-              <AlertTriangle size={28} />
-              <h3 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: '#0A2347' }}>Delete Product?</h3>
+        <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-product-title" onClick={() => setDeleteModalId(null)}>
+          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="admin-modal__head"><h2 id="delete-product-title" className="cs-modal-title">Delete this product?</h2></div>
+            <div className="admin-modal__body">
+              <p className="cs-modal-text">
+                {deleting ? <><strong>{deleting.title}</strong> will </> : 'It will '}be removed from the shop permanently. This can’t be undone.
+              </p>
             </div>
-            <p style={{ fontSize: '14px', color: '#667085', lineHeight: '1.6', marginBottom: '24px' }}>
-              This product will be permanently removed from the shop. This action cannot be undone.
-            </p>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-              <button type="button" className="btn-secondary-outline" onClick={() => setDeleteModalId(null)}>Cancel</button>
-              <button
-                type="button"
-                onClick={handleDeleteConfirm}
-                style={{ backgroundColor: '#DC2626', color: '#FFFFFF', border: 'none', padding: '10px 20px', borderRadius: '8px', fontSize: '14px', fontWeight: '700', cursor: 'pointer' }}
-              >
-                Delete Product
-              </button>
+            <div className="admin-modal__foot">
+              <button type="button" className="admin-btn" onClick={() => setDeleteModalId(null)}>Cancel</button>
+              <button type="button" className="admin-btn admin-btn--danger" onClick={handleDeleteConfirm}><Trash2 size={15} /> Delete product</button>
             </div>
           </div>
         </div>

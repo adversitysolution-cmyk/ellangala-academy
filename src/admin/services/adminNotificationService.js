@@ -1,5 +1,6 @@
 import { adminFetch } from './apiClient';
 
+// adminFetch already prefixes /api, parses JSON and throws on an error status.
 export const adminNotificationService = {
   async getNotifications({ type = 'all', unreadOnly = false, page = 1, limit = 50 } = {}) {
     const params = new URLSearchParams();
@@ -7,54 +8,35 @@ export const adminNotificationService = {
     if (unreadOnly) params.append('unreadOnly', 'true');
     params.append('page', String(page));
     params.append('limit', String(limit));
-
-    const res = await adminFetch(`/api/admin/notifications?${params.toString()}`);
-    if (!res.ok) {
+    try {
+      return (await adminFetch(`/admin/notifications?${params.toString()}`)) || { notifications: [], total: 0, unreadCount: 0 };
+    } catch {
       return { notifications: [], total: 0, unreadCount: 0 };
     }
-    return res.json();
   },
 
   async getUnreadCount() {
     try {
-      const res = await adminFetch('/api/admin/notifications/unread-count');
-      if (!res.ok) return 0;
-      const data = await res.json();
-      return data.unreadCount || 0;
+      const data = await adminFetch('/admin/notifications/unread-count');
+      return data?.unreadCount || 0;
     } catch {
       return 0;
     }
   },
 
   async markAsRead(id) {
-    const res = await adminFetch(`/api/admin/notifications/${id}/read`, {
-      method: 'PATCH'
-    });
-    if (!res.ok) throw new Error('Failed to mark notification as read.');
-    return res.json();
+    return adminFetch(`/admin/notifications/${encodeURIComponent(id)}/read`, { method: 'PATCH' });
   },
 
   async markAllAsRead() {
-    const res = await adminFetch('/api/admin/notifications/mark-all-read', {
-      method: 'POST'
-    });
-    if (!res.ok) throw new Error('Failed to mark all as read.');
-    return res.json();
+    return adminFetch('/admin/notifications/mark-all-read', { method: 'POST' });
   },
 
   async deleteNotification(id) {
-    const res = await adminFetch(`/api/admin/notifications/${id}`, {
-      method: 'DELETE'
-    });
-    if (!res.ok) throw new Error('Failed to delete notification.');
-    return res.json();
+    return adminFetch(`/admin/notifications/${encodeURIComponent(id)}`, { method: 'DELETE' });
   },
 
   async clearRead() {
-    const res = await adminFetch('/api/admin/notifications/clear-all', {
-      method: 'DELETE'
-    });
-    if (!res.ok) throw new Error('Failed to clear read notifications.');
-    return res.json();
+    return adminFetch('/admin/notifications/clear-all', { method: 'DELETE' });
   }
 };

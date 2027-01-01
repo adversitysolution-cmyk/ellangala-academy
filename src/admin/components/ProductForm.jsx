@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Save, X, ArrowLeft, Upload, CheckCircle2 } from 'lucide-react';
+import { Save, X, Upload, CheckCircle2, Plus } from 'lucide-react';
+import '../styles/pages/content-shop.css';
 import { uploadService } from '../services/uploadService';
 
 export default function ProductForm({ initialData, onSubmit, isEditing = false }) {
@@ -78,210 +79,154 @@ export default function ProductForm({ initialData, onSubmit, isEditing = false }
     setTimeout(() => setToastMessage(''), 3000);
   };
 
+  const priceHint = String(price).match(/\d[\d,]*(\.\d+)?/)?.[0];
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', paddingBottom: '100px' }}>
+    <form onSubmit={(e) => { e.preventDefault(); handleSave('published'); }}>
       {toastMessage && (
-        <div
-          style={{
-            position: 'fixed', top: '84px', right: '32px', backgroundColor: '#047857', color: '#FFFFFF',
-            padding: '12px 20px', borderRadius: '8px', boxShadow: '0 10px 25px rgba(0,0,0,0.15)', zIndex: 99999,
-            display: 'flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '14px'
-          }}
-        >
-          <CheckCircle2 size={18} />
+        <div className="cs-toast" role="status">
+          <CheckCircle2 size={17} />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <button type="button" onClick={() => navigate('/admin/products')} className="btn-secondary-outline">
-          <ArrowLeft size={16} />
-          <span>Back to Products</span>
-        </button>
-        <div style={{ display: 'flex', gap: '12px' }}>
-          <button type="button" className="btn-secondary-outline" onClick={() => handleSave('draft')}>
-            Save as Draft
-          </button>
-          <button type="button" className="btn-primary-gold" onClick={() => handleSave('published')}>
-            <Save size={16} />
-            <span>{isEditing ? 'Save Changes' : 'Publish Product'}</span>
-          </button>
-        </div>
-      </div>
-
-      <div className="admin-card">
-        <div className="admin-card__header">
-          <h3 className="admin-card__title">Product Details</h3>
-        </div>
-        <div className="admin-card__body" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div className="row g-3">
-            <div className="col-md-8">
+      <div className="admin-split">
+        <div className="cs-stack cs-stack--lg">
+          <div className="admin-card">
+            <div className="admin-card__header"><h2 className="admin-card__title">Details</h2></div>
+            <div className="admin-card__body cs-stack">
               <div className="admin-form-group">
-                <label className="admin-label">Product Title *</label>
-                <input type="text" required value={title} onChange={(e) => setTitle(e.target.value)} className="admin-input" placeholder="e.g. Be Positive" />
+                <label className="admin-label" htmlFor="p-title">Title</label>
+                <input id="p-title" type="text" required value={title} onChange={(e) => setTitle(e.target.value)} className="admin-input" placeholder="e.g. Be Positive" />
               </div>
-            </div>
-            <div className="col-md-4">
-              <div className="admin-form-group">
-                <label className="admin-label">Category</label>
-                <select value={category} onChange={(e) => setCategory(e.target.value)} className="admin-select">
-                  <option value="BOOKS">Books</option>
-                  <option value="WORKBOOKS">Workbooks</option>
-                  <option value="RESOURCES">Resources</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div className="row g-3">
-            <div className="col-md-4">
-              <div className="admin-form-group">
-                <label className="admin-label">Author</label>
-                <input type="text" value={author} onChange={(e) => setAuthor(e.target.value)} className="admin-input" />
-              </div>
-            </div>
-            <div className="col-md-4">
-              <div className="admin-form-group">
-                <label className="admin-label">Type</label>
-                <input type="text" value={type} onChange={(e) => setType(e.target.value)} className="admin-input" placeholder="e.g. Workbook" />
-              </div>
-            </div>
-            <div className="col-md-4">
-              <div className="admin-form-group">
-                <label className="admin-label">Theme</label>
-                <input type="text" value={theme} onChange={(e) => setTheme(e.target.value)} className="admin-input" placeholder="e.g. Positive Mindset · Growth" />
-              </div>
-            </div>
-          </div>
-
-          <div className="admin-form-group">
-            <label className="admin-label">Description</label>
-            <textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} className="admin-textarea" placeholder="What this book covers, who it's for..." />
-          </div>
-        </div>
-      </div>
-
-      <div className="admin-card">
-        <div className="admin-card__header">
-          <h3 className="admin-card__title">Pricing</h3>
-        </div>
-        <div className="admin-card__body">
-          <div className="row g-3">
-            <div className="col-md-6">
-              <div className="admin-form-group">
-                <label className="admin-label">Price *</label>
-                <input type="text" required value={price} onChange={(e) => setPrice(e.target.value)} className="admin-input" placeholder="e.g. ₹150–₹200" />
-                <span style={{ fontSize: '12px', color: '#667085', marginTop: '4px', display: 'block' }}>
-                  The first number is used as the actual cart price.
-                </span>
-              </div>
-            </div>
-            <div className="col-md-6">
-              <div className="admin-form-group">
-                <label className="admin-label">Discount Label (Optional)</label>
-                <input type="text" value={discount} onChange={(e) => setDiscount(e.target.value)} className="admin-input" placeholder="e.g. 40% OFF" />
-              </div>
-            </div>
-          </div>
-          <div className="row g-3" style={{ marginTop: '4px' }}>
-            <div className="col-md-6">
-              <div className="admin-form-group">
-                <label className="admin-label">Stock Quantity</label>
-                <input type="number" min="0" value={stock} onChange={(e) => setStock(e.target.value)} className="admin-input" placeholder="Leave blank for unlimited" />
-                <span style={{ fontSize: '12px', color: '#667085', marginTop: '4px', display: 'block' }}>
-                  Set to 0 to mark "Out of Stock" and block add-to-cart. Blank = not tracked.
-                </span>
-              </div>
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '16px' }}>
-            <input type="checkbox" id="product-sale" checked={sale} onChange={(e) => setSale(e.target.checked)} style={{ width: '16px', height: '16px', cursor: 'pointer' }} />
-            <label htmlFor="product-sale" style={{ fontSize: '13px', fontWeight: '600', color: '#334155', cursor: 'pointer', margin: 0 }}>
-              Show "On Sale" badge
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <div className="admin-card">
-        <div className="admin-card__header">
-          <h3 className="admin-card__title">Cover Image</h3>
-        </div>
-        <div className="admin-card__body">
-          <div className="row g-3 items-center">
-            <div className="col-md-7">
-              <div className="admin-form-group">
-                <label className="admin-label">Image URL / Asset Path</label>
-                <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
-                  <input type="text" value={image} onChange={(e) => setImage(e.target.value)} className="admin-input" style={{ flex: 1 }} placeholder="/assets/images/books/..." />
-                  <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleImageFileChange} style={{ display: 'none' }} />
-                  <button type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploadingImage} className="btn-secondary-outline" style={{ whiteSpace: 'nowrap' }}>
-                    <Upload size={14} /> {isUploadingImage ? 'Uploading...' : 'Upload'}
-                  </button>
+              <div className="cs-row cs-row--3">
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="p-author">Author</label>
+                  <input id="p-author" type="text" value={author} onChange={(e) => setAuthor(e.target.value)} className="admin-input" />
                 </div>
-                {uploadError && <div style={{ fontSize: '11px', color: '#EF4444', marginBottom: '8px' }}>{uploadError}</div>}
-                <div className="admin-form-group" style={{ marginTop: '10px' }}>
-                  <label className="admin-label">Image Alt Text</label>
-                  <input type="text" value={alt} onChange={(e) => setAlt(e.target.value)} className="admin-input" placeholder="Defaults to product title" />
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="p-type">Type</label>
+                  <input id="p-type" type="text" value={type} onChange={(e) => setType(e.target.value)} className="admin-input" placeholder="e.g. Workbook" />
+                </div>
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="p-category">Category</label>
+                  <select id="p-category" value={category} onChange={(e) => setCategory(e.target.value)} className="admin-select">
+                    <option value="BOOKS">Books</option>
+                    <option value="WORKBOOKS">Workbooks</option>
+                    <option value="RESOURCES">Resources</option>
+                  </select>
                 </div>
               </div>
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="p-theme">Theme</label>
+                <input id="p-theme" type="text" value={theme} onChange={(e) => setTheme(e.target.value)} className="admin-input" placeholder="e.g. Positive Mindset · Growth" />
+              </div>
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="p-desc">Description</label>
+                <textarea id="p-desc" rows={5} value={description} onChange={(e) => setDescription(e.target.value)} className="admin-textarea" placeholder="What this book covers, who it's for..." />
+              </div>
             </div>
-            <div className="col-md-5">
-              <div style={{ width: '100%', height: '160px', borderRadius: '10px', overflow: 'hidden', backgroundColor: '#0A2347', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          </div>
+
+          <div className="admin-card">
+            <div className="admin-card__header">
+              <div>
+                <h2 className="admin-card__title">Highlights</h2>
+                <div className="admin-card__sub">Short points shown as a list on the product page.</div>
+              </div>
+            </div>
+            <div className="admin-card__body cs-stack">
+              <div className="cs-input-action">
+                <input
+                  type="text"
+                  aria-label="New highlight"
+                  placeholder="e.g. Build healthier thinking habits"
+                  value={highlightInput}
+                  onChange={(e) => setHighlightInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddHighlight(); } }}
+                  className="admin-input"
+                />
+                <button type="button" onClick={handleAddHighlight} className="admin-btn"><Plus size={15} /> Add</button>
+              </div>
+              {highlights.length > 0 ? (
+                <ul className="cs-highlights">
+                  {highlights.map((h) => (
+                    <li key={h}>
+                      <span>{h}</span>
+                      <button type="button" className="admin-action-btn admin-action-btn--danger" onClick={() => handleRemoveHighlight(h)} aria-label={`Remove “${h}”`} title="Remove">
+                        <X size={15} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="admin-hint" style={{ margin: 0 }}>No highlights yet.</p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="cs-stack cs-stack--lg">
+          <div className="admin-card">
+            <div className="admin-card__header"><h2 className="admin-card__title">Price &amp; stock</h2></div>
+            <div className="admin-card__body cs-stack">
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="p-price">Price</label>
+                <input id="p-price" type="text" required value={price} onChange={(e) => setPrice(e.target.value)} className="admin-input" placeholder="e.g. ₹150–₹200" />
+                <span className="admin-hint">The first number is the cart price{priceHint ? ` (now ₹${priceHint})` : ''}.</span>
+              </div>
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="p-discount">Discount label <span className="cs-muted" style={{ fontWeight: 400 }}>(optional)</span></label>
+                <input id="p-discount" type="text" value={discount} onChange={(e) => setDiscount(e.target.value)} className="admin-input" placeholder="e.g. 40% OFF" />
+              </div>
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="p-stock">Stock</label>
+                <input id="p-stock" type="number" min="0" value={stock} onChange={(e) => setStock(e.target.value)} className="admin-input" placeholder="Not tracked" />
+                <span className="admin-hint">0 shows “Out of stock” and blocks add-to-cart. Leave blank to not track.</span>
+              </div>
+              <label className="cs-check" htmlFor="product-sale">
+                <input type="checkbox" id="product-sale" checked={sale} onChange={(e) => setSale(e.target.checked)} />
+                <span><strong>Show “On sale” badge</strong></span>
+              </label>
+            </div>
+          </div>
+
+          <div className="admin-card">
+            <div className="admin-card__header"><h2 className="admin-card__title">Cover image</h2></div>
+            <div className="admin-card__body cs-stack">
+              <div className="cs-media-preview cs-media-preview--book">
                 {image ? (
-                  <img src={image} alt="Preview" onError={(e) => { e.currentTarget.style.display = 'none'; }} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src={image} alt="Cover preview" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                 ) : (
-                  <span style={{ fontSize: '12px', color: '#94A3B8' }}>No Cover Image</span>
+                  <span>No cover image</span>
                 )}
               </div>
+              <div className="cs-input-action">
+                <input type="text" aria-label="Cover image URL" value={image} onChange={(e) => setImage(e.target.value)} className="admin-input" placeholder="/assets/images/books/..." />
+                <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleImageFileChange} style={{ display: 'none' }} />
+                <button type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploadingImage} className="admin-btn">
+                  <Upload size={15} /> {isUploadingImage ? 'Uploading…' : 'Upload'}
+                </button>
+              </div>
+              {uploadError && <div className="cs-error">{uploadError}</div>}
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="p-alt">Alt text</label>
+                <input id="p-alt" type="text" value={alt} onChange={(e) => setAlt(e.target.value)} className="admin-input" placeholder="Defaults to the title" />
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="admin-card">
-        <div className="admin-card__header">
-          <h3 className="admin-card__title">Highlights</h3>
-        </div>
-        <div className="admin-card__body">
-          <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
-            <input
-              type="text"
-              placeholder="e.g. Build healthier thinking habits"
-              value={highlightInput}
-              onChange={(e) => setHighlightInput(e.target.value)}
-              className="admin-input"
-              style={{ flex: 1 }}
-            />
-            <button type="button" onClick={handleAddHighlight} className="btn-secondary-outline">Add</button>
-          </div>
-          <ul style={{ paddingLeft: '20px', margin: 0, fontSize: '14px', color: '#334155' }}>
-            {highlights.map((h) => (
-              <li key={h} style={{ marginBottom: '6px' }}>
-                <span>{h}</span>
-                <X size={14} style={{ cursor: 'pointer', marginLeft: '8px', color: '#EF4444' }} onClick={() => handleRemoveHighlight(h)} />
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div className="admin-savebar">
+        <span className="admin-savebar__note">{isEditing ? `Currently ${status === 'published' ? 'published' : 'a draft'}` : 'New product'}</span>
+        <button type="button" className="admin-btn" onClick={() => navigate('/admin/products')}>Cancel</button>
+        <button type="button" className="admin-btn" onClick={() => handleSave('draft')}>Save as draft</button>
+        <button type="submit" className="admin-btn admin-btn--primary">
+          <Save size={15} />
+          <span>{isEditing ? 'Save & publish' : 'Publish product'}</span>
+        </button>
       </div>
-
-      <div
-        style={{
-          position: 'fixed', bottom: 0, left: 'var(--admin-sidebar-width)', right: 0, backgroundColor: '#FFFFFF',
-          borderTop: '1px solid #E5E7EB', padding: '16px 32px', display: 'flex', alignItems: 'center',
-          justifyContent: 'space-between', zIndex: 90, boxShadow: '0 -4px 20px rgba(0,0,0,0.06)'
-        }}
-      >
-        <button type="button" className="btn-secondary-outline" onClick={() => navigate('/admin/products')}>Cancel</button>
-        <div style={{ display: 'flex', gap: '12px' }}>
-          <button type="button" className="btn-secondary-outline" onClick={() => handleSave('draft')}>Save Draft</button>
-          <button type="button" className="btn-primary-gold" onClick={() => handleSave('published')}>
-            <Save size={16} />
-            <span>{isEditing ? 'Save Changes' : 'Publish Product'}</span>
-          </button>
-        </div>
-      </div>
-    </div>
+    </form>
   );
 }
