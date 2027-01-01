@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { blogContent } from '../../contents/blog.content';
 import { blogService } from '../../admin/services/blogService';
+import { resolveBlogImage } from '../../shared/blogImage';
 
 function formatDate(dateStr) {
   if (!dateStr) return 'Nov 15, 2024';
@@ -59,18 +60,8 @@ export default function BlogSidebar({ currentSlug, currentId, currentCategory })
       .finally(() => setLoaded(true));
   }, [currentSlug, currentId, currentCategory]);
 
-  const resolveBlogImg = (item) => {
-    if (!item) return '/assets/images/blog/blog-mind-gym.webp';
-    const match = (blogContent.list?.posts || []).find(
-      (b) => b.id === item.id || b.slug === item.slug || (b.title && item.title && b.title.trim().toLowerCase() === item.title.trim().toLowerCase())
-    );
-    if (match && (match.image || match.img)) {
-      return match.image || match.img;
-    }
-    if (item.image && typeof item.image === 'string' && item.image.trim()) return item.image;
-    if (item.img && typeof item.img === 'string' && item.img.trim()) return item.img;
-    return '/assets/images/blog/blog-mind-gym.webp';
-  };
+  const resolveBlogImg = (item) =>
+    resolveBlogImage(item, blogContent.list?.posts || []);
 
   return (
     <div className="col-xl-4">

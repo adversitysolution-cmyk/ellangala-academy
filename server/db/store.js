@@ -8,6 +8,7 @@ import { shopContent } from '../../src/contents/shop.content.js';
 import { invalidateSitemapCache } from '../lib/sitemapGenerator.js';
 import { computeDiscount, checkCouponUsable } from '../../src/shared/couponMath.js';
 import { seedCertificateDefaults } from './certificateStore.js';
+import { syncBlogDetails } from '../../src/shared/blogBody.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -396,9 +397,13 @@ export async function saveDbBlog(blogData) {
   const slug = await uniqueSlug(conn, 'blogs', baseSlug, existing ? existing.id : null);
 
   if (existing) {
+    const previous = rowToBlog(existing);
     const merged = {
-      ...rowToBlog(existing),
+      ...previous,
       ...blogData,
+      // Keep details in step with the editor; a stale creation-time copy in
+      // details is what the article page showed instead of the edit.
+      details: syncBlogDetails(previous.details, blogData),
       slug,
       updatedAt: now,
       publishedAt: blogData.status === 'published' && existing.status !== 'published' ? now : (toIso(existing.publishedAt) || now)
