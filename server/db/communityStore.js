@@ -679,6 +679,28 @@ export async function getCommunityPostById(id, { includeDrafts = false, visitorI
   };
 }
 
+// Editing a post must not move it. The admin form doesn't send the original
+// publish and pin times, so every edit used to reset them to "now": the post
+// showed a new date and jumped in the feed order. Keep them from the stored
+// post (a post published for the first time, or newly pinned, gets "now").
+// Returns which stored values were kept, so the database update can write
+// them back exactly as read (no timezone round trip).
+function keepPublishingDates(record, previous) {
+  const kept = { publishedAt: false, pinnedAt: false };
+  if (!previous) return kept;
+  const toIso = (v) => (v ? new Date(v).toISOString() : null);
+  if (record.status === 'published' && previous.status === 'published' && previous.publishedAt) {
+    record.publishedAt = toIso(previous.publishedAt);
+    kept.publishedAt = true;
+  }
+  if (record.isPinned && previous.isPinned && previous.pinnedAt) {
+    record.pinnedAt = toIso(previous.pinnedAt);
+    kept.pinnedAt = true;
+  }
+  if (previous.createdAt) record.createdAt = toIso(previous.createdAt);
+  return kept;
+}
+
 export async function saveCommunityPost(postData) {
   if (!postData.title?.trim()) throw new Error('Post title is required.');
   if (!postData.content?.trim()) throw new Error('Post content is required.');
@@ -746,6 +768,7 @@ export async function saveCommunityPost(postData) {
   if (!pool) {
     const idx = memoryStore.posts.findIndex(p => p.id === id);
     if (idx >= 0) {
+      keepPublishingDates(postRecord, memoryStore.posts[idx]);
       memoryStore.posts[idx] = { ...memoryStore.posts[idx], ...postRecord };
     } else {
       memoryStore.posts.unshift(postRecord);
@@ -754,8 +777,9 @@ export async function saveCommunityPost(postData) {
     return postRecord;
   }
 
-  const [existing] = await pool.query('SELECT id, createdAt, likesCount, commentsCount, sharesCount FROM community_posts WHERE id = ? LIMIT 1', [id]);
+  const [existing] = await pool.query('SELECT id, createdAt, likesCount, commentsCount, sharesCount, status, publishedAt, pinnedAt, isPinned FROM community_posts WHERE id = ? LIMIT 1', [id]);
   if (existing.length > 0) {
+    const kept = keepPublishingDates(postRecord, existing[0]);
     await pool.query(
       `UPDATE community_posts SET
         title = ?, content = ?, categoryId = ?, categoryName = ?,
@@ -769,7 +793,8 @@ export async function saveCommunityPost(postData) {
         postRecord.authorName, postRecord.authorRole, postRecord.authorAvatar, postRecord.postType, postRecord.aspectRatio,
         JSON.stringify(postRecord.mediaUrls), postRecord.relatedCourseSlug, postRecord.relatedCourseTitle,
         postRecord.relatedEventId, postRecord.relatedEventTitle, postRecord.status, postRecord.isPinned,
-        toDbDatetime(postRecord.pinnedAt), toDbDatetime(postRecord.scheduledFor), toDbDatetime(postRecord.publishedAt),
+        kept.pinnedAt ? existing[0].pinnedAt : toDbDatetime(postRecord.pinnedAt), toDbDatetime(postRecord.scheduledFor),
+        kept.publishedAt ? existing[0].publishedAt : toDbDatetime(postRecord.publishedAt),
         toDbDatetime(postRecord.updatedAt), id
       ]
     );

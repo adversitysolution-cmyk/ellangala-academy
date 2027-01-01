@@ -20,6 +20,12 @@ import {
 } from 'lucide-react';
 import { communityAdminService } from '../services/communityAdminService';
 import { useAdminAuth } from '../context/AdminAuthContext';
+import ReactQuill from 'react-quill-new';
+import 'react-quill-new/dist/quill.snow.css';
+import { FEED_QUILL_MODULES } from './quillConfig';
+import { feedPostHtml, feedPostPlainText } from '../../shared/feedPostBody';
+import { normalizeArticleHtml } from '../../shared/articleHtml';
+import CommunityPostBody from '../../features/community/components/CommunityPostBody';
 
 const aspectRatioOptions = [
   { value: '16:9', label: '16:9 (Landscape)', desc: 'Standard widescreen video & horizontal photos' },
@@ -155,7 +161,8 @@ export default function CommunityPostForm({ initialData = null, onSubmit, isSubm
 
       setFormData({
         title: initialData.title || '',
-        content: initialData.content || '',
+        // Older posts are plain text; open them formatted (paragraphs, lists).
+        content: feedPostHtml(initialData.content || ''),
         categoryId: initialData.categoryId || '',
         categoryName: initialData.categoryName || '',
         authorName: initialData.authorName || currentUser?.name || 'Dr. Naveen Ellangala',
@@ -175,6 +182,9 @@ export default function CommunityPostForm({ initialData = null, onSubmit, isSubm
       });
     }
   }, [initialData]);
+
+  const contentText = feedPostPlainText(formData.content).trim();
+  const contentWords = contentText ? contentText.split(/\s+/).length : 0;
 
   const handleFileUpload = async (e) => {
     const files = Array.from(e.target.files || []);
@@ -257,7 +267,7 @@ export default function CommunityPostForm({ initialData = null, onSubmit, isSubm
       setValidationError('Please provide a post title.');
       return;
     }
-    if (!formData.content.trim()) {
+    if (!feedPostPlainText(formData.content).trim()) {
       setValidationError('Please provide post narrative content.');
       return;
     }
@@ -287,6 +297,8 @@ export default function CommunityPostForm({ initialData = null, onSubmit, isSubm
 
     const payload = {
       ...formData,
+      // Clean editor HTML (non-breaking spaces, empty paragraphs, cursor marker).
+      content: normalizeArticleHtml(formData.content),
       categoryId: formData.categoryId || 'cat-mindgym',
       categoryName: formData.categoryName || 'Positive MindGym',
       authorName: 'Dr. Naveen Ellangala',
@@ -572,25 +584,21 @@ export default function CommunityPostForm({ initialData = null, onSubmit, isSubm
                   <label className="admin-label" style={{ margin: 0 }}>
                     Post Narrative / Reflections <span style={{ color: '#EF4444' }}>*</span>
                   </label>
-                  <span style={{ fontSize: '11px', color: '#94A3B8' }}>Supports line breaks</span>
+                  <span className="feed-editor__count">{contentWords} {contentWords === 1 ? 'word' : 'words'}</span>
                 </div>
-                <textarea
-                  required
-                  rows={9}
-                  value={formData.content}
-                  onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
-                  placeholder="Share thoughtful positive psychology wisdom, quotes, or community announcements..."
-                  className="admin-textarea"
-                  style={{
-                    minHeight: '220px',
-                    height: 'auto',
-                    padding: '14px 16px',
-                    lineHeight: '1.6',
-                    fontFamily: 'inherit',
-                    fontSize: '14px',
-                    resize: 'vertical'
-                  }}
-                />
+                {/* Rich-text editor: bold, italic, lists, quotes and links.
+                    Typed in the feed's own font and size, so it looks the way
+                    it will on the feed (see .feed-editor in admin.css). */}
+                <div className="feed-editor">
+                  <ReactQuill
+                    theme="snow"
+                    value={formData.content}
+                    onChange={(html) => setFormData(prev => ({ ...prev, content: html }))}
+                    modules={FEED_QUILL_MODULES}
+                    placeholder="Share thoughtful positive psychology wisdom, quotes, or community announcements..."
+                  />
+                </div>
+                <p className="feed-editor__hint">Tip: select text to make it <strong>bold</strong>, or use the list buttons for points. Press Enter twice for a new paragraph.</p>
               </div>
             </div>
           </div>
@@ -1056,9 +1064,9 @@ export default function CommunityPostForm({ initialData = null, onSubmit, isSubm
               <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#1E1A16', margin: 0 }}>
                 {formData.title || 'Untitled Discussion'}
               </h3>
-              <p style={{ fontSize: '14px', color: '#44403C', lineHeight: '1.6', margin: 0, whiteSpace: 'pre-line' }}>
-                {formData.content || 'Content will appear here...'}
-              </p>
+              {feedPostPlainText(formData.content).trim()
+                ? <CommunityPostBody content={formData.content} collapsible={false} />
+                : <p style={{ fontSize: '14px', color: '#A8A29E', margin: 0 }}>Content will appear here...</p>}
 
               {formData.mediaUrls.length > 0 && (
                 <div

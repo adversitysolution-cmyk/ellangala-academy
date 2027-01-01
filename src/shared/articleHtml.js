@@ -13,6 +13,8 @@ const EMPTY_BLOCK = /<(p|h[1-6])(?:\s[^>]*)?>(?:\s|&nbsp;|&#160;|&#xa0;|\u00a0|<
 export function normalizeArticleHtml(html) {
   if (!html || typeof html !== 'string') return '';
   let out = html;
+  // The editor's invisible cursor placeholder, sometimes left in saved HTML.
+  out = out.replace(/<span class="ql-cursor">[\s\S]*?<\/span>/g, '').replace(/\ufeff/g, '');
   // Collapse runs of mixed spaces and non-breaking spaces to one normal space.
   out = out.replace(/(?:[ \t]|&nbsp;|&#160;|&#xa0;|\u00a0)+/gi, (run) => (HAS_NBSP.test(run) ? ' ' : run));
   // Remove empty blocks, repeatedly in case removing one leaves another empty.

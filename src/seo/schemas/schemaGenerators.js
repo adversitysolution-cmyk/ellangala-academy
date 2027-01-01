@@ -1,5 +1,6 @@
 import { siteConfig } from '../siteConfig.js';
 import { plainTextFromHtml, truncateMetaDescription } from '../seoTextHelpers.js';
+import { feedPostPlainText } from '../../shared/feedPostBody.js';
 
 export function generateOrganizationSchema() {
   return {
@@ -647,8 +648,8 @@ export function generateCommunityPostSchema(post) {
     "@type": ["Article", "SocialMediaPosting"],
     "@id": `${siteConfig.url}/feed/posts/${postSlug}/#article`,
     "headline": post.title || "Daily Positive Wisdom & Mind Training Reflection",
-    "description": post.content ? post.content.slice(0, 160) : (post.title || siteConfig.defaultDescription),
-    "articleBody": post.content || "",
+    "description": truncateMetaDescription(plainTextFromHtml(post.content)) || post.title || siteConfig.defaultDescription,
+    "articleBody": feedPostPlainText(post.content),
     "image": fullImage,
     "datePublished": post.publishedAt || post.createdAt || new Date().toISOString(),
     "dateModified": post.updatedAt || post.publishedAt || post.createdAt || new Date().toISOString(),

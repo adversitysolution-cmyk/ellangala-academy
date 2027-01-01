@@ -8,6 +8,7 @@ import {
   Info
 } from 'lucide-react';
 import { buildPostShareSlug } from '../services/communityService';
+import { feedPostExcerpt } from '../../../shared/feedPostBody';
 
 /* Real Brand SVG Icons */
 function WhatsAppIcon({ size = 18 }) {
@@ -69,7 +70,7 @@ export default function CommunityShareModal({ post, onClose }) {
   const shareSlug = buildPostShareSlug(post);
   const shareUrl = `${window.location.origin}/feed/posts/${shareSlug}`;
   const shareTitle = post.title || 'Community Insight';
-  const shareExcerpt = post.content ? post.content.slice(0, 140) + '...' : '';
+  const shareExcerpt = feedPostExcerpt(post.content, 140);
 
   // 1. Native Mobile / Web Share API
   const canNativeShare = typeof navigator !== 'undefined' && Boolean(navigator.share);

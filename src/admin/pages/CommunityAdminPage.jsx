@@ -45,6 +45,7 @@ import {
   GraduationCap
 } from 'lucide-react';
 import { hexToRgb } from '../../features/community/components/CommunityWelcomeBanner';
+import { feedPostExcerpt, feedPostPlainText } from '../../shared/feedPostBody';
 
 export default function CommunityAdminPage() {
   const navigate = useNavigate();
@@ -464,7 +465,7 @@ export default function CommunityAdminPage() {
   const filteredPosts = posts.filter(p => {
     const matchesSearch =
       p.title.toLowerCase().includes(postSearch.toLowerCase()) ||
-      p.content.toLowerCase().includes(postSearch.toLowerCase());
+      feedPostPlainText(p.content).toLowerCase().includes(postSearch.toLowerCase());
     const matchesCat = categoryFilter === 'all' || p.categoryId === categoryFilter || p.categoryName === categoryFilter;
     const matchesStatus =
       statusFilter === 'all' ||
@@ -744,7 +745,7 @@ export default function CommunityAdminPage() {
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap'
                           }}>
-                            {post.content}
+                            {feedPostExcerpt(post.content, 160)}
                           </div>
                         </td>
                         <td>
@@ -2181,7 +2182,7 @@ export default function CommunityAdminPage() {
                   whiteSpace: 'pre-wrap',
                   margin: '0 0 12px 0'
                 }}>
-                  {selectedPostDetails.content}
+                  {feedPostPlainText(selectedPostDetails.content)}
                 </p>
 
                 {selectedPostDetails.mediaUrls?.length > 0 && (

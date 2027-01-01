@@ -21,28 +21,8 @@ import { siteConfig } from '../../seo/siteConfig';
 import { uploadService } from '../services/uploadService';
 import { normalizeArticleHtml } from '../../shared/articleHtml';
 import { blogEditorBody } from '../../shared/blogBody';
+import { ARTICLE_QUILL_MODULES as QUILL_MODULES } from './quillConfig';
 
-const QUILL_MODULES = {
-  toolbar: [
-    [{ header: [2, 3, false] }],
-    ['bold', 'italic', 'underline'],
-    [{ list: 'ordered' }, { list: 'bullet' }],
-    ['blockquote', 'link'],
-    ['clean']
-  ],
-  clipboard: {
-    // Text pasted from Word, Google Docs or Kannada typing tools often has a
-    // non-breaking space between every word, which stops lines wrapping on
-    // the live page. Turn them into normal spaces as the text comes in
-    // (3 is Node.TEXT_NODE; the constant isn't available outside a browser).
-    matchers: [[3, (node, delta) => {
-      delta.ops.forEach((op) => {
-        if (typeof op.insert === 'string') op.insert = op.insert.replace(/\u00a0/g, ' ');
-      });
-      return delta;
-    }]]
-  }
-};
 
 export default function BlogForm({ initialData = null, onSubmit, isSubmitting = false }) {
   const navigate = useNavigate();
