@@ -13,6 +13,7 @@ import SEO from '../seo/SEO';
 import { generateBreadcrumbSchema, generateOrganizationSchema } from '../seo/schemas/schemaGenerators';
 import { blogContent } from '../contents/blog.content';
 import { sortBlogPostsNewestFirst, blogPostDate } from '../shared/blogOrder';
+import { resolveBlogImage } from '../shared/blogImage';
 
 function getDateParts(dateStr) {
   if (!dateStr) return { day: '15', monthYear: 'Nov 24' };
@@ -33,18 +34,8 @@ function getDateParts(dateStr) {
   }
 }
 
-export const resolveBlogImg = (item) => {
-  if (!item) return '/assets/images/blog/blog-mind-gym.webp';
-  const match = (blogContent.list?.posts || []).find(
-    (b) => b.id === item.id || b.slug === item.slug || (b.title && item.title && b.title.trim().toLowerCase() === item.title.trim().toLowerCase())
-  );
-  if (match && (match.image || match.img)) {
-    return match.image || match.img;
-  }
-  if (item.image && typeof item.image === 'string' && item.image.trim()) return item.image;
-  if (item.img && typeof item.img === 'string' && item.img.trim()) return item.img;
-  return '/assets/images/blog/blog-mind-gym.webp';
-};
+export const resolveBlogImg = (item) =>
+  resolveBlogImage(item, blogContent.list?.posts || []);
 
 export default function BlogList() {
   useUterpyPlugins();
@@ -144,16 +135,6 @@ export default function BlogList() {
                               </div>
                             </li>
 
-                            <li>
-                              <div className="icon">
-                                <span className="icon-comment-o"></span>
-                              </div>
-                              <div className="text">
-                                <p>
-                                  <Link to={detailUrl}>{item.comments || '0 Comments'}</Link>
-                                </p>
-                              </div>
-                            </li>
                           </ul>
 
                           <div className="btn-box">

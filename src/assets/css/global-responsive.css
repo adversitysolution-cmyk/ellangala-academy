@@ -2237,3 +2237,117 @@ iframe {
 .event-social-lightbox__close:focus-visible {
   background: rgba(255, 255, 255, 0.28);
 }
+
+/* Share button (components/common/ShareButton.jsx): same round look as the
+   theme's article share icon, plus a small menu on desktop. */
+.share-menu {
+  position: relative;
+  display: inline-block;
+}
+.blog-list-page__single-content-top .btn-box .share-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f0ecec;
+  cursor: pointer;
+  transition: background 200ms linear;
+}
+.blog-list-page__single-content-top .btn-box .share-trigger:hover,
+.blog-list-page__single-content-top .btn-box .share-trigger[aria-expanded="true"] {
+  background: var(--uterpy-base);
+}
+.blog-list-page__single-content-top .btn-box .share-trigger:focus-visible {
+  outline: 3px solid var(--uterpy-base);
+  outline-offset: 2px;
+}
+.blog-list-page__single-content-top .btn-box .share-trigger span::before {
+  color: var(--uterpy-black);
+  font-size: 15px;
+  font-weight: 700;
+}
+/* Tooltip-style bubble under the share button: a row of round icons. */
+.share-menu__bubble {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: -8px;
+  z-index: 50;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: #FFFFFF;
+  border: 1px solid #ECE7DE;
+  border-radius: 999px;
+  box-shadow: 0 12px 28px rgba(15, 35, 27, 0.18);
+  animation: share-bubble-in 160ms ease-out;
+}
+/* The bubble's arrow, pointing at the share button. */
+.share-menu__bubble::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  right: 19px;
+  width: 12px;
+  height: 12px;
+  background: #FFFFFF;
+  border-left: 1px solid #ECE7DE;
+  border-top: 1px solid #ECE7DE;
+  transform: rotate(45deg);
+}
+@keyframes share-bubble-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .share-menu__bubble { animation: none; }
+}
+/* The theme styles every link in the article's .btn-box as a 35px grey
+   circle, so the icons are styled with the same specificity. */
+.share-menu__bubble .share-menu__icon,
+.blog-list-page__single-content-top .btn-box .share-menu__bubble a.share-menu__icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.share-menu__bubble .share-menu__icon:hover,
+.share-menu__bubble .share-menu__icon:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+  color: #FFFFFF;
+}
+.share-menu__bubble .share-menu__icon:focus-visible {
+  outline: 2px solid #CA8A38;
+  outline-offset: 2px;
+}
+.share-menu .share-menu__bubble .share-menu__icon.is-whatsapp,
+.share-menu .share-menu__bubble .share-menu__icon.is-whatsapp:hover { background: #25D366; }
+.share-menu .share-menu__bubble .share-menu__icon.is-facebook,
+.share-menu .share-menu__bubble .share-menu__icon.is-facebook:hover { background: #1877F2; }
+.share-menu .share-menu__bubble .share-menu__icon.is-x,
+.share-menu .share-menu__bubble .share-menu__icon.is-x:hover { background: #0F1419; }
+.share-menu .share-menu__bubble .share-menu__icon.is-linkedin,
+.share-menu .share-menu__bubble .share-menu__icon.is-linkedin:hover { background: #0A66C2; }
+.share-menu .share-menu__bubble .share-menu__icon.is-copy,
+.share-menu .share-menu__bubble .share-menu__icon.is-copy:hover { background: #CA8A38; }
+.share-menu .share-menu__bubble .share-menu__icon.is-copied,
+.share-menu .share-menu__bubble .share-menu__icon.is-copied:hover { background: #16A34A; }
+.share-menu__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

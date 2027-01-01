@@ -709,16 +709,6 @@ export default function HomeOne() {
                             </div>
                           </li>
 
-                          <li>
-                            <div className="icon">
-                              <span className="icon-comment-o"></span>
-                            </div>
-                            <div className="text">
-                              <p>
-                                <Link to={post.link}>{post.comments}</Link>
-                              </p>
-                            </div>
-                          </li>
                         </ul>
 
                         <div className="btn-box">

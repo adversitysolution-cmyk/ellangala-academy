@@ -20,6 +20,7 @@ import {
 import { siteConfig } from '../../seo/siteConfig';
 import { uploadService } from '../services/uploadService';
 import { normalizeArticleHtml } from '../../shared/articleHtml';
+import { blogEditorBody } from '../../shared/blogBody';
 
 const QUILL_MODULES = {
   toolbar: [
@@ -77,7 +78,7 @@ export default function BlogForm({ initialData = null, onSubmit, isSubmitting = 
         slug: initialData.slug || '',
         category: initialData.category || 'Positive Psychology',
         excerpt: initialData.excerpt || '',
-        content: normalizeArticleHtml(initialData.content || initialData.details?.text1 || ''),
+        content: normalizeArticleHtml(blogEditorBody(initialData)),
         image: initialData.image || '/assets/images/blog/blog-mind-gym.png',
         author: initialData.author || 'Dr. Naveen Ellangala',
         status: initialData.status || 'published',

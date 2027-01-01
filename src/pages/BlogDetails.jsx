@@ -20,6 +20,10 @@ import { EMAIL_INPUT_PATTERN, EMAIL_INPUT_TITLE } from '../shared/email';
 import { blogSeo } from '../seo/seoTextHelpers';
 import { blogSeoOverrides } from '../seo/seoOverrides';
 import { InitialPageFallback, hasInitialPageSnapshot } from '../app/initialPageSnapshot';
+import { resolveBlogImage } from '../shared/blogImage';
+import { blogArticleParts, blogDisplayMeta } from '../shared/blogBody';
+import ShareButton from '../components/common/ShareButton';
+import { siteConfig } from '../seo/siteConfig';
 
 // Maps each blog category to the most relevant program page, so every post
 // links to real, related content instead of ending as a dead end.
@@ -94,32 +98,25 @@ export default function BlogDetails() {
     bio: 'Founder and Chief Mentor at Ellangala Academy.'
   };
 
-  const resolveBlogImg = (item) => {
-    if (!item) return '/assets/images/blog/blog-mind-gym.webp';
-    const match = (blogContent.list?.posts || []).find(
-      (b) => b.id === item.id || b.slug === item.slug || (b.title && item.title && b.title.trim().toLowerCase() === item.title.trim().toLowerCase())
-    );
-    if (match && (match.image || match.img)) {
-      return match.image || match.img;
-    }
-    if (item.image && typeof item.image === 'string' && item.image.trim()) return item.image;
-    if (item.img && typeof item.img === 'string' && item.img.trim()) return item.img;
-    return '/assets/images/blog/blog-mind-gym.webp';
-  };
+  const resolveBlogImg = (item) =>
+    resolveBlogImage(item, blogContent.list?.posts || []);
 
   const articleCoverImg = resolveBlogImg(post);
 
+  // Admin-edited fields first (see shared/blogBody.js): details held a
+  // creation-time copy, so edits to the title, text or category never showed.
+  const displayMeta = blogDisplayMeta(post);
+  const articleParts = blogArticleParts(post);
   const postDetails = {
-    headerTitle: post.details?.headerTitle || post.title,
-    category: post.details?.category || post.category || 'Positive Psychology',
+    headerTitle: displayMeta.headerTitle,
+    category: displayMeta.category,
     date: post.details?.date || (post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Nov 15, 2024'),
-    comments: post.details?.comments || '0 Comments',
     author: authorObj,
-    title: post.details?.title || post.title,
-    text1: post.details?.text1 || post.content || post.excerpt,
-    heading2: post.details?.heading2 || '',
-    text2: post.details?.text2 || '',
-    text3: post.details?.text3 || '',
+    title: displayMeta.title,
+    text1: articleParts.text1,
+    heading2: articleParts.heading2,
+    text2: articleParts.text2,
+    text3: articleParts.text3,
     quote: post.details?.quote || post.excerpt,
     articleImage: articleCoverImg,
   };
@@ -200,16 +197,6 @@ export default function BlogDetails() {
                           </li>
                           <li>
                             <div className="icon">
-                              <span className="icon-comment-o"></span>
-                            </div>
-                            <div className="text">
-                              <p>
-                                <span>{postDetails.comments}</span>
-                              </p>
-                            </div>
-                          </li>
-                          <li>
-                            <div className="icon">
                               <span className="icon-user"></span>
                             </div>
                             <div className="text">
@@ -221,9 +208,11 @@ export default function BlogDetails() {
                         </ul>
 
                         <div className="btn-box">
-                          <a href="#" onClick={(e) => e.preventDefault()} title="Share Article">
-                            <span className="icon-share"></span>
-                          </a>
+                          <ShareButton
+                            url={`${siteConfig.url}/blog/${post.slug || post.id}`}
+                            title={displayMeta.title}
+                            text={post.excerpt || ''}
+                          />
                         </div>
                       </div>
 
